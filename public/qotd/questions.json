@@ -42,7 +42,8 @@
      "Could any 2 or 3 small pieces make a triangle? Two together make a four-sided shape (a parallelogram), and three together make a trapezium, not triangles. So there are no others.",
      "4 + 1 = 5 triangles."
     ],
-    "g": "pTriangles"
+    "g": "pTriangles",
+    "fig": "<svg viewBox=\"0 0 170 150\" role=\"img\" aria-label=\"Figure for the question\" style=\"max-width:272px;width:100%;height:auto;font:13px sans-serif\"><polygon points=\"85,10 15,130 155,130\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><polyline points=\"50,70 120,70 85,130 50,70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>"
    },
    {
     "d": 2,
@@ -220,7 +221,8 @@
      "Size 3 × 3 (the whole grid): 1.",
      "9 + 4 + 1 = 14 squares."
     ],
-    "g": "pSquares"
+    "g": "pSquares",
+    "fig": "<svg viewBox=\"0 0 140 140\" role=\"img\" aria-label=\"Figure for the question\" style=\"max-width:280px;width:100%;height:auto;font:13px sans-serif\"><rect x=\"10\" y=\"10\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"50\" y=\"10\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"90\" y=\"10\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"50\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"50\" y=\"50\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"90\" y=\"50\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"90\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"50\" y=\"90\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"90\" y=\"90\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>"
    },
    {
     "d": 1,
@@ -468,7 +470,7 @@
     "work": [
      {
       "t": "Draw it: a square with three vertical cuts makes 4 tall thin rectangles side by side (see the picture).",
-      "svg": "<svg viewBox=\"0 0 190 150\" role=\"img\" aria-label=\"A square cut into 4 thin rectangles\" style=\"max-width:304px;width:100%;height:auto;font:13px sans-serif\"><rect x=\"20\" y=\"10\" width=\"140\" height=\"100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><line x1=\"55\" y1=\"10\" x2=\"55\" y2=\"110\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><line x1=\"90\" y1=\"10\" x2=\"90\" y2=\"110\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><line x1=\"125\" y1=\"10\" x2=\"125\" y2=\"110\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><text x=\"90\" y=\"128\" text-anchor=\"middle\" fill=\"currentColor\">s</text><text x=\"10\" y=\"64\" text-anchor=\"end\" fill=\"currentColor\">s</text><text x=\"37\" y=\"64\" text-anchor=\"middle\" fill=\"currentColor\">s/4</text></svg>"
+      "svg": "<svg viewBox=\"0 0 190 150\" role=\"img\" aria-label=\"Square cut into 4 rectangles\" style=\"max-width:304px;width:100%;height:auto;font:13px sans-serif\"><rect x=\"20\" y=\"10\" width=\"120\" height=\"120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"10\" x2=\"50\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"10\" x2=\"80\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"10\" x2=\"110\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80\" y=\"146\" text-anchor=\"middle\" fill=\"currentColor\">s</text><text x=\"12\" y=\"74\" text-anchor=\"end\" fill=\"currentColor\">s</text><text x=\"35\" y=\"74\" text-anchor=\"middle\" fill=\"currentColor\">s/4</text></svg>"
      },
      "Call the side of the square s. Each rectangle is as tall as the square, s, and its width is s ÷ 4 because the width of the square is shared between 4 rectangles.",
      "The perimeter is the distance all the way round a shape. A rectangle has 2 long sides and 2 short sides: 2 × (s + s/4).",
@@ -477,7 +479,8 @@
      "So the square has side 12 cm and the area is side × side = 12 × 12 = 144 cm².",
      "Check: each rectangle is 12 cm by 3 cm, perimeter 12 + 3 + 12 + 3 = 30 ✓."
     ],
-    "g": "eSquareCuts"
+    "g": "eSquareCuts",
+    "fig": "<svg viewBox=\"0 0 190 150\" role=\"img\" aria-label=\"Square cut into 4 rectangles\" style=\"max-width:304px;width:100%;height:auto;font:13px sans-serif\"><rect x=\"20\" y=\"10\" width=\"120\" height=\"120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"10\" x2=\"50\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"10\" x2=\"80\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"10\" x2=\"110\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>"
    },
    {
     "d": 1,
@@ -504,7 +507,8 @@
      "We need the number that times itself makes 169. Try 12 × 12 = 144 (too small), 14 × 14 = 196 (too big), 13 × 13 = 169 ✓. So c = 13.",
      "The diagonal is 13 cm. (5, 12, 13 is one of a few famous 'whole number triangles'; another is 3, 4, 5.)"
     ],
-    "g": "ePythag"
+    "g": "ePythag",
+    "fig": "<svg viewBox=\"0 0 250 120\" role=\"img\" aria-label=\"Rectangle with its diagonal\" style=\"max-width:400px;width:100%;height:auto;font:13px sans-serif\"><g transform=\"translate(34,0)\"><rect x=\"20\" y=\"20\" width=\"168\" height=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><line x1=\"20\" y1=\"90\" x2=\"188\" y2=\"20\" stroke=\"currentColor\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><text x=\"104\" y=\"108\" text-anchor=\"middle\" fill=\"currentColor\">12 cm</text><text x=\"12\" y=\"60\" text-anchor=\"end\" fill=\"currentColor\">5 cm</text><text x=\"130\" y=\"46\" text-anchor=\"start\" fill=\"currentColor\">?</text></g></svg>"
    },
    {
     "d": 2,
@@ -971,7 +975,8 @@
      "Size 4 × 4: it can start in 1 places across and 1 places down, so 1 × 1 = 1.",
      "Add them all: 16 + 9 + 4 + 1 = 30."
     ],
-    "g": "p5Grid"
+    "g": "p5Grid",
+    "fig": "<svg viewBox=\"0 0 164 164\" role=\"img\" aria-label=\"Figure for the question\" style=\"max-width:328px;width:100%;height:auto;font:13px sans-serif\"><rect x=\"10\" y=\"10\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"46\" y=\"10\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"82\" y=\"10\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"118\" y=\"10\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"46\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"46\" y=\"46\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"82\" y=\"46\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"118\" y=\"46\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"82\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"46\" y=\"82\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"82\" y=\"82\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"118\" y=\"82\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"118\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"46\" y=\"118\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"82\" y=\"118\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"118\" y=\"118\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>"
    },
    {
     "d": 1,
@@ -1033,7 +1038,8 @@
      "1 wide × 2 tall: 3 places across, 1 place down, so 3.",
      "2 wide × 2 tall: 2 places across, 1 down, so 2. And 3 wide × 2 tall (the whole grid): 1.",
      "Add them: 6 + 4 + 2 + 3 + 2 + 1 = 18 rectangles."
-    ]
+    ],
+    "fig": "<svg viewBox=\"0 0 152 108\" role=\"img\" aria-label=\"Figure for the question\" style=\"max-width:304px;width:100%;height:auto;font:13px sans-serif\"><rect x=\"10\" y=\"10\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"54\" y=\"10\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"98\" y=\"10\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"54\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"54\" y=\"54\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"98\" y=\"54\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>"
    },
    {
     "d": 3,
