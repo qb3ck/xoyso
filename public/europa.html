@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mapa físico de Europa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#eef4f8;--card:#fff;--ink:#13233f;--muted:#56677f;--line:#d3dfeb;--hi:#0a7c86;--hi-soft:#d8f1f3;--warm:#b4540a;--warm-soft:#ffe9dc;--good:#1b7f45;--good-soft:#dcf5e5;--bad:#c2362b;--bad-soft:#fde4e1;--display:'Fredoka','Trebuchet MS',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1829;--card:#172540;--ink:#e8eefb;--muted:#9db0cf;--line:#2a3b59;--hi:#4fd1d9;--hi-soft:#0f3a42;--warm:#ff9a5c;--warm-soft:#3a2416;--good:#4cd98a;--good-soft:#12382a;--bad:#ff8a80;--bad-soft:#3d1a1a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;margin:0;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.link{background:none;border:0;padding:8px 4px;font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px}a.link{display:inline-block}
+.hero{display:grid;gap:10px;margin-bottom:8px}.hero h1{font-size:clamp(2.1rem,7vw,3.2rem)}.hero p{margin:0;color:var(--muted);max-width:60ch}
+.sec{font-family:var(--display);font-size:1.25rem;margin:24px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
+.act{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:6px;min-width:0}.act:hover{border-color:var(--ink)}
+.act .ic{font-family:var(--display);font-size:1.6rem;font-weight:600;color:var(--warm)}.act h3{font-size:1.12rem}.act p{margin:0;color:var(--muted);font-size:.93rem}
+.act .best{font-weight:800;font-size:.9rem;color:var(--muted)}.act .best.good{color:var(--good)}
+.act.read{border-color:var(--hi)}.act.read .ic{color:var(--hi)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.count{font-weight:800;color:var(--muted)}
+.track{height:10px;border-radius:99px;background:var(--line);margin:4px 0 14px;overflow:hidden}.track i{display:block;height:100%;background:var(--hi);border-radius:99px;transition:width .25s}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,26px);display:grid;gap:14px;align-content:start;text-align:left}
+.eyebrow{margin:0;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sent{font-family:var(--display);font-size:clamp(1.25rem,4.4vw,1.75rem);line-height:1.3;margin:0}
+.opts{display:grid;gap:10px;width:100%}
+.opt{min-height:54px;padding:10px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-family:var(--display);font-size:1.15rem;font-weight:500;text-align:left}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:var(--ink)}}.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.mcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.mcols .opt{font-size:1rem;min-height:48px;padding:8px 10px}.mn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:.8rem;margin-right:4px}
+.opt.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}.opt.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.fb{min-height:1px;font-weight:700}.fb .v{font-family:var(--display);font-size:1.2rem;font-weight:600}.fb.good .v{color:var(--good)}.fb.bad .v{color:var(--bad)}
+.btn{min-height:50px;padding:10px 24px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-weight:800}.btn.primary{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.miss{display:grid;gap:8px}.miss div{background:var(--bg);border-left:6px solid var(--bad);border-radius:10px;padding:8px 12px}
+/* reading */
+.read h2{font-size:1.6rem;color:var(--hi)}.read h3{font-size:1.2rem;margin-top:8px}.read p{margin:0}.read ul,.read ol{margin:0;padding-left:1.25em;display:grid;gap:6px}
+.read dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}.read dt{font-weight:800;color:var(--warm)}.read dd{margin:0}
+@media(max-width:520px){.read dl{grid-template-columns:1fr;gap:0}.read dd{margin-bottom:8px}}
+table.t{border-collapse:collapse;width:100%;font-size:.97rem}.t th,.t td{border:2px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}.t th{background:var(--hi-soft)}
+figure{margin:0;display:grid;gap:6px}figure img{width:100%;height:auto;border-radius:12px;border:2px solid var(--line);background:#fff;display:block;max-height:560px;object-fit:contain}
+figcaption{font-size:.9rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.note{color:var(--muted);font-size:.93rem}.def{background:var(--hi-soft);border:2px solid var(--hi);border-radius:14px;padding:10px 14px}
+.nn{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--hi-soft);color:var(--hi);font-size:.8rem;font-weight:800;white-space:nowrap}
+.add{color:var(--warm);font-weight:800;cursor:help}
+.steps li::marker{font-weight:800;color:var(--hi)}
+.pic{position:relative;max-width:100%;margin-inline:auto;line-height:0}.pic img{width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:2px solid var(--line);background:#fff}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:4px solid #e11d48;background:rgba(225,29,72,.18);box-shadow:0 0 0 2px #fff;animation:pl 1.2s infinite}
+@keyframes pl{50%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.pin{animation:none}}
+.ord{display:grid;gap:8px}.ord .opt{display:flex;gap:10px;align-items:center}.ord .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;flex:none;font-size:.95rem}
+.ord .n:empty{background:var(--line)}
+.sch{display:grid;gap:10px}.sch .box{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);display:grid;gap:8px}
+.sch .box>b{font-family:var(--display);font-size:1.05rem;color:var(--hi)}
+.sch .slots{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slot{min-height:44px;min-width:130px;padding:6px 12px;border-radius:12px;border:2px dashed var(--muted);background:var(--card);font-weight:800}
+.slot.fill{border-style:solid;border-color:var(--ink)}.slot.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}.slot.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.slot.sel{outline:3px solid var(--hi)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0;border-top:2px solid var(--line);max-height:34vh;overflow:auto}.chip{padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:var(--card);font-weight:800}.chip.on{background:var(--ink);color:var(--bg)}.chip:disabled{opacity:.3}
+.cl{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}@media(max-width:520px){.cl{grid-template-columns:1fr}}
+.fbk{display:grid;gap:10px}.fbk .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.fbk .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.fbk .bar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+.fbk .it.mid .bar i{background:var(--warm)}.fbk .it.low .bar i{background:var(--bad)}.fbk .it.few .bar i{background:var(--muted)}
+.fbk .lab{font-weight:800;font-size:.9rem;color:var(--muted)}.fbk .it.low .lab{color:var(--bad)}.fbk .it.mid .lab{color:var(--warm)}.fbk .it.ok .lab{color:var(--good)}
+.fbk button.go{justify-self:end;font-weight:800;font-size:.85rem;padding:4px 12px;border-radius:99px;border:2px solid var(--ink);background:var(--card)}
+.panel>*,.read>*{min-width:0;max-width:100%}.t th,.t td{overflow-wrap:anywhere}.read{overflow-wrap:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .chip{padding:7px 14px;font-size:.95rem}
+.mapw{position:relative;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#bcd9ee;aspect-ratio:5/3;touch-action:none}
+.mapw.tall{aspect-ratio:auto;height:clamp(340px,64vh,600px)}.mapw.mid{aspect-ratio:auto;height:clamp(260px,40vh,470px)}
+svg.map{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map .sea{fill:#bcd9ee}.map .land{fill:#f5efdc;stroke:#8a8f96;stroke-width:.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}.map .lakes{fill:#bcd9ee}.map .bord{fill:none;stroke:#b9b3a1;stroke-width:.5;vector-effect:non-scaling-stroke}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mapw{background:#12304a}:root:not([data-theme="light"]) .map .sea,:root:not([data-theme="light"]) .map .lakes{fill:#12304a}:root:not([data-theme="light"]) .map .land{fill:#2c3b3a;stroke:#6f8a90}:root:not([data-theme="light"]) .map .bord{stroke:#4f6468}}
+.map .h{vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.map .h.t{--c:#e11d48}.map .h.ok{--c:#16a34a}.map .h.no{--c:#e11d48}.map .h.st{--c:#7c3aed}
+.map path.h.l{fill:none;stroke:var(--c);stroke-opacity:.8}.map .h.p{fill:var(--c);fill-opacity:.42;stroke:var(--c);stroke-width:2.5}.map circle.h{fill:var(--c);fill-opacity:.4;stroke:var(--c);stroke-width:2.5}
+.map .mk{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}.map .mk.ok{fill:#16a34a}.map .mk.no{fill:#e11d48}
+.map text{font-family:var(--body);font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;fill:#111;text-anchor:middle;pointer-events:none}
+.mz{position:absolute;right:8px;top:8px;display:grid;gap:6px}.mz button{width:42px;height:42px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:800;font-size:1.3rem;line-height:1;padding:0}
+.hint{margin:0;color:var(--muted);font-size:.9rem}
+.names{display:flex;flex-wrap:wrap;gap:8px}.names .chip{font-size:.95rem;padding:7px 12px}
+.names .chip.on{background:#e11d48;border-color:#e11d48;color:#fff}
+.inp{font:inherit;font-size:1.15rem;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}.inp.ok{border-color:var(--good);background:var(--good-soft)}.inp.no{border-color:var(--bad);background:var(--bad-soft)}
+.ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--hi-soft);color:var(--hi);font-weight:800;font-size:.8rem}
+</style>
+<link rel="stylesheet" href="/how.css">
+</head><body>
+<div id="app"></div>
+<script src="/geo/europa-data.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s),esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sample=(a,n)=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[b[i],b[j]]=[b[j],b[i]]}return b.slice(0,n)};
+const shuffle=(a)=>sample(a,a.length);
+const how=(t,h)=>`<div class="how"><b>${t}</b><span>${h}</span></div>`;
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const KEY='europa.v1',L=()=>store.get(KEY,{st:{},best:{},cats:null,n:15});
+const session=()=>{const o=store.get('geo.session',null);return o&&o.token?o:null};
+let CFG=null;
+async function rpc(fn,args){CFG=CFG||await import('/config.js');const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json()}
+let flushing=false;
+async function flush(){const u=session();if(!u||flushing)return;flushing=true;try{let q=store.get('europa.q',[]);while(q.length){await rpc('record_answer',{p_token:u.token,p_item_id:q[0].id,p_correct:q[0].c});q.shift();store.set('europa.q',q)}}catch{}flushing=false}
+function logAnswer(it,ok){const l=L(),s=l.st[it.id]||{c:0,w:0};ok?s.c++:s.w++;l.st[it.id]=s;store.set(KEY,l);
+  if(session()){const q=store.get('europa.q',[]);q.push({id:'eur:'+it.id,c:!!ok});store.set('europa.q',q);flush()}}
+
+const CATS=[['rio','Ríos','río'],['mes','Mesetas','sistema montañoso o llanura'],['mon','Montañas','montaña'],['pen','Penínsulas','península'],['gol','Golfos','golfo'],['cab','Cabos','cabo'],['est','Estrechos','estrecho'],['isl','Islas','isla'],['mar','Mares','mar u océano']];
+const CN=Object.fromEntries(CATS.map((c)=>[c[0],c[1]])),CS=Object.fromEntries(CATS.map((c)=>[c[0],c[2]]));
+const W=EU.w,H=EU.h,IT=EU.items,BY=Object.fromEntries(IT.map((i)=>[i.id,i]));
+const RELATED={mon:['mes'],cab:['gol','est','isl'],est:['gol','cab'],gol:['est','mar','cab'],mes:['mon'],pen:['isl','gol'],isl:['pen'],mar:['gol','est'],rio:['mes']};
+
+/* ---------- geometry ---------- */
+const hyp=Math.hypot;
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return hyp(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function inRing(p,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)c=!c}return c}
+function bbox(pts){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of pts){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}return[a,b,c,d]}
+IT.forEach((it)=>{ // bounding box, area proxy and label anchor
+  if(it.kind==='pt'){it.bb=[it.c[0]-it.r,it.c[1]-it.r,it.c[0]+it.r,it.c[1]+it.r];it.ar=0;it.a=it.c}
+  else if(it.kind==='line'){it.bb=bbox(it.s);it.ar=0;it.a=it.s[it.s.length>>1]}
+  else{let best=null,ba=-1;for(const r of it.polys){const b=bbox(r),a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;best=b}}it.bb=bbox(it.polys.flat());it.ar=ba;it.a=[(best[0]+best[2])/2,(best[1]+best[3])/2]}});
+function dist(it,p){
+  if(it.kind==='pt')return Math.max(0,hyp(p[0]-it.c[0],p[1]-it.c[1])-it.r);
+  if(it.kind==='line'){let m=1e9;for(const q of it.s){const d=hyp(p[0]-q[0],p[1]-q[1]);if(d<m)m=d}return Math.max(0,m-it.w/2)}
+  let m=1e9;for(const r of it.polys){if(inRing(p,r))return 0;for(let i=0,j=r.length-1;i<r.length;j=i++){const d=segD(p,r[j],r[i]);if(d<m)m=d}}return m}
+/* what did the tap hit? nearest item of the same category, smaller shapes win ties */
+function judge(target,p,tol){
+  const ds=IT.filter((i)=>i.cat===target.cat).map((i)=>({i,d:dist(i,p)})),dt=ds.find((x)=>x.i===target).d;
+  const others=ds.filter((x)=>x.i!==target),min=Math.min(...others.map((x)=>x.d));
+  const ok=dt<=tol&&(dt===0||dt<=min);
+  const near=ds.filter((x)=>x.d<=tol).sort((a,b)=>a.d-b.d||a.i.ar-b.i.ar)[0];
+  return{ok,hit:near&&near.i};
+}
+
+/* ---------- the map widget: drag to move, pinch / wheel / buttons to zoom, tap to answer ---------- */
+function mapView(box,{tall,onTap}={}){
+  box.innerHTML=`<div class="mapw ${tall===true?'tall':tall||''}"><svg class="map" xmlns="http://www.w3.org/2000/svg"><rect class="sea" x="-4000" y="-4000" width="9000" height="9000"/><path class="land" fill-rule="evenodd" d="${EU.land}"/><path class="lakes" fill-rule="evenodd" d="${EU.lakes}"/><path class="bord" d="${EU.borders}"/><g class="ov"></g></svg><div class="mz"><button data-z="1" aria-label="Acercar">+</button><button data-z="-1" aria-label="Alejar">−</button><button data-z="0" aria-label="Ver todo">⤢</button></div></div>`;
+  const svg=$('svg',box),ov=$('.ov',box),v={cx:W/2,cy:H/2,z:1};let spec={hl:[],marks:[],labels:[]},ppu=1,vb=[0,0,W,H],locked=false;
+  const rect=()=>svg.getBoundingClientRect();
+  function apply(){const r=rect();if(r.width<2||r.height<2)return;const ar=r.width/r.height,fw=Math.max(W,H*ar),vw=fw/v.z,vh=vw/ar;
+    v.cx=Math.max(0,Math.min(W,v.cx));v.cy=Math.max(0,Math.min(H,v.cy));vb=[v.cx-vw/2,v.cy-vh/2,vw,vh];svg.setAttribute('viewBox',vb.join(' '));ppu=r.width/vw;draw()}
+  function shape(it,cls){const mp=1/ppu;
+    if(it.kind==='line')return`<path class="h l ${cls}" d="${it.d}" stroke-width="${it.w<=3?4*mp:Math.max(it.w,4.5*mp)}"/>`;
+    if(it.kind==='poly')return`<path class="h p ${cls}" d="${it.d}"/>`;
+    return`<circle class="h ${cls}" cx="${it.c[0]}" cy="${it.c[1]}" r="${Math.max(it.r,9*mp)}"/>`}
+  function draw(){const mp=1/ppu;let s='';
+    for(const h of spec.hl)s+=shape(h.it,h.cls);
+    for(const m of spec.marks)s+=`<circle class="mk ${m.cls}" cx="${m.x}" cy="${m.y}" r="${7*mp}"/>`;
+    for(const it of spec.labels)s+=`<text x="${it.a[0]}" y="${it.a[1]-8*mp}" font-size="${13*mp}" stroke-width="${3.5*mp}">${esc(it.name)}</text>`;
+    ov.innerHTML=s}
+  const api={show(o){spec={hl:[],marks:[],labels:[],...o};draw()},lock(b){locked=b},
+    zoom(f,cx,cy){const z=Math.max(1,Math.min(14,v.z*f));if(cx!=null){const k=1-v.z/z;v.cx+=(cx-v.cx)*k;v.cy+=(cy-v.cy)*k}v.z=z;if(z===1){v.cx=W/2;v.cy=H/2}apply()},
+    reset(){v.z=1;v.cx=W/2;v.cy=H/2;apply()},
+    fit(it,pad=2.6){const b=it.bb,r=rect(),ar=(r.width/r.height)||1.6,w=Math.max((b[2]-b[0])*pad,80),h=Math.max((b[3]-b[1])*pad,80/ar),fw=Math.max(W,H*ar);
+      v.z=Math.max(1,Math.min(14,fw/Math.max(w,h*ar)));v.cx=(b[0]+b[2])/2;v.cy=(b[1]+b[3])/2;apply()},
+    visible(p){return p[0]>=vb[0]&&p[0]<=vb[0]+vb[2]&&p[1]>=vb[1]&&p[1]<=vb[1]+vb[3]},get ppu(){return ppu}};
+  box.querySelectorAll('[data-z]').forEach((b)=>b.onclick=()=>{const k=+b.dataset.z;k?api.zoom(k>0?1.7:1/1.7):api.reset()});
+  /* pointer handling */
+  const P=new Map();let moved=false,start=null,pinch=0;
+  const toMap=(cx,cy)=>{const r=rect();return[vb[0]+(cx-r.left)/ppu,vb[1]+(cy-r.top)/ppu]};
+  svg.addEventListener('pointerdown',(e)=>{svg.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){moved=false;start=[e.clientX,e.clientY]}else{moved=true;const[a,b]=[...P.values()];pinch=hyp(a[0]-b[0],a[1]-b[1])}});
+  svg.addEventListener('pointermove',(e)=>{if(!P.has(e.pointerId))return;const old=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===1){if(!moved&&hyp(e.clientX-start[0],e.clientY-start[1])>7)moved=true;if(moved&&v.z>1){v.cx-=(e.clientX-old[0])/ppu;v.cy-=(e.clientY-old[1])/ppu;apply()}}
+    else if(P.size===2){const[a,b]=[...P.values()],d=hyp(a[0]-b[0],a[1]-b[1]);if(pinch){const m=toMap((a[0]+b[0])/2,(a[1]+b[1])/2);api.zoom(d/pinch,m[0],m[1])}pinch=d}});
+  const up=(e)=>{const had=P.delete(e.pointerId);if(!had)return;if(P.size===0){if(!moved&&onTap&&!locked)onTap(toMap(e.clientX,e.clientY),14/ppu);pinch=0}else pinch=0};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',(e)=>{P.delete(e.pointerId);pinch=0});
+  svg.addEventListener('wheel',(e)=>{e.preventDefault();const m=toMap(e.clientX,e.clientY);api.zoom(e.deltaY<0?1.25:.8,m[0],m[1])},{passive:false});
+  new ResizeObserver(apply).observe(svg);apply();return api}
+
+/* ---------- answers ---------- */
+const GEN=/\b(rio|mar|cabo|isla|islas|golfo|estrecho|peninsula|montes|monte|oceano|canal|de|del|la|las|los|el)\b/g;
+const base=(t)=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ');
+const key=(t)=>{const w=base(t).replace(GEN,' ').split(/\s+/).filter(Boolean).sort().join('');return w||base(t).replace(/\s+/g,'')};
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function grade(it,txt){const k=key(txt);if(!k)return null;const ks=[it.name,...(it.alt||[])].map(key);
+  if(ks.includes(k))return'ok';if(k.length>=6&&ks.some((x)=>lev(x,k)<=1))return'near';return'no'}
+
+/* ---------- selection ---------- */
+function chosen(){const l=L();return l.cats||CATS.map((c)=>c[0])}
+function pick(cats,n,weak){
+  let pool=IT.filter((i)=>cats.includes(i.cat));const st=L().st;
+  if(weak)pool=pool.filter((i)=>{const s=st[i.id];return s&&s.w>0&&s.c/(s.c+s.w)<.75});
+  const w=(i)=>{const s=st[i.id]||{c:0,w:0},t=s.c+s.w;return t?1+3*(s.w/t)+(s.c>=3&&s.w===0?-.7:0):1.6};
+  const out=[],bag=pool.map((i)=>({i,k:Math.pow(Math.random(),1/Math.max(.2,w(i)))})).sort((a,b)=>b.k-a.k);
+  return bag.slice(0,n>=99?pool.length:n).map((x)=>x.i)}
+
+/* ---------- home ---------- */
+const app=$('#app');let RUN=null;
+const MODES={rec:['Reconoce','Mira el sitio marcado y elige su nombre.','◉'],sit:['Sitúa','Lee el nombre y tócalo en el mapa.','✛'],esc:['Escribe','Mira el sitio marcado y escribe su nombre.','✎'],mix:['Examen mixto','Las tres cosas mezcladas, como en el examen.','★']};
+function home(){
+  const l=L(),cats=chosen(),n=l.n||15;
+  app.innerHTML=`<a class="link" href="/">← Inicio</a>
+  <div class="hero"><h1>Mapa físico de Europa</h1><p>1º ESO · 61 nombres para saber situar en el mapa: ríos, sistemas montañosos, penínsulas, golfos, cabos, estrechos, islas y mares.</p></div>
+  ${how('Cómo funciona','Elige qué categorías quieres practicar y cuántas preguntas. En el mapa puedes acercar con + y −, con dos dedos o con la rueda del ratón, y arrastrar para moverte.')}
+  <h2 class="sec">¿Qué quieres practicar?</h2>
+  <div class="chips" id="cc">${CATS.map(([k,nm])=>`<button class="chip ${cats.includes(k)?'on':''}" data-c="${k}">${nm} · ${IT.filter((i)=>i.cat===k).length}</button>`).join('')}<button class="link" id="allc">Todas</button></div>
+  <div class="chips" style="margin-top:10px" id="nn"><span class="note" style="align-self:center">Preguntas:</span>${[10,15,30,99].map((x)=>`<button class="chip ${n===x?'on':''}" data-n="${x}">${x===99?'Todas':x}</button>`).join('')}</div>
+  <h2 class="sec">Practica</h2>
+  <div class="grid"><button class="act read" data-go="study"><span class="ic">🗺</span><h3>Estudiar el mapa</h3><p>Toca un nombre y mira dónde está.</p></button>
+  ${Object.entries(MODES).map(([k,m])=>`<button class="act" data-go="${k}"><span class="ic">${m[2]}</span><h3>${m[0]}</h3><p>${m[1]}</p><span class="best ${(l.best[k]||0)>=85?'good':''}">${l.best[k]==null?'Sin intentar':'Mejor: '+l.best[k]+'%'}</span></button>`).join('')}
+  <button class="act" data-go="weak"><span class="ic">↻</span><h3>Repasar mis fallos</h3><p>Solo los que has fallado antes.</p></button></div>
+  <div id="fbk"></div>`;
+  app.querySelectorAll('[data-c]').forEach((b)=>b.onclick=()=>{const s=new Set(chosen());s.has(b.dataset.c)?s.delete(b.dataset.c):s.add(b.dataset.c);const x=L();x.cats=[...s];store.set(KEY,x);home()});
+  $('#allc').onclick=()=>{const x=L();x.cats=null;store.set(KEY,x);home()};
+  app.querySelectorAll('[data-n]').forEach((b)=>b.onclick=()=>{const x=L();x.n=+b.dataset.n;store.set(KEY,x);home()});
+  app.querySelectorAll('[data-go]').forEach((b)=>b.onclick=()=>{const k=b.dataset.go;if(!chosen().length&&k!=='weak')return alert('Elige al menos una categoría.');k==='study'?study():run(k)});
+  feedback();scrollTo(0,0)}
+async function feedback(){
+  const box=$('#fbk');if(!box)return;const u=session();await flush();let st=L().st;
+  if(u){try{const r=await rpc('get_progress',{p_token:u.token});st={};r.items.filter((i)=>i.item_id.startsWith('eur:')).forEach((i)=>{st[i.item_id.slice(4)]={c:i.correct,w:i.wrong}})}catch{}}
+  const rows=CATS.map(([k,nm])=>{const its=IT.filter((i)=>i.cat===k),seen=its.filter((i)=>st[i.id]&&st[i.id].c+st[i.id].w>0),c=seen.reduce((a,i)=>a+st[i.id].c,0),w=seen.reduce((a,i)=>a+st[i.id].w,0),good=its.filter((i)=>st[i.id]&&st[i.id].c>=2&&st[i.id].c/(st[i.id].c+st[i.id].w)>=.8).length;
+    return{k,nm,n:c+w,pct:c+w?Math.round(100*c/(c+w)):0,good,tot:its.length}});
+  if(!rows.some((r)=>r.n)){box.innerHTML='';return}
+  const weak=IT.filter((i)=>st[i.id]&&st[i.id].w>0&&st[i.id].c/(st[i.id].c+st[i.id].w)<.75).sort((a,b)=>st[a.id].c/(st[a.id].c+st[a.id].w)-st[b.id].c/(st[b.id].c+st[b.id].w)).slice(0,10);
+  box.innerHTML=`<h2 class="sec">Cómo vas</h2><div class="fbk">${rows.map((x)=>{const s=x.n<5?'few':x.pct>=85?'ok':x.pct>=60?'mid':'low';return`<div class="it ${s}"><div><b>${x.nm}</b><br><span class="lab">${x.n?x.pct+'% bien · '+x.n+' respuestas · ':''}${x.good} de ${x.tot} dominados</span></div><div class="bar"><i style="width:${x.pct}%"></i></div></div>`}).join('')}</div>${weak.length?`<p class="note" style="margin-top:12px"><b>Para repasar:</b> ${weak.map((i)=>esc(i.name)).join(', ')}.</p>`:''}`}
+
+/* ---------- study ---------- */
+function study(){
+  let cat=chosen()[0]||'rio',on=null;
+  const draw=()=>{const its=IT.filter((i)=>i.cat===cat);
+    app.innerHTML=`<a class="link" href="#" id="bk">← Menú</a><div class="hero"><h1>Estudiar el mapa</h1><p class="hint">Toca un nombre para verlo marcado en el mapa. También puedes tocar el mapa.</p></div>
+    <div class="chips" id="cc">${CATS.map(([k,nm])=>`<button class="chip ${cat===k?'on':''}" data-c="${k}">${nm}</button>`).join('')}</div>
+    <div id="mp" style="margin-top:12px"></div>
+    <div class="names" style="margin-top:12px">${its.map((i)=>`<button class="chip ${on===i?'on':''}" data-i="${i.id}">${esc(i.name)}</button>`).join('')}<button class="link" id="sa">Mostrar todos</button></div>`;
+    $('#bk').onclick=(e)=>{e.preventDefault();home()};
+    app.querySelectorAll('[data-c]').forEach((b)=>b.onclick=()=>{cat=b.dataset.c;on=null;draw()});
+    const mv=mapView($('#mp'),{tall:true,onTap:(p,tol)=>{const h=its.map((i)=>({i,d:dist(i,p)})).filter((x)=>x.d<=tol).sort((a,b)=>a.d-b.d||a.i.ar-b.i.ar)[0];if(h)sel(h.i)}});
+    const sel=(it)=>{on=it;app.querySelectorAll('[data-i]').forEach((b)=>b.classList.toggle('on',b.dataset.i===it.id));mv.show({hl:[{it,cls:'t'}],labels:[it]});if(!mv.visible(it.a))mv.reset();else if(mv.ppu<1.2&&it.kind==='pt')mv.fit(it,12)};
+    app.querySelectorAll('[data-i]').forEach((b)=>b.onclick=()=>sel(BY[b.dataset.i]));
+    $('#sa').onclick=()=>{on=null;mv.reset();mv.show({hl:its.map((i)=>({it:i,cls:'st'})),labels:its})};
+    if(on)sel(on);scrollTo(0,0)};
+  draw()}
+
+/* ---------- quiz ---------- */
+function run(k){
+  const l=L(),cats=k==='weak'?CATS.map((c)=>c[0]):chosen();let items=pick(cats,k==='weak'?99:(l.n||15),k==='weak');
+  if(!items.length){app.innerHTML=`<a class="link" href="#" id="bk">← Menú</a><div class="panel"><h2>Todavía no hay fallos</h2><p>Practica un poco primero y aquí aparecerán los que se te resisten.</p></div>`;$('#bk').onclick=(e)=>{e.preventDefault();home()};return}
+  const types=['rec','sit','esc'];
+  RUN={k,i:0,ok:0,miss:[],qs:items.map((it)=>({it,t:(k==='mix'||k==='weak')?types[(Math.random()*3)|0]:k}))};next()}
+function frame(q){const R=RUN;return`<div class="top"><a class="link" href="#" id="bk">← Menú</a><span class="count">${R.i+1} / ${R.qs.length}</span></div><div class="track"><i style="width:${R.i/R.qs.length*100}%"></i></div>`}
+function next(){const R=RUN;if(R.i>=R.qs.length)return done();const q=R.qs[R.i];app.innerHTML=frame(q);$('#bk').onclick=(e)=>{e.preventDefault();home()};
+  const pn=document.createElement('div');pn.className='panel';app.appendChild(pn);({rec:askRec,sit:askSit,esc:askEsc})[q.t](pn,q.it);scrollTo(0,0)}
+function answer(it,ok,txt){const R=RUN;if(ok)R.ok++;else R.miss.push(it);logAnswer(it,ok)}
+function nextBtn(pn){const b=document.createElement('button');b.className='btn primary';b.textContent=RUN.i+1>=RUN.qs.length?'Ver resultado':'Siguiente';b.onclick=()=>{RUN.i++;next()};const r=document.createElement('div');r.className='row';r.appendChild(b);($('#nx',pn)||pn).appendChild(r);b.focus({preventScroll:true})}
+function askRec(pn,it){
+  const same=IT.filter((i)=>i.cat===it.cat&&i!==it);let pool=shuffle(same).slice(0,3);
+  if(pool.length<3)pool=pool.concat(shuffle((RELATED[it.cat]||[]).flatMap((c)=>IT.filter((i)=>i.cat===c))).slice(0,3-pool.length));
+  if(pool.length<3)pool=pool.concat(shuffle(IT.filter((i)=>i!==it&&!pool.includes(i))).slice(0,3-pool.length));
+  const opts=shuffle([it,...pool]);
+  pn.innerHTML=`<p class="eyebrow">Reconoce · ${esc(CN[it.cat])}</p><div id="mp"></div><p class="sent">¿Cómo se llama lo que está marcado en rojo?</p><div class="opts" id="o"></div><div class="fb" id="fb"></div>`;
+  const mv=mapView($('#mp'),{tall:'mid'});mv.show({hl:[{it,cls:'t'}]});
+  opts.forEach((o)=>{const b=document.createElement('button');b.className='opt';b.textContent=o.name;b.onclick=()=>{[...$('#o').children].forEach((x)=>x.disabled=true);const ok=o===it;b.classList.add(ok?'ok':'no');
+    if(!ok)[...$('#o').children].find((x)=>x.textContent===it.name).classList.add('ok');
+    $('#fb').className='fb '+(ok?'good':'bad');$('#fb').innerHTML=ok?'<span class="v">¡Correcto!</span>':`<span class="v">Era ${esc(it.name)}.</span>`;mv.show({hl:[{it,cls:ok?'ok':'t'}],labels:[it]});answer(it,ok);nextBtn(pn)};$('#o').appendChild(b)})}
+function askSit(pn,it){
+  pn.innerHTML=`<p class="eyebrow">Sitúa · ${esc(CN[it.cat])}</p><p class="sent">Toca en el mapa: <b style="color:var(--hi)">${esc(it.name)}</b></p><p class="hint">Mueve y acerca el mapa si lo necesitas. Cuenta si tocas encima o muy cerca.</p><div class="fb" id="fb"></div><div id="nx"></div><div id="mp"></div>`;
+  let done=false;const mv=mapView($('#mp'),{tall:true,onTap:(p,tol)=>{if(done)return;done=true;mv.lock(true);const j=judge(it,p,tol),ok=j.ok;
+    mv.show({hl:[{it,cls:ok?'ok':'t'}],marks:[{x:p[0],y:p[1],cls:ok?'ok':'no'}],labels:ok?[it]:[it,...(j.hit&&j.hit!==it?[j.hit]:[])]});
+    if(!ok&&!mv.visible(it.a))mv.reset();
+    $('#fb').className='fb '+(ok?'good':'bad');$('#fb').innerHTML=ok?'<span class="v">¡Correcto!</span>':`<span class="v">Ahí no. ${esc(it.name)} está donde se ve marcado.</span>${j.hit&&j.hit!==it?`<br><span class="note">Lo que has tocado es: ${esc(j.hit.name)}.</span>`:''}`;
+    answer(it,ok);nextBtn(pn)}})}
+function askEsc(pn,it){
+  pn.innerHTML=`<p class="eyebrow">Escribe · ${esc(CN[it.cat])}</p><div id="mp"></div><p class="sent">Escribe el nombre de lo que está marcado en rojo.</p><div class="ask"><input class="inp" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí" style="flex:1;min-width:200px"><button class="btn primary" id="ok">Comprobar</button></div><p class="hint">Da igual si escribes «río», «mar», «cabo»… delante, y no hacen falta las tildes.</p><div class="fb" id="fb"></div>`;
+  const mv=mapView($('#mp'),{tall:'mid'});mv.show({hl:[{it,cls:'t'}]});const inp=$('#in');let fin=false;
+  const check=()=>{if(fin)return;const g=grade(it,inp.value);if(!g)return;fin=true;inp.disabled=true;$('#ok').remove();const ok=g!=='no';inp.classList.add(ok?'ok':'no');
+    $('#fb').className='fb '+(ok?'good':'bad');$('#fb').innerHTML=g==='ok'?'<span class="v">¡Correcto!</span>':g==='near'?`<span class="v">Casi: se escribe ${esc(it.name)}.</span>`:`<span class="v">Era ${esc(it.name)}.</span>`;
+    mv.show({hl:[{it,cls:ok?'ok':'t'}],labels:[it]});answer(it,ok);nextBtn(pn)};
+  $('#ok').onclick=check;inp.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();inp.blur();check()}});if(!matchMedia('(pointer:coarse)').matches)inp.focus()}
+function done(){
+  const R=RUN,pct=Math.round(R.ok/R.qs.length*100),l=L();if(R.k!=='weak'&&(l.best[R.k]==null||pct>l.best[R.k]))l.best[R.k]=pct;store.set(KEY,l);
+  app.innerHTML=`<div class="panel"><p class="eyebrow">${R.k==='weak'?'Repasar fallos':MODES[R.k][0]}</p><h2 style="font-size:2rem">${R.ok} de ${R.qs.length} · ${pct}%</h2><p>${pct>=85?'¡Muy bien! Ya lo sitúas.':pct>=60?'Bien. Repasa los que has fallado y vuelve a intentarlo.':'Estudia el mapa un rato y prueba otra vez.'}</p>
+  ${R.miss.length?`<h3>Para repasar</h3><div class="miss">${R.miss.map((i)=>`<div><b>${esc(i.name)}</b> <span class="note">· ${esc(CN[i.cat])}</span></div>`).join('')}</div>`:''}</div>
+  <div class="row" style="margin-top:16px"><button class="btn primary" id="again">Otra vez</button>${R.miss.length?'<button class="btn" id="wk">Repasar fallos</button>':''}<button class="btn" id="st">Estudiar</button><button class="btn" id="hm">Menú</button></div>`;
+  $('#again').onclick=()=>run(R.k);if(R.miss.length)$('#wk').onclick=()=>run('weak');$('#st').onclick=study;$('#hm').onclick=home;flush();scrollTo(0,0)}
+home();flush();
+</script></body></html>

@@ -571,7 +571,7 @@ const YEARS = [
     { id: 'bio', title: ['Biología', 'Biology'], blurb: ['Unidades de repaso en inglés', 'Revision units in English'], icon: 'Bio',
       units: [{ href: '/biology', title: ['Unidades de Biología', 'Biology units'], blurb: ['Monera, Protoctista y Fungi, y las unidades que vengan.', 'Monera, Protoctista and Fungi, plus the units to come.'] }] }] },
 ];
-SECTIONS[0].extras = [{ href: '/geografia', icon: '⛰', title: ['Relieve y aguas', 'Relief and waters'], blurb: ['Lee por apartados y practica: preguntas, V/F, dibujos y orden.', 'Read by section, then practise: questions, true/false, pictures and ordering.'] }];
+SECTIONS[0].extras = [{ href: '/geografia', icon: '⛰', title: ['Relieve y aguas', 'Relief and waters'], blurb: ['Lee por apartados y practica: preguntas, V/F, dibujos y orden.', 'Read by section, then practise: questions, true/false, pictures and ordering.'] }, { href: '/europa', icon: '🗺', title: ['Mapa físico de Europa', 'Physical map of Europe'], blurb: ['Sitúa ríos, montañas, penínsulas, islas y mares en el mapa.', 'Place rivers, mountains, peninsulas, islands and seas on the map.'] }];
 for (const y of YEARS) for (const sub of y.subjects) { sub.year = y; if (sub.section) { sub.section.year = y; sub.section.subject = sub; } }
 // Header trail: xoyso > year > subject > unit > topic. Each earlier step is a link; the last is the current page.
 function setCrumbs(trail = []) {
@@ -600,12 +600,13 @@ async function chooseYear(db) {
 
 /* ---- progress shown on each unit card (like the geography maps), refreshed from the account as the screen opens and when the tab returns ---- */
 const ACT_NAMES = { ton: 'La sílaba fuerte', cls: 'Agudas, llanas y esdrújulas', til: '¿Lleva tilde?', dip: 'Diptongo, triptongo o hiato', dia: 'Tilde diacrítica', exc: 'Excepciones', voc: 'Vocabulario', mix: 'Reto mixto' };
+const EUR_NAMES = {"rio-volga": "Volga", "rio-danubio": "Danubio", "rio-dnieper": "Dniéper", "rio-elba": "Elba", "rio-garona": "Garona", "rio-loira": "Loira", "rio-po": "Po", "rio-rin": "Rin", "rio-rodano": "Ródano", "rio-sena": "Sena", "rio-tamesis": "Támesis", "rio-ural": "Ural", "rio-vistula": "Vístula", "rio-tiber": "Tíber", "mes-pirineos": "Pirineos", "mes-alpes": "Alpes", "mes-apeninos": "Apeninos", "mes-balcanes": "Balcanes", "mes-carpatos": "Cárpatos", "mes-llanuradeeuropadelnorte": "Llanura de Europa del Norte", "mes-alpesescandinavos": "Alpes Escandinavos", "mes-caucaso": "Cáucaso", "mes-urales": "Urales", "pen-escandinava": "Escandinava", "pen-jutlandia": "Jutlandia", "pen-iberica": "Ibérica", "pen-italica": "Itálica", "pen-balcanica": "Balcánica", "mon-elbrus": "Elbrús", "mon-montblanc": "Montblanc", "gol-genova": "Génova", "gol-tarento": "Tarento", "cab-finisterre": "Finisterre", "cab-norte": "Norte", "cab-sanvicente": "San Vicente", "est-gibraltar": "Gibraltar", "est-bosforo": "Bósforo", "mar-baltico": "Báltico", "mar-delnorte": "Del Norte", "mar-adriatico": "Adriático", "mar-jonico": "Jónico", "mar-tirreno": "Tirreno", "mar-caspio": "Caspio", "mar-egeo": "Egeo", "mar-negro": "Negro", "mar-mediterraneo": "Mediterráneo", "mar-azov": "Azov", "mar-noruega": "Noruega", "mar-oceanoatlantico": "Océano Atlántico", "gol-finlandia": "Finlandia", "gol-leon": "León", "est-canaldelamancha": "Canal de la Mancha", "isl-islandia": "Islandia", "isl-granbretana": "Gran Bretaña", "isl-malta": "Malta", "isl-irlanda": "Irlanda", "isl-chipre": "Chipre", "isl-sicilia": "Sicilia", "isl-creta": "Creta", "isl-corcega": "Córcega", "isl-cerdena": "Cerdeña"};
 const GEO_NAMES = { rel: 'Formas del relieve', pla: 'Placas tectónicas', def: 'Pliegues y fallas', vol: 'Volcanes y tsunamis', ext: 'Agentes externos', hum: 'El ser humano y el relieve', agu: 'Agua en la Tierra', oce: 'Océanos y mares', rio: 'Ríos', sub: 'Aguas subterráneas', cic: 'Ciclo del agua' };
 const BIO_NAMES = { m: 'Monera', p: 'Protozoa', a: 'Algae', f: 'Fungi', v: 'Vocabulary' };
 const UNIT_STATS = {
   '/prefix': { pre: 'spell:', words: true }, '/subsuper': { pre: 'subsuper:', words: true }, '/antiauto': { pre: 'antiauto:', words: true },
   '/acentos?n=3prim': { pre: 'acentos:3prim:', topics: ACT_NAMES }, '/acentos?n=1eso': { pre: 'acentos:1eso:', topics: ACT_NAMES },
-  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true },
+  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true },
 };
 const dbYear = (id) => (id === '3prim' ? '3primaria' : id === '5prim' ? '5primaria' : id);
 function unitProgress(href, yearId) {
@@ -619,7 +620,7 @@ function unitProgress(href, yearId) {
   const items = all.filter((r) => r.item_id.startsWith(u.pre) && seen(r)); if (!items.length) return [];
   const c = items.reduce((a, r) => a + r.correct, 0), w = items.reduce((a, r) => a + r.wrong, 0), pct = Math.round((100 * c) / (c + w));
   let weak = [];
-  if (u.words) weak = items.filter((r) => r.wrong > 0 && r.streak < 2).sort((a, b) => a.correct / (a.correct + a.wrong) - b.correct / (b.correct + b.wrong)).slice(0, 3).map((r) => r.item_id.slice(u.pre.length));
+  if (u.words) weak = items.filter((r) => r.wrong > 0 && r.streak < 2).sort((a, b) => a.correct / (a.correct + a.wrong) - b.correct / (b.correct + b.wrong)).slice(0, 3).map((r) => { const k = r.item_id.slice(u.pre.length); return (u.names && u.names[k]) || k; });
   else {
     const by = {};
     items.forEach((r) => { const k = r.item_id.split(':').pop(); by[k] = by[k] || { c: 0, w: 0 }; by[k].c += r.correct; by[k].w += r.wrong; });
