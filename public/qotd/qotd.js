@@ -19,7 +19,7 @@ const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}
 let DB = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage unavailable */ } };
 
-let DATA = null, group = null, sel = null, shown = false, viewMonth = null, prac = null;
+let DATA = null, group = null, sel = null, shown = false, res = null, typed = '', viewMonth = null, prac = null;
 function newPractice(g, prev) { let r = null; for (let i = 0; i < 12; i++) { r = G[g](); if (!prev || r.q !== prev.q) break; } return { ...r, g, shown: false, n: (prev ? prev.n : 0) + 1 }; }
 const today = () => ymd(new Date());
 const qFor = (g, date) => { const i = dayDiff(date, DATA.start); const list = DATA.groups[g]; return i >= 0 && i < list.length ? list[i] : null; };
@@ -57,6 +57,27 @@ function setMark(g, date, v) {
   save(); flush(); render();
 }
 
+
+/* ---- checking a typed answer: compares the numbers (fractions may be equivalent, units and words are ignored) ---- */
+function nums(t) {
+  t = String(t).toLowerCase().replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2');
+  return (t.match(/\d+\s*\/\s*\d+|\d+(?:\.\d+)?/g) || []).map((x) => { const f = x.split('/'); return f.length === 2 ? { fr: +f[0] / +f[1], a: +f[0], b: +f[1] } : { v: +x }; });
+}
+function same(x, y) { // x from the true answer, y typed
+  const vx = x.fr !== undefined ? x.fr : x.v, vy = y.fr !== undefined ? y.fr : y.v;
+  if (x.fr !== undefined && y.fr === undefined) return Math.abs(vx - vy) <= 0.0051;
+  return Math.abs(vx - vy) < 1e-9;
+}
+function grade(ans, txt) {
+  const A = String(ans).trim(), T = String(txt).trim(); if (!T) return false;
+  const tm = A.match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);
+  if (tm) { const m = T.toLowerCase().replace(/\./g, ':').match(/(\d{1,2})[:h ]?(\d{2})\s*(am|pm)?/); if (!m) return false; return (+m[1] % 12) * 60 + +m[2] === (+tm[1] % 12) * 60 + +tm[2]; }
+  const a = nums(A);
+  if (!a.length) { const f = (x) => x.toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); return f(T) === f(A) || (f(A).length > 2 && f(T).includes(f(A))); }
+  const b = nums(T); if (a.length !== b.length) return false;
+  return a.every((x, i) => same(x, b[i]));
+}
+
 /* ---- screens ---- */
 function stars(n) { return `<span class="stars" aria-label="Difficulty ${n} of 3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`; }
 function longDate(s) { const d = parse(s); return `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
@@ -83,22 +104,25 @@ function render() {
    <div class="stats"><div class="stat hi"><b>${done}/${open.length}</b><span>questions done</span></div><div class="stat"><b>${right}</b><span>got right</span></div><div class="stat"><b>${missed}</b><span>still to do</span></div></div>
    ${prac ? `<div class="panel qbox"><div class="qhead"><p class="eyebrow">Practice ${prac.n} · same style as ${longDate(sel)}</p></div>
      <p class="qtext">${mx(prac.q)}</p>
-     ${prac.shown ? `<div><p class="eyebrow">Answer</p><p class="answer">${mx(prac.a)}</p></div><div><p class="eyebrow">Working</p><ol class="work">${prac.work.map(wi).join('')}</ol></div><div class="mark"><button class="btn primary" id="pnext">Another one like this</button><button class="btn" id="pback">Back to the question of the day</button></div>`
-     : `<div class="how"><b>Do this</b><span>Work it out on paper first. Then check. Practice questions are not marked or saved.</span></div><button class="btn primary" id="pshow">Show the answer and working</button><button class="link" id="pback">Back to the question of the day</button>`}</div>`
+     ${prac.shown ? `${prac.res ? `<p class="res ${prac.res.ok ? 'good' : 'bad'}"><b>${prac.res.ok ? '✓ Correct!' : '✗ Not quite.'}</b> You wrote: ${esc(prac.res.txt)}</p>` : ''}<div><p class="eyebrow">Answer</p><p class="answer">${mx(prac.a)}</p></div><div><p class="eyebrow">Working</p><ol class="work">${prac.work.map(wi).join('')}</ol></div><div class="mark"><button class="btn primary" id="pnext">Another one like this</button><button class="btn" id="pback">Back to the question of the day</button></div>`
+     : `<div class="how"><b>Do this</b><span>Work it out on paper, then type your answer. Practice questions are not marked or saved.</span></div><div class="ask"><input class="ans" id="pans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button class="btn primary" id="pchk">Check my answer</button></div><button class="link" id="pshow">I give up: show me the answer</button><button class="link" id="pback">Back to the question of the day</button>`}</div>`
    : q ? `<div class="panel qbox"><div class="qhead"><p class="eyebrow">${sel === t ? 'Today · ' : ''}${longDate(sel)}</p>${stars(q.d)}</div>
      <p class="qtext">${mx(q.q)}</p>${q.fig ? `<div class="fig qfig">${q.fig}</div>` : ''}
-     ${shown ? `<div><p class="eyebrow">Answer</p><p class="answer">${mx(q.a)}</p></div><div><p class="eyebrow">Working</p><ol class="work">${q.work.map(wi).join('')}</ol></div>
-       <div><p class="eyebrow">${m ? 'Marked: ' + (m === 'r' ? 'right' : 'wrong') + '. Tap to change.' : 'How did you do? Be honest.'}</p><div class="mark"><button class="btn ${m === 'r' ? 'on r' : ''}" data-m="r">✓ I got it right</button><button class="btn ${m === 'w' ? 'on w' : ''}" data-m="w">✗ I got it wrong</button></div></div>
+     ${shown ? `${res ? `<p class="res ${res.ok ? 'good' : 'bad'}"><b>${res.ok ? '✓ Correct!' : '✗ Not quite.'}</b> You wrote: ${esc(res.txt)}</p>` : ''}<div><p class="eyebrow">Answer</p><p class="answer">${mx(q.a)}</p></div><div><p class="eyebrow">Working</p><ol class="work">${q.work.map(wi).join('')}</ol></div>
+       <div><p class="eyebrow">${m ? 'Marked: ' + (m === 'r' ? 'right' : 'wrong') + (res ? ' automatically. If your answer was right but written differently, tap right.' : '. Tap to change.') : 'How did you do? Be honest.'}</p><div class="mark"><button class="btn ${m === 'r' ? 'on r' : ''}" data-m="r">✓ I got it right</button><button class="btn ${m === 'w' ? 'on w' : ''}" data-m="w">✗ I got it wrong</button></div></div>
        ${q.g && G[q.g] ? `<div><p class="eyebrow">Want more?</p><button class="btn" id="prac">Practise more questions like this</button></div>` : ''}`
-     : `<div class="how"><b>Do this</b><span>Work it out on paper first. Only then tap the button to see the answer and the working.</span></div><button class="btn primary" id="show">Show the answer and working</button>`}
+     : `<div class="how"><b>Do this</b><span>Work it out on paper first. Then type your answer and check it.</span></div><div class="ask"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" placeholder="Your answer" value="${esc(typed)}"><button class="btn primary" id="chk">Check my answer</button></div><button class="link" id="show">I give up: show me the answer</button>`}
     </div>` : `<div class="panel"><p class="clue">The first question appears on ${longDate(DATA.start)}.</p></div>`}
    <h2 class="sec">Calendar</h2>
    <div class="calnav"><button id="pm" aria-label="Previous month" ${viewMonth <= minM ? 'disabled' : ''}>‹</button><b style="font-family:var(--display);font-size:1.2rem">${MONTHS[vm - 1]} ${vy}</b><button id="nm" aria-label="Next month" ${viewMonth >= maxM ? 'disabled' : ''}>›</button></div>
    <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((x) => `<span class="dow">${x}</span>`).join('')}${cells}</div>
    <div class="leg"><span><i class="r"></i>Right</span><span><i class="w"></i>Wrong</span><span><i class="m"></i>Not done yet</span><span>Greyed days are not open yet</span></div>
    <p class="hint" style="margin-top:14px">${session() ? 'Your marks are saved to your account.' : 'Sign in on the main xoyso page to save your marks to your account.'}</p>`;
-  app.querySelectorAll('.tab').forEach((b) => { b.onclick = () => { group = b.dataset.g; DB.g = group; save(); sel = null; shown = false; prac = null; viewMonth = null; render(); }; });
-  app.querySelectorAll('.day[data-d]').forEach((b) => { b.onclick = () => { sel = b.dataset.d; shown = false; prac = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+  app.querySelectorAll('.tab').forEach((b) => { b.onclick = () => { group = b.dataset.g; DB.g = group; save(); sel = null; shown = false; res = null; typed = ''; prac = null; viewMonth = null; render(); }; });
+  app.querySelectorAll('.day[data-d]').forEach((b) => { b.onclick = () => { sel = b.dataset.d; shown = false; res = null; typed = ''; prac = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+  const check = () => { const v = $('#ans').value.trim(); if (!v) { $('#ans').focus(); return; } typed = v; const ok = grade(q.a, v); res = { txt: v, ok }; shown = true; if (sel <= t) setMark(group, sel, ok ? 'r' : 'w'); else render(); };
+  if ($('#chk')) { $('#chk').onclick = check; $('#ans').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#ans').blur(); check(); } }); $('#ans').addEventListener('input', (e) => { typed = e.target.value; }); }
+  if ($('#pchk')) { const pc = () => { const v = $('#pans').value.trim(); if (!v) { $('#pans').focus(); return; } prac.res = { txt: v, ok: grade(prac.a, v) }; prac.shown = true; render(); }; $('#pchk').onclick = pc; $('#pans').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#pans').blur(); pc(); } }); }
   if ($('#show')) $('#show').onclick = () => { shown = true; render(); };
   if ($('#prac')) $('#prac').onclick = () => { prac = newPractice(qFor(group, sel).g); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   if ($('#pshow')) $('#pshow').onclick = () => { prac.shown = true; render(); };
