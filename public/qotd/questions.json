@@ -317,13 +317,13 @@
    },
    {
     "d": 2,
-    "q": "On a shelf there are 3 different T-shirts and 2 different pairs of shorts. How many different outfits (one T-shirt and one pair of shorts) can you make?",
-    "a": "6",
+    "q": "Tom, Ben and Sam have 45 marbles altogether. Tom has twice as many marbles as Ben. Sam has 5 more marbles than Ben. How many marbles does Ben have?",
+    "a": "10",
     "work": [
-     "Take the first T-shirt. It can go with either pair of shorts, so that is 2 outfits.",
-     "The second T-shirt also goes with either pair: 2 more outfits.",
-     "The third T-shirt: 2 more.",
-     "2 + 2 + 2 = 6 outfits. (This is 3 × 2.)"
+     "Ben has some marbles. Call that amount one block. Tom has two blocks, and Sam has one block plus 5 extra.",
+     "Together: 1 block + 2 blocks + 1 block + 5 = 4 blocks + 5 marbles = 45.",
+     "Take the 5 away: 4 blocks = 40, so one block = 10 marbles.",
+     "Ben has 10, Tom has 20 and Sam has 15. Check: 10 + 20 + 15 = 45. ✓"
     ]
    },
    {
@@ -1093,14 +1093,13 @@
    },
    {
     "d": 2,
-    "q": "What is the smallest number of coins that make exactly £1.37? You can use 1p, 2p, 5p, 10p, 20p, 50p and £1 coins.",
-    "a": "5",
+    "q": "A bag holds red and blue counters in the ratio 3 : 5. There are 12 more blue counters than red counters. How many counters are in the bag altogether?",
+    "a": "48",
     "work": [
-     "£1.37 is 137p. To use as few coins as possible, start with the biggest coin that fits and keep going.",
-     "The £1 coin (100p) fits. 137 − 100 = 37p left.",
-     "The 50p coin is too big for 37p, but a 20p fits: 37 − 20 = 17p left.",
-     "10p fits: 17 − 10 = 7p left. 5p fits: 7 − 5 = 2p left. Then a 2p coin finishes it.",
-     "The coins are £1, 20p, 10p, 5p and 2p. That is 5 coins. (100 + 20 + 10 + 5 + 2 = 137 ✓)"
+     "Ratio 3 : 5 means for every 3 red counters there are 5 blue ones.",
+     "Blue has 5 − 3 = 2 more parts than red. Those 2 parts are 12 counters, so 1 part = 6 counters.",
+     "Red = 3 × 6 = 18 and blue = 5 × 6 = 30.",
+     "Altogether 18 + 30 = 48. Check: 30 − 18 = 12. ✓"
     ]
    },
    {
