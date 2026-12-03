@@ -210,7 +210,7 @@ function askMatch(head,q){
   $('#nx').onclick=()=>{R.i++;ask()};
 }
 function askInp(head,q){
-  const R=RUN;app.innerHTML=`${head}<div class="panel">${q.p}<input id="ai" class="opt" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta"><div class="fb" aria-live="polite"></div></div><div class="row" style="margin-top:14px"><button class="btn primary" id="ck">Comprobar</button><button class="btn primary" id="nx" hidden>Siguiente →</button></div>`;
+  const R=RUN;app.innerHTML=`${head}<div class="panel">${q.p}<input id="ai" class="opt" style="width:100%" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" placeholder="Escribe tu respuesta"><div class="fb" aria-live="polite"></div></div><div class="row" style="margin-top:14px"><button class="btn primary" id="ck">Comprobar</button><button class="btn primary" id="nx" hidden>Siguiente →</button></div>`;
   $('#bk').onclick=home;const inp=$('#ai');inp.focus();
   const check=()=>{const v=norm(inp.value);if(!v)return;const ok=q.ans.includes(v);inp.disabled=true;inp.classList.add(ok?'ok':'no');
     $('.fb').className='fb '+(ok?'good':'bad');$('.fb').innerHTML=`<span class="v">${ok?'¡Correcto!':'Casi'}</span> Respuesta: <b>${esc(q.disp)}</b>. ${q.why}`;
