@@ -565,6 +565,7 @@ const YEARS = [
     { id: 'geo', title: ['Geografía', 'Geography'], blurb: ['Mapa físico y comunidades autónomas', 'Physical map and autonomous communities'], section: SECTIONS[0] },
     { id: 'math', title: ['Matemáticas', 'Maths'], blurb: ['Concurso de decimales de π', 'The π digits competition'], icon: 'π',
       units: [{ href: '/maths-day', title: ['Reto de mates del día', 'Maths question of the day'], blurb: ['Una pregunta nueva cada día, con calendario.', 'A new question every day, with a calendar.'] },
+        { href: '/enteros', title: ['Números enteros: repaso difícil', 'Integers: hard revision'], blurb: ['Unidad 4 (págs. 91–97): operaciones combinadas, potencias y raíces.', 'Unit 4 (pp. 91–97): combined operations, powers and roots.'] },
         { href: '/pi', title: ['Decimales de π', 'Digits of π'], blurb: ['Aprende, enlaza y recita los decimales en grupos.', 'Learn, link and recite the digits in groups.'] }] },
     { id: 'lengua', title: ['Lengua', 'Spanish language'], blurb: ['Ortografía: los acentos', 'Spelling: accents'], icon: 'Ñ',
       units: [{ href: '/acentos?n=1eso', title: ['Los acentos', 'Accents'], blurb: ['Reglas de la tilde, excepciones, diptongos, hiatos y tilde diacrítica.', 'Tilde rules, exceptions, diphthongs, hiatus and the diacritical accent.'] }] },
@@ -606,7 +607,7 @@ const BIO_NAMES = { m: 'Monera', p: 'Protozoa', a: 'Algae', f: 'Fungi', v: 'Voca
 const UNIT_STATS = {
   '/prefix': { pre: 'spell:', words: true }, '/subsuper': { pre: 'subsuper:', words: true }, '/antiauto': { pre: 'antiauto:', words: true },
   '/acentos?n=3prim': { pre: 'acentos:3prim:', topics: ACT_NAMES }, '/acentos?n=1eso': { pre: 'acentos:1eso:', topics: ACT_NAMES },
-  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true },
+  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
 };
 const dbYear = (id) => (id === '3prim' ? '3primaria' : id === '5prim' ? '5primaria' : id);
 function unitProgress(href, yearId) {
