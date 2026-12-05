@@ -102,10 +102,15 @@ let RUN=null;const app=$('#app');
 const chip=(on)=>`padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:${on?'var(--ink)':'var(--card)'};color:${on?'var(--bg)':'var(--ink)'};font-weight:800`;
 function home(){const l=L(),n=l.n||10,wk=BANK.filter((q)=>(l.miss[q.q]||0)>0).length;
   app.innerHTML=`<a class="link" href="/">← Inicio</a><div class="hero"><h1>Lengua: repaso del examen</h1><p>La noticia, la formación de palabras y las técnicas narrativas. ${BANK.length} preguntas.</p></div>
-  <div class="panel"><p class="eyebrow">Lo que hay que saber</p>${Object.keys(TOPN).map((k)=>`<details><summary style="font-weight:800;cursor:pointer">${TOPN[k][0]}</summary><ul style="margin:8px 0 4px;padding-left:1.2em;display:grid;gap:6px">${SUMMARY[k].map((s)=>`<li>${s}</li>`).join('')}</ul></details>`).join('')}</div>
+  <div class="panel"><p class="eyebrow">Apuntes para estudiar</p><div class="opts">${Object.entries(TOPN).map(([k,[nm]])=>`<button class="opt" data-s="${k}">📖 ${nm}</button>`).join('')}</div><p class="note" style="margin:0">Lee los apuntes antes de practicar. </p></div>
   <div class="panel" style="margin-top:14px"><p class="eyebrow">Practica</p><div class="opts">${Object.entries(TOPN).map(([k,[nm,d]])=>`<button class="opt" data-k="${k}">${nm}<br><span class="note" style="font-family:var(--body);font-weight:600">${d} · ${BANK.filter((q)=>q.t===k).length} preguntas${l.best[k]!=null?` · mejor ${l.best[k]}%`:''}</span></button>`).join('')}<button class="opt" data-k="all" style="border-color:var(--hi)">🎯 Mezcla de todo (simulacro)${l.best.all!=null?` · mejor ${l.best.all}%`:''}</button>${wk?`<button class="opt" data-k="weak" style="border-color:var(--bad)">🔁 Repasar mis fallos · ${wk}</button>`:''}</div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="note">Preguntas:</span>${[5,10,15,20].map((x)=>`<button data-n="${x}" style="${chip(n===x)}">${x}</button>`).join('')}</div></div>`;
-  app.querySelectorAll('[data-k]').forEach((b)=>b.onclick=()=>run(b.dataset.k));app.querySelectorAll('[data-n]').forEach((b)=>b.onclick=()=>{const x=L();x.n=+b.dataset.n;store.set(KEY,x);home()})}
+  app.querySelectorAll('[data-s]').forEach((b)=>b.onclick=()=>study(b.dataset.s));app.querySelectorAll('[data-k]').forEach((b)=>b.onclick=()=>run(b.dataset.k));app.querySelectorAll('[data-n]').forEach((b)=>b.onclick=()=>{const x=L();x.n=+b.dataset.n;store.set(KEY,x);home()})}
+function study(k){const ks=Object.keys(TOPN),nx=ks[(ks.indexOf(k)+1)%ks.length];
+  app.innerHTML=`<a class="link" href="#" id="bk">← Menú</a><div class="hero"><h1>${TOPN[k][0]}</h1><p>${TOPN[k][1]}</p></div>
+  <div class="panel read" style="gap:16px">${NOTES[k].map(([h,b])=>`<div><h3 style="margin:0 0 4px;color:var(--hi)">${h}</h3><div>${b}</div></div>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="btn primary" id="pr">Practicar este tema</button><button class="btn" id="nx">Siguiente: ${TOPN[nx][0]}</button></div>`;
+  $('#bk').onclick=(e)=>{e.preventDefault();home()};$('#pr').onclick=()=>run(k);$('#nx').onclick=()=>study(nx);scrollTo(0,0)}
 function run(k){const l=L(),n=l.n||10;let pool=k==='all'?BANK:k==='weak'?BANK.filter((q)=>(l.miss[q.q]||0)>0):BANK.filter((q)=>q.t===k);
   const qs=shuffle(pool).slice(0,k==='weak'?pool.length:n);RUN={k,qs,i:0,ok:0,miss:[]};next()}
 function next(){const R=RUN;if(R.i>=R.qs.length)return done();const q=R.qs[R.i];

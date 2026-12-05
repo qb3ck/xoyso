@@ -65,3 +65,29 @@ const SUMMARY = {
  nar: ['<b>Narrador interno</b> (1ª persona, es personaje) · <b>externo</b> (3ª persona): omnisciente (lo sabe todo) u observador (solo ve y oye).', '<b>Personajes:</b> protagonista, secundarios y antagonista.', '<b>Estructura:</b> planteamiento, nudo y desenlace. Puede empezar en el nudo (in medias res) o por el final (in extremis res).', '<b>Estilo directo</b> (palabras literales) e <b>indirecto</b>.']
 };
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+const NOTES = {
+ not: [
+  ['Qué es', 'La noticia es un <b>género periodístico informativo</b>: cuenta un hecho real y reciente, de forma <b>objetiva</b> (sin opinión). Otros géneros informativos: reportaje, crónica. Géneros de <b>opinión</b>: editorial, artículo de opinión, columna, carta al director.'],
+  ['Partes', '<ul><li><b>Titular:</b> el título, en letra grande. Es breve y llama la atención.</li><li><b>Entradilla:</b> el primer párrafo. Resume lo esencial y responde a <i>qué, quién, cuándo, dónde, cómo y por qué</i>.</li><li><b>Cuerpo:</b> el resto. Da detalles, causas, consecuencias, datos y declaraciones.</li><li>Además puede llevar fotografía y <b>pie de foto</b> (explica la imagen).</li></ul>'],
+  ['Orden', 'La información va de <b>lo más importante a lo menos importante</b> (pirámide invertida). Por eso se puede dejar de leer en cualquier punto y ya se sabe lo esencial.'],
+  ['Lenguaje', 'Claro, preciso y objetivo; casi siempre en <b>tercera persona</b>; sin «yo creo» ni «en mi opinión»; sin insultos ni exclamaciones.'],
+  ['Cómo reconocerla', 'Pregúntate: ¿cuenta un hecho o da una valoración? Si aparece «en mi opinión», «deberían», «es injusto», es un texto de opinión, no una noticia.'],
+  ['Ejemplo de clase', 'Texto sobre estereotipos de género en el deporte: <b>es informativo porque no hay opinión</b> y es una noticia. Se señalan el titular, la entradilla («El día… de género») y el cuerpo («Aunque… el deporte»).']
+ ],
+ pal: [
+  ['Palabra = raíz + afijos', 'La <b>raíz (lexema)</b> lleva el significado: <i>niñ-</i>. Los <b>afijos</b> se añaden a la raíz: <i>niñ-a, niñ-ita, niñ-ata</i>.'],
+  ['Afijos derivativos', 'Son <b>prefijos</b> (van antes: <i>des</i>-igual) y <b>sufijos</b> (van después: labor-<i>al</i>, capac-<i>idad</i>, niñ-<i>ata</i>). <b>Crean palabras nuevas</b>.'],
+  ['Afijos flexivos', 'Marcan <b>género, número, persona y tiempo</b>, sin crear una palabra nueva: niñ-<i>as</i> (femenino plural), escolar-<i>es</i> (plural), trabaj-<i>ando</i>.'],
+  ['Simples, derivadas y compuestas', '<ul><li><b>Simples:</b> una raíz y ningún afijo derivativo: <i>sol, mesa</i>.</li><li><b>Derivadas:</b> raíz + prefijo o sufijo: <i>desigual, laboral, capacidad, zapatería</i>.</li><li><b>Compuestas:</b> dos o más raíces: <i>video + juego, balón + cesto, video + cámara</i>.</li></ul>'],
+  ['Familia de palabras', 'Comparten la <b>misma raíz</b> y un significado relacionado: <i>niña, niñata, niñita</i> · <i>trabajar, trabajo, trabajando</i> · <i>natural, naturalmente, naturales</i> · <i>estudiante, estudiar, estudiando</i> · <i>adolescente, adolescencia</i> · <i>género, genérico, general</i>. Cuidado con los parecidos engañosos: <i>nacional</i> no es de la familia de <i>natural</i>.'],
+  ['Truco para analizar', '1) Quita lo que se pueda quitar al principio y al final. 2) Lo que queda con el significado básico es la raíz. 3) Si hay dos raíces, es compuesta. Ej.: <i>capacidad</i> → capac- + -idad (sufijo).']
+ ],
+ nar: [
+  ['El narrador', '<ul><li><b>Interno:</b> cuenta en <b>primera persona</b> («yo») porque es personaje. Sabe lo que él mismo piensa, pero no lo que piensan los demás (<i>interno, no omnisciente</i>).</li><li><b>Externo:</b> cuenta en <b>tercera persona</b> sin ser personaje. Puede ser <b>omnisciente</b> (lo sabe todo, hasta los pensamientos) u <b>observador</b> (solo cuenta lo que se ve y se oye, como una cámara).</li></ul>'],
+  ['Los personajes', '<ul><li><b>Protagonista:</b> personaje principal; la historia gira en torno a él.</li><li><b>Secundarios:</b> lo acompañan; menos importancia (en clase: mamá, abuelo, Orejones, López, Nicolás…).</li><li><b>Antagonista:</b> se opone al protagonista y crea el conflicto.</li></ul>'],
+  ['Estructura', '<ul><li><b>Planteamiento:</b> se presentan personajes, lugar y tiempo.</li><li><b>Nudo:</b> aparece y se desarrolla el conflicto.</li><li><b>Desenlace:</b> se resuelve el conflicto y termina la historia.</li></ul>'],
+  ['Orden de la historia', '<ul><li><b>Lineal:</b> sigue el orden planteamiento → nudo → desenlace.</li><li><b>In medias res:</b> empieza <b>en el nudo</b>, en plena acción (como la historia de clase).</li><li><b>In extremis res:</b> empieza por el <b>final</b> y luego cuenta cómo se llegó a él.</li></ul>'],
+  ['Estilo directo e indirecto', '<b>Directo:</b> repite las palabras exactas del personaje, con raya o comillas: <i>—Ven aquí —dijo mamá.</i> <b>Indirecto:</b> el narrador las cuenta con sus palabras: <i>Mamá dijo que fuera.</i>'],
+  ['Para identificar el narrador', 'Fíjate en el verbo: «vi, pensé, fui» → interno. «Vio, pensó, fue» → externo. Si además dice lo que siente cada personaje → omnisciente.']
+ ]
+};
