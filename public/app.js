@@ -568,7 +568,8 @@ const YEARS = [
         { href: '/enteros', title: ['Números enteros: repaso difícil', 'Integers: hard revision'], blurb: ['Unidad 4 (págs. 91–97): operaciones combinadas, potencias y raíces.', 'Unit 4 (pp. 91–97): combined operations, powers and roots.'] },
         { href: '/pi', title: ['Decimales de π', 'Digits of π'], blurb: ['Aprende, enlaza y recita los decimales en grupos.', 'Learn, link and recite the digits in groups.'] }] },
     { id: 'lengua', title: ['Lengua', 'Spanish language'], blurb: ['Ortografía: los acentos', 'Spelling: accents'], icon: 'Ñ',
-      units: [{ href: '/acentos?n=1eso', title: ['Los acentos', 'Accents'], blurb: ['Reglas de la tilde, excepciones, diptongos, hiatos y tilde diacrítica.', 'Tilde rules, exceptions, diphthongs, hiatus and the diacritical accent.'] }] },
+      units: [{ href: '/lengua', title: ['Repaso: noticia, palabras y narración', 'Revision: news, word formation and narration'], blurb: ['La noticia, raíz y afijos, y técnicas narrativas.', 'The news article, roots and affixes, and narrative techniques.'] },
+        { href: '/acentos?n=1eso', title: ['Los acentos', 'Accents'], blurb: ['Reglas de la tilde, excepciones, diptongos, hiatos y tilde diacrítica.', 'Tilde rules, exceptions, diphthongs, hiatus and the diacritical accent.'] }] },
     { id: 'bio', title: ['Biología', 'Biology'], blurb: ['Unidades de repaso en inglés', 'Revision units in English'], icon: 'Bio',
       units: [{ href: '/biology', title: ['Unidades de Biología', 'Biology units'], blurb: ['Monera, Protoctista y Fungi, y las unidades que vengan.', 'Monera, Protoctista and Fungi, plus the units to come.'] }] }] },
 ];
@@ -607,7 +608,7 @@ const BIO_NAMES = { m: 'Monera', p: 'Protozoa', a: 'Algae', f: 'Fungi', v: 'Voca
 const UNIT_STATS = {
   '/prefix': { pre: 'spell:', words: true }, '/subsuper': { pre: 'subsuper:', words: true }, '/antiauto': { pre: 'antiauto:', words: true },
   '/acentos?n=3prim': { pre: 'acentos:3prim:', topics: ACT_NAMES }, '/acentos?n=1eso': { pre: 'acentos:1eso:', topics: ACT_NAMES },
-  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
+  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/lengua': { pre: 'len:', topics: { not: 'La noticia', pal: 'Formación de palabras', nar: 'Técnicas narrativas' } }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
 };
 const dbYear = (id) => (id === '3prim' ? '3primaria' : id === '5prim' ? '5primaria' : id);
 function unitProgress(href, yearId) {
