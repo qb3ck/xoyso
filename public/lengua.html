@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lengua · noticia, palabras y narración</title>
+<title>Lengua · noticia, palabras, narración y acentos</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
 <style>
 :root{--bg:#eef4f8;--card:#fff;--ink:#13233f;--muted:#56677f;--line:#d3dfeb;--hi:#0a7c86;--hi-soft:#d8f1f3;--warm:#b4540a;--warm-soft:#ffe9dc;--good:#1b7f45;--good-soft:#dcf5e5;--bad:#c2362b;--bad-soft:#fde4e1;--display:'Fredoka','Trebuchet MS',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -101,7 +101,7 @@ function logAnswer(q,ok){const l=L();l.miss[q.q]=ok?Math.max(0,(l.miss[q.q]||0)-
 let RUN=null;const app=$('#app');
 const chip=(on)=>`padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:${on?'var(--ink)':'var(--card)'};color:${on?'var(--bg)':'var(--ink)'};font-weight:800`;
 function home(){const l=L(),n=l.n||10,wk=BANK.filter((q)=>(l.miss[q.q]||0)>0).length;
-  app.innerHTML=`<a class="link" href="/">← Inicio</a><div class="hero"><h1>Lengua: repaso del examen</h1><p>La noticia, la formación de palabras y las técnicas narrativas. ${BANK.length} preguntas.</p></div>
+  app.innerHTML=`<a class="link" href="/">← Inicio</a><div class="hero"><h1>Lengua: repaso del examen</h1><p>La noticia, la formación de palabras, las técnicas narrativas y los acentos. ${BANK.length} preguntas.</p></div>
   <div class="panel"><p class="eyebrow">Apuntes para estudiar</p><div class="opts">${Object.entries(TOPN).map(([k,[nm]])=>`<button class="opt" data-s="${k}">📖 ${nm}</button>`).join('')}</div><p class="note" style="margin:0">Lee los apuntes antes de practicar. </p></div>
   <div class="panel" style="margin-top:14px"><p class="eyebrow">Practica</p><div class="opts">${Object.entries(TOPN).map(([k,[nm,d]])=>`<button class="opt" data-k="${k}">${nm}<br><span class="note" style="font-family:var(--body);font-weight:600">${d} · ${BANK.filter((q)=>q.t===k).length} preguntas${l.best[k]!=null?` · mejor ${l.best[k]}%`:''}</span></button>`).join('')}<button class="opt" data-k="all" style="border-color:var(--hi)">🎯 Mezcla de todo (simulacro)${l.best.all!=null?` · mejor ${l.best.all}%`:''}</button>${wk?`<button class="opt" data-k="weak" style="border-color:var(--bad)">🔁 Repasar mis fallos · ${wk}</button>`:''}</div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="note">Preguntas:</span>${[5,10,15,20].map((x)=>`<button data-n="${x}" style="${chip(n===x)}">${x}</button>`).join('')}</div></div>`;
@@ -124,7 +124,7 @@ function next(){const R=RUN;if(R.i>=R.qs.length)return done();const q=R.qs[R.i];
     const b=document.createElement('button');b.className='btn primary';b.textContent=R.i+1>=R.qs.length?'Ver resultado':'Siguiente';b.onclick=()=>{R.i++;next()};const r=document.createElement('div');r.className='row';r.style.marginTop='12px';r.appendChild(b);$('#nx').appendChild(r);b.focus({preventScroll:true})};
   if(q.k==='mc')opts.forEach((o)=>{const b=document.createElement('button');b.className='opt';b.textContent=o.t;b.onclick=()=>{[...$('#o').children].forEach((x)=>x.disabled=true);b.classList.add(o.ok?'ok':'no');if(!o.ok)[...$('#o').children].find((x)=>x.textContent===q.o[0]).classList.add('ok');finish(o.ok,q.o[0])};$('#o').appendChild(b)});
   else if(q.k==='tf'){const go=(v)=>{$('#tv').disabled=$('#tf').disabled=true;finish(v===q.v,q.v?'Verdadero':'Falso')};$('#tv').onclick=()=>go(true);$('#tf').onclick=()=>go(false)}
-  else{const inp=$('#in'),chk=()=>{if(!inp.value.trim())return;inp.disabled=true;$('#ok').remove();const ok=q.acc.map(norm).includes(norm(inp.value).replace(/^(el|la|un|una)(?=[a-z]{4,})/,''))||q.acc.map(norm).includes(norm(inp.value));inp.classList.add(ok?'ok':'no');finish(ok,q.show)};$('#ok').onclick=chk;inp.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();chk()}});if(!matchMedia('(pointer:coarse)').matches)inp.focus()}
+  else{const inp=$('#in'),chk=()=>{if(!inp.value.trim())return;inp.disabled=true;$('#ok').remove();const ok=q.strict?q.acc.some((a)=>a.normalize('NFC')===inp.value.trim().toLowerCase().normalize('NFC')):q.acc.map(norm).includes(norm(inp.value).replace(/^(el|la|un|una)(?=[a-z]{4,})/,''))||q.acc.map(norm).includes(norm(inp.value));inp.classList.add(ok?'ok':'no');finish(ok,q.show)};$('#ok').onclick=chk;inp.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();chk()}});if(!matchMedia('(pointer:coarse)').matches)inp.focus()}
   scrollTo(0,0)}
 function done(){const R=RUN,pct=R.qs.length?Math.round(R.ok/R.qs.length*100):0,l=L();if(R.k!=='weak'&&(l.best[R.k]==null||pct>l.best[R.k]))l.best[R.k]=pct;store.set(KEY,l);
   app.innerHTML=`<div class="panel"><p class="eyebrow">${R.k==='all'?'Simulacro':R.k==='weak'?'Repaso de fallos':TOPN[R.k][0]}</p><h2 style="font-size:2rem">${R.ok} de ${R.qs.length} · ${pct}%</h2><p>${pct>=85?'¡Muy bien! Estás preparado.':pct>=60?'Bien. Repasa los fallos y repite.':'Lee el resumen del menú y vuelve a intentarlo.'}</p>
