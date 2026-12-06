@@ -25,7 +25,7 @@ MC('pal', '¿Qué significa el término «raíz» (o lexema) en una palabra?', '
 MC('pal', '¿Qué dos clases de afijos hay?', 'Derivativos y flexivos', ['Simples y compuestos', 'Agudos y llanos', 'Prefijos y raíces'], 'Los derivativos (prefijos y sufijos) forman palabras nuevas; los flexivos marcan género, número, persona, tiempo…'),
 TY('pal', '¿Cuál es la raíz de «desigual»? (des- es el prefijo)', ['igual'], 'des- (prefijo) + igual (raíz).'),
 TY('pal', '¿Cuál es la raíz de «laboral»? (-al es el sufijo)', ['labor'], 'labor (raíz) + -al (sufijo).'),
-TY('pal', '¿Cuál es la raíz de «capacidad»? (-idad es el sufijo)', ['capac'], 'capac- (raíz) + -idad (sufijo), como en capaz.', 'capac'),
+TY('pal', '¿Cuál es la raíz de «capacidad»? (-idad es el sufijo)', ['capac', 'capaz'], 'La raíz es capaz; delante de -idad se escribe capac- (la z cambia a c, como en caz-a / cac-ería). Vale capaz o capac.', 'capaz (capac-)'),
 TY('pal', '¿Cuál es la raíz de «niñas»?', ['niñ', 'nin'], 'niñ- (raíz) + -as (morfemas de género y número).', 'niñ'),
 MC('pal', '¿Qué tipo de palabra es «videojuego»?', 'Compuesta (video + juego)', ['Simple', 'Derivada con prefijo', 'Derivada con sufijo'], 'Tiene dos raíces: video y juego.'),
 MC('pal', '¿Qué tipo de palabra es «baloncesto»?', 'Compuesta (balón + cesto)', ['Simple', 'Derivada con sufijo', 'Derivada con prefijo'], 'Une dos raíces.'),
