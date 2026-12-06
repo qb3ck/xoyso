@@ -14,7 +14,7 @@ MC('not', '¿A qué preguntas responde la entradilla?', 'Qué, quién, cuándo, 
 TY('not', 'Una noticia tiene tres partes: titular, entradilla y cuerpo. Escribe cuál es la que va primero y en letras grandes.', ['titular', 'el titular'], 'Es el titular.', 'el titular'),
 MC('not', '¿Cómo se ordena la información en una noticia?', 'De lo más importante a lo menos importante', ['De lo menos importante a lo más importante', 'Siguiendo el orden de las opiniones del autor', 'Al azar'], 'Es la estructura de «pirámide invertida»: lo esencial al principio.'),
 MC('not', '¿Qué lenguaje es propio de una noticia?', 'Claro, objetivo y normalmente en tercera persona', ['Muy literario, con rimas y metáforas', 'Subjetivo y en primera persona', 'Lleno de insultos y exclamaciones'], 'Debe informar con claridad, sin dejar ver lo que piensa quien escribe.'),
-MC('not', 'Lees: «Los móviles deberían prohibirse en clase, en mi opinión». ¿Qué tipo de texto es?', 'Un texto de opinión', ['Una noticia', 'Una crónica', 'Un reportaje informativo'], 'Aparece «en mi opinión»: hay valoración personal, así que no es una noticia.'),
+MC('not', 'Lees: «Los móviles deberían prohibirse en clase, en mi opinión». ¿Qué tipo de texto es?', 'Un texto de opinión', ['Una noticia', 'Una crónica', 'Un reportaje informativo'], 'Aparece «creo que»: hay valoración personal, así que no es una noticia.'),
 MC('not', 'El primer párrafo dice: «El 3 de diciembre, 200 alumnos participaron en una jornada deportiva en Valencia». ¿Qué parte de la noticia es?', 'La entradilla', ['El titular', 'El cuerpo', 'El editorial'], 'Resume qué (jornada deportiva), quién (200 alumnos), cuándo y dónde.'),
 MC('not', '¿Cuál de estos titulares es propio de una noticia?', 'Abierto el plazo de matrícula en los institutos de la región', ['Por qué los deberes son una pérdida de tiempo', 'Mi día favorito en la playa', '¡Basta ya de ruido, queridos vecinos!'], 'Los otros expresan opinión o son personales; el primero informa de un hecho.'),
 TF('not', 'El cuerpo de la noticia puede incluir datos, testimonios y declaraciones.', true, 'Es verdadero: ahí se amplía la información.'),
@@ -347,3 +347,22 @@ const PATCH = [
  ['¿Qué es un narrador múltiple?', null, ['Un relato en el que cuentan varios narradores', 'Un narrador que sabe de todo', 'Un narrador que no aparece', 'Un narrador que habla con rimas']]
 ];
 BANK.forEach((q) => { PATCH.forEach(([p, nq, no]) => { if (q.q.startsWith(p) || q.q.includes(p)) { if (nq) q.q = nq; if (no && q.k === 'mc') q.o = no; } }); if (q.k === 'mc') q.o = q.o.map((x) => x === 'carácterr' ? 'caractér' : x); });
+
+/* remove hints in brackets from question text */
+const KEEP = ['carné', 'Circuló', 'pastelera'];
+BANK.forEach((q) => { if (!KEEP.some((k) => q.q.includes(k))) q.q = q.q.replace(/\s*\((?!Ella)[^)]*\)/g, ''); });
+
+const SYL = ['En la última', 'En la penúltima', 'En la antepenúltima', 'Antes de la antepenúltima'];
+const ord = (a) => [a, ...SYL.filter((x) => x !== a)];
+const P2 = [
+ ['Lees: «Los móviles', 'Lees: «Creo que los móviles deberían prohibirse en clase». ¿Qué tipo de texto es?', null],
+ ['La raíz de «cazar»', null, ['Es la misma raíz, escrita de otro modo', 'Son dos raíces diferentes', 'Se ha añadido un prefijo', 'Es una palabra compuesta']],
+ ['En la palabra simple «mesa»', 'En «mesa», la -a final es…', null],
+ ['El tiempo interno de una narración', null, ['Los verbos, el orden de los hechos y el ritmo', 'La época en la que ocurre la historia', 'El nombre del narrador', 'El número de personajes']],
+ ['Una «vuelta al pasado»', null, ['Saltar del momento actual a algo ya ocurrido', 'Saltar del momento actual a algo que aún no ha ocurrido', 'Omitir un acontecimiento', 'Tener varios narradores']],
+ ['sílaba tónica de una palabra aguda', null, ord('En la última')],
+ ['sílaba tónica de una palabra llana', null, ord('En la penúltima')],
+ ['sílaba tónica de una palabra esdrújula', null, ord('En la antepenúltima')],
+ ['sílaba tónica de una palabra sobreesdrújula', null, ord('Antes de la antepenúltima')]
+];
+BANK.forEach((q) => { P2.forEach(([p, nq, no]) => { if (q.q.includes(p)) { if (nq) q.q = nq; if (no && q.k === 'mc') q.o = no; } }); });
