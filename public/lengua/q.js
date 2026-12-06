@@ -94,7 +94,7 @@ const NOTES = {
 
 /* ---- batch 2: textbook pp. 76-79, 82-85, 112 and notebook classwork ---- */
 TOPN.ace = ['Acentos y tilde', 'Agudas, llanas, esdrújulas y cuándo llevan tilde.'];
-const TLD = (w, kind, tilde, why) => MC('ace', `¿Cómo es «${w}» y por qué lleva o no lleva tilde?`, `${kind}; ${tilde}`, kind === 'Aguda' ? ['Llana; ' + tilde, 'Esdrújula; siempre lleva tilde', 'Aguda; ' + (tilde.startsWith('no') ? tilde.replace('no lleva', 'lleva').replace('porque', 'porque') : tilde.replace('lleva', 'no lleva'))] : ['Aguda; ' + tilde, 'Esdrújula; siempre lleva tilde', 'Llana; ' + (tilde.startsWith('no') ? tilde.replace('no lleva', 'lleva') : tilde.replace('lleva', 'no lleva'))], why);
+const TLD = (w, kind, tilde, why) => { const t = !tilde.startsWith('no'); const oth = kind === 'Aguda' ? 'Llana' : 'Aguda'; const f = (k, x) => `${k}, ${x ? 'con' : 'sin'} tilde`; return MC('ace', `¿Qué tipo de palabra es «${w}» y lleva tilde?`, f(kind, t), [f(kind, !t), f(oth, t), f('Esdrújula', true)], why + ' (' + tilde + ')'); };
 const STR = (t, q, acc, why) => ({ t, k: 'ty', strict: true, q, acc, why, show: acc[0] });
 BANK.push(
 /* noticia */
@@ -329,3 +329,21 @@ Object.assign(FIX, {
  '«El detective entró en el bar.': ['Externo, no omnisciente', 'Interno, no omnisciente', 'Externo, omnisciente', 'Narrador múltiple']
 });
 BANK.forEach((q) => { if (q.k === 'mc') { const k = Object.keys(FIX).reverse().find((p) => q.q.startsWith(p) || q.q.includes(p)); if (k) q.o = FIX[k]; } });
+
+/* grammar / clarity pass */
+const PATCH = [
+ ['En estilo directo', 'En el estilo directo, el narrador…', ['copia las palabras exactas del personaje', 'cuenta con otras palabras lo que dijo el personaje', 'describe el paisaje del relato', 'resume el final de la historia']],
+ ['Un espacio estático', 'Un espacio estático es el que…', ['siempre es el mismo lugar', 'cambia continuamente de lugar', 'es siempre un lugar fantástico', 'es siempre un lugar interior']],
+ ['En el nudo, según el libro', null, ['El conflicto y las reacciones', 'La presentación de los personajes', 'La moraleja de la historia', 'La descripción del lugar']],
+ ['En el mismo cuento', 'Leo quiere ganar el torneo de ajedrez. Su rival, Darío, hace trampas para impedírselo. La profesora de Leo lo anima desde las gradas. ¿Qué personaje es secundario?', null],
+ ['En esa misma entradilla, ¿qué dato responde a «¿quién?»', 'En la entradilla «El sábado, 300 vecinos limpiaron la playa de Poniente», ¿qué dato responde a «¿quién?»?', null],
+ ['¿Cuál de estos dos textos', '¿Cuál de estos textos es informativo (propio de una noticia)?', null],
+ ['¿Cuál es la palabra «carné»', '¿Qué tipo de palabra es «carné» (el documento) y lleva tilde?', ['Aguda, con tilde', 'Llana, sin tilde', 'Esdrújula, con tilde', 'Aguda, sin tilde']],
+ ['¿Cuál de estas palabras está bien escrita?', null, null],
+ ['Una historia que empieza ya en mitad', 'Una historia empieza ya en mitad de la acción (en el nudo) y luego retrocede. ¿Qué tipo de comienzo tiene?', null],
+ ['Una historia que empieza por el final', 'Una historia empieza por el final y luego cuenta cómo se llegó a él. ¿Qué tipo de comienzo tiene?', null],
+ ['En literatura, el personaje que protagoniza', '¿Cómo se llama el personaje principal de un relato? Empieza por «pro».', null],
+ ['Escribe una palabra: el desenlace', 'Completa con una palabra: si una historia se interrumpe sin concluir, su desenlace es ______.', null],
+ ['¿Qué es un narrador múltiple?', null, ['Un relato en el que cuentan varios narradores', 'Un narrador que sabe de todo', 'Un narrador que no aparece', 'Un narrador que habla con rimas']]
+];
+BANK.forEach((q) => { PATCH.forEach(([p, nq, no]) => { if (q.q.startsWith(p) || q.q.includes(p)) { if (nq) q.q = nq; if (no && q.k === 'mc') q.o = no; } }); if (q.k === 'mc') q.o = q.o.map((x) => x === 'carácterr' ? 'caractér' : x); });
