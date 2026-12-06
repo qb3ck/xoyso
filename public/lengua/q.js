@@ -260,3 +260,72 @@ MC('pal', 'En «Mi hermana toca el piano. Es una pianista excelente», ¿qué in
 MC('pal', 'La señora vende flores en su floristería. ¿Qué dos palabras de la frase son de la misma familia léxica?', 'Flores y floristería', ['Vende y flores', 'Señora y vende', 'Flores y señora'], 'Comparten la raíz flor-.'),
 MC('pal', '«Mi tío es cartero y reparte cartas todos los días.» ¿Qué palabras comparten raíz?', 'Cartero y cartas', ['Tío y cartas', 'Reparte y cartero', 'Todos y días'], 'Raíz cart-.')
 );
+
+/* equalise option detail: parenthetical examples live in the explanation, not in the options */
+BANK.forEach((q) => { if (q.k === 'mc') q.o = q.o.map((x) => x.replace(/\s*\([^)]*\)/g, '').replace(/\s+([.,])/g, '$1')); });
+
+/* rewrite lopsided answer sets so all four options have the same level of detail (first = correct) */
+const FIX = {
+ '¿Qué es una noticia?': ['Un texto informativo sobre un hecho reciente', 'Un texto en el que el periodista da su opinión', 'Un cuento inventado para entretener', 'Una charla entre un periodista y un famoso'],
+ '¿Cuál es la función del titular?': ['Llamar la atención del lector', 'Contar todos los detalles y las causas', 'Dar la opinión del periodista', 'Explicar la fotografía'],
+ '¿A qué preguntas responde la entradilla?': ['Qué, quién, cuándo, dónde, cómo y por qué', 'Solo a «qué opina el autor» y «por qué opina así»', 'Solo a «cuánto cuesta» y «dónde se compra»', 'A ninguna: solo repite el titular'],
+ '¿Qué lenguaje es propio de una noticia?': ['Claro, objetivo y en tercera persona', 'Muy literario, con rimas y metáforas', 'Subjetivo y en primera persona', 'Lleno de insultos y exclamaciones'],
+ '¿Qué significa el término «pie de foto»': ['El texto breve que explica la foto', 'El último párrafo de la noticia', 'El nombre del periodista', 'El titular en letra pequeña'],
+ '¿Qué significa el término «raíz»': ['La parte con el significado básico de la palabra', 'La parte que marca el género y el número', 'La última sílaba de la palabra', 'La sílaba que lleva la tilde'],
+ '¿Qué es un narrador interno?': ['El que cuenta en primera persona como personaje', 'El que cuenta en tercera persona sin aparecer', 'El que solo reproduce los diálogos', 'El autor real del libro'],
+ '¿Qué caracteriza al narrador externo omnisciente?': ['Cuenta en tercera persona y lo sabe todo', 'Cuenta en primera persona y no sabe nada', 'Solo cuenta lo que ve y oye', 'Es siempre el protagonista'],
+ '¿Qué hace un narrador externo observador': ['Cuenta solo lo que se ve y se oye', 'Cuenta lo que piensa cada personaje', 'Habla de sí mismo en primera persona', 'Opina sobre el final de la historia'],
+ '¿Qué significa el término «protagonista»': ['El personaje principal de la historia', 'El personaje que se opone a todos', 'El que cuenta siempre la historia', 'Cualquier personaje que habla'],
+ '¿Qué significa el término «personajes secundarios»': ['Los que acompañan al protagonista y son menos importantes', 'Los que protagonizan el final de la historia', 'Los que narran la historia', 'Los que inventa el lector del libro'],
+ '¿Qué ocurre en el nudo?': ['Se desarrolla el conflicto del protagonista', 'Se presentan los personajes y el lugar', 'Se resuelve todo y termina la historia', 'Se da la opinión del autor'],
+ '¿Cómo se escribe normalmente el titular?': ['En una letra más grande y en negrita', 'En una letra más pequeña que el resto', 'En cursiva, al final de la noticia', 'Sin destacar nada'],
+ 'La raíz de «cazar»': ['La misma raíz cambia de escritura', 'Son dos raíces distintas', 'Se ha añadido un prefijo', 'Es una palabra compuesta'],
+ 'En la palabra simple «mesa»': ['Una marca de palabra', 'Un sufijo derivativo', 'Un prefijo', 'Un morfema de plural'],
+ 'Un narrador no omnisciente': ['Solo sabe lo que ve o le cuentan', 'Lo sabe todo, incluso los pensamientos', 'No existe en las narraciones', 'Solo habla en tercera persona'],
+ 'Un personaje redondo': ['Tiene profundidad y cambia en la historia', 'Tiene características fijas y sencillas', 'Nunca habla en la historia', 'Es siempre el narrador'],
+ 'Un personaje plano': ['Tiene características fijas y no cambia', 'Evoluciona mucho durante la historia', 'Es el narrador del relato', 'Es siempre el antagonista'],
+ 'Un desenlace abierto': ['La historia se interrumpe sin concluir', 'La historia tiene un final definitivo', 'La historia empieza por el final', 'Hay muchos narradores a la vez'],
+ 'Un desenlace cerrado': ['La historia tiene un final definitivo', 'La historia se interrumpe sin concluir', 'Falta el nudo de la historia', 'El narrador desaparece del relato'],
+ 'Un espacio estático': ['Solo aparece un espacio, siempre el mismo', 'El espacio cambia continuamente', 'Es siempre un lugar fantástico', 'Es siempre un espacio interior'],
+ 'Una «vuelta al pasado»': ['Un salto del presente al pasado', 'Un salto del presente al futuro', 'Omitir un acontecimiento', 'Un narrador múltiple'],
+ 'La elipsis es': ['La omisión de hechos que no se cuentan', 'Una vuelta al pasado en la historia', 'Un narrador que lo sabe todo', 'Un final abierto de la historia'],
+ 'Un ritmo lento': ['Dedica mucho espacio a algo que dura poco', 'Cuenta muchos años en una sola línea', 'Omite todos los hechos de la historia', 'Tiene varios narradores a la vez'],
+ '¿Cuándo llevan tilde las palabras agudas?': ['Si acaban en n, s o vocal', 'Si no acaban en n, s o vocal', 'Siempre, acaben como acaben', 'Nunca, acaben como acaben'],
+ '¿Cuándo llevan tilde las palabras llanas?': ['Si no acaban en n, s o vocal', 'Si acaban en n, s o vocal', 'Siempre, acaben como acaben', 'Nunca, acaben como acaben'],
+ 'Los adverbios acabados en -mente': ['Si el adjetivo de origen la lleva', 'Siempre que acaben en -mente', 'Nunca, porque acaban en vocal', 'Solo si son palabras muy largas'],
+ '«Circuló»': ['Aguda con tilde', 'Llana sin tilde', 'Esdrújula con tilde', 'Aguda sin tilde'],
+ '¿Cuál es la palabra «carné»': ['Aguda con tilde', 'Llana sin tilde', 'Esdrújula con tilde', 'Aguda sin tilde'],
+ '«Se despidieron en la estación.': ['Elipsis', 'Vuelta al pasado', 'Salto al futuro', 'Ritmo lento'],
+ 'En «Mi hermana toca el piano.': ['Persona que se dedica a algo', 'Un golpe o algo grande', 'Abundancia de algo', 'Negación de algo'],
+ 'En «pianista», «futbolista»': ['Persona que se dedica a algo', 'Un golpe o algo grande', 'Abundancia de algo', 'Negación de algo'],
+ 'El sufijo -dor': ['Agente: quien hace la acción', 'Golpe: lo que se da con algo', 'Abundancia: gran cantidad de algo', 'Diminutivo: algo pequeño'],
+ 'En «escrib-o»': ['Primera persona del singular', 'Segunda persona del singular', 'Tercera persona del plural', 'Género masculino']
+};
+BANK.forEach((q) => { if (q.k === 'mc') { const k = Object.keys(FIX).find((p) => q.q.startsWith(p) || q.q.includes(p)); if (k) q.o = FIX[k]; } });
+
+Object.assign(FIX, {
+ '¿Cómo se ordena la información en una noticia?': ['De lo más importante a lo menos', 'De lo menos importante a lo más', 'Según las opiniones del autor', 'Sin ningún orden, al azar'],
+ '¿Cuál de estos titulares es propio de una noticia?': ['Abierto el plazo de matrícula en los institutos', 'Por qué los deberes son una pérdida de tiempo', 'Mi día favorito en la playa de verano', '¡Basta ya de ruido, queridos vecinos!'],
+ 'En «niñita»': ['Un sufijo derivativo', 'Un sufijo flexivo', 'Un prefijo derivativo', 'La raíz de la palabra'],
+ 'En «escolares»': ['Un morfema flexivo de plural', 'Un sufijo derivativo', 'Un prefijo derivativo', 'La raíz de la palabra'],
+ 'En «alumn-a»': ['Un morfema flexivo de género', 'Un sufijo derivativo', 'Un prefijo derivativo', 'La raíz de la palabra'],
+ '¿Qué es un narrador interno?': ['El que cuenta como personaje, en primera persona', 'El que cuenta en tercera persona, sin aparecer', 'El que solo reproduce los diálogos', 'El autor real del libro'],
+ '¿Qué significa el término «personajes secundarios»': ['Los que acompañan al protagonista', 'Los que protagonizan el final', 'Los que narran la historia', 'Los que inventa el lector'],
+ '¿Qué ocurre en el desenlace?': ['Se resuelve el conflicto y termina', 'Se presentan los personajes y el lugar', 'Aparece el conflicto del protagonista', 'Se describe el paisaje del relato'],
+ 'En estilo directo': ['reproducen las palabras exactas del personaje', 'se cuenta con otras palabras lo que dijo el personaje', 'se describe el paisaje del relato', 'se resume toda la historia'],
+ '¿Cómo se escribe normalmente el titular?': ['En letra más grande y en negrita', 'En letra más pequeña que el resto', 'En cursiva, al final de la noticia', 'Sin destacarlo del resto'],
+ 'En la «pirámide invertida»': ['Los detalles menos importantes', 'Lo más importante de la noticia', 'El titular de la noticia', 'La opinión del periodista'],
+ 'En narrativa, el término «trama»': ['La forma de organizar la historia', 'El lugar donde ocurre la historia', 'Quien cuenta la historia', 'El tiempo verbal de la historia'],
+ 'El tiempo externo': ['La época y la duración de la historia', 'El orden de los hechos', 'El tiempo verbal que se usa', 'La velocidad del relato'],
+ 'Un «salto al futuro»': ['Adelantar sucesos que aún no han ocurrido', 'Contar un recuerdo del pasado', 'Omitir hechos que no interesan', 'Cambiar de narrador a mitad de historia'],
+ '¿Qué significa el término «sílaba tónica»': ['La que se pronuncia con más fuerza', 'La primera sílaba de la palabra', 'La última sílaba de la palabra', 'La que siempre lleva tilde'],
+ '«El detective entró en el bar.': ['Externo, no omnisciente (observador)', 'Interno, no omnisciente', 'Externo, omnisciente', 'Narrador múltiple']
+});
+BANK.forEach((q) => { if (q.k === 'mc') { const k = Object.keys(FIX).reverse().find((p) => q.q.startsWith(p) || q.q.includes(p)); if (k) q.o = FIX[k]; } });
+
+Object.assign(FIX, {
+ '¿Qué es un narrador interno?': ['El que cuenta como personaje', 'El que cuenta sin aparecer', 'El que solo reproduce diálogos', 'El autor real del libro'],
+ 'En estilo directo': ['se copian las palabras exactas del personaje', 'se cuentan con otras palabras las del personaje', 'se describe el paisaje del relato', 'se resume el final de la historia'],
+ '«El detective entró en el bar.': ['Externo, no omnisciente', 'Interno, no omnisciente', 'Externo, omnisciente', 'Narrador múltiple']
+});
+BANK.forEach((q) => { if (q.k === 'mc') { const k = Object.keys(FIX).reverse().find((p) => q.q.startsWith(p) || q.q.includes(p)); if (k) q.o = FIX[k]; } });
