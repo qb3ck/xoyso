@@ -101,7 +101,8 @@ function logAnswer(q,ok){const l=L();l.st=l.st||{};const z=l.st[q.q]||{c:0,w:0,s
 let RUN=null;const app=$('#app');
 const chip=(on)=>`padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:${on?'var(--ink)':'var(--card)'};color:${on?'var(--bg)':'var(--ink)'};font-weight:800`;
 const MAST=3;
-function stats(l){const st=l.st||{};return Object.keys(TOPN).map((k)=>{const qs=BANK.filter((q)=>q.t===k);let c=0,w=0,m=0,seen=0;qs.forEach((q)=>{const z=st[q.q];if(z){c+=z.c;w+=z.w;if(z.c+z.w)seen++;if(z.s>=MAST)m++}});return{k,nm:TOPN[k][0],tot:qs.length,c,w,n:c+w,m,seen,pct:c+w?Math.round(100*c/(c+w)):0}})}
+let SRV=null;
+function stats(l){const st=l.st||{};return Object.keys(TOPN).map((k)=>{const qs=BANK.filter((q)=>q.t===k);let c=0,w=0,m=0,seen=0;qs.forEach((q)=>{const z=st[q.q];if(z){c+=z.c;w+=z.w;if(z.c+z.w)seen++;if(z.s>=MAST)m++}});if(SRV&&SRV[k]&&SRV[k].c+SRV[k].w>=c+w){c=SRV[k].c;w=SRV[k].w}return{k,nm:TOPN[k][0],tot:qs.length,c,w,n:c+w,m,seen,pct:c+w?Math.round(100*c/(c+w)):0}})}
 function feedback(l){const r=stats(l);if(!r.some((x)=>x.n))return'';const tot=r.reduce((a,x)=>a+x.tot,0),m=r.reduce((a,x)=>a+x.m,0),seen=r.reduce((a,x)=>a+x.seen,0),c=r.reduce((a,x)=>a+x.c,0),n=r.reduce((a,x)=>a+x.n,0);
   const weak=BANK.filter((q)=>{const z=(l.st||{})[q.q];return z&&z.w>0&&z.s<2}).length;
   const cls=(x)=>x.n<5?'few':x.pct>=85?'ok':x.pct>=60?'mid':'low';
@@ -139,5 +140,6 @@ function done(){const R=RUN,pct=R.qs.length?Math.round(R.ok/R.qs.length*100):0,l
   ${R.miss.length?`<h3>Para repasar</h3><div class="miss">${R.miss.map((q)=>`<div>${esc(q.q)}<br><b>${esc(q.k==='mc'?q.o[0]:q.k==='tf'?(q.v?'Verdadero':'Falso'):q.show)}</b></div>`).join('')}</div>`:''}</div>
   <div class="row" style="margin-top:16px"><button class="btn primary" id="again">Otra vez</button><button class="btn" id="hm">Menú</button></div>`;
   $('#again').onclick=()=>run(R.k);$('#hm').onclick=home;flush();scrollTo(0,0)}
-home();flush();
+async function loadSrv(){const u=session();if(!u)return;try{await flush();const r=await rpc('get_progress',{p_token:u.token});SRV={};r.items.filter((i)=>i.item_id.startsWith('len:')).forEach((i)=>{SRV[i.item_id.slice(4)]={c:i.correct,w:i.wrong}});if(!RUN&&document.querySelector('.hero'))home()}catch{}}
+home();flush();loadSrv();
 </script></body></html>
