@@ -375,3 +375,5 @@ const P3 = [
 BANK.forEach((q) => { P3.forEach(([p, nq]) => { if (q.q.includes(p)) q.q = nq; }); });
 const PO = [['«o-CE-a-no»', ['Esdrújulas: siempre llevan tilde', 'Llanas: llevan tilde por acabar en vocal', 'Agudas: llevan tilde por acabar en vocal', 'Llanas: no llevan tilde']], ['«ci-cu-LO»', ['Aguda, con tilde', 'Llana, sin tilde', 'Esdrújula, con tilde', 'Aguda, sin tilde']]];
 BANK.forEach((q) => { PO.forEach(([p, o]) => { if (q.q.includes(p)) q.o = o; }); });
+
+BANK.forEach((q) => { if (q.q.startsWith('«car-NE»')) { q.q = 'Un documento se pronuncia «car-NE», con la sílaba fuerte al final (la última). ¿Cómo se escribe y qué tipo de palabra es?'; q.o = ['Carné: aguda, con tilde', 'Carne: aguda, sin tilde', 'Carne: llana, sin tilde', 'Cárne: esdrújula, con tilde']; q.why = 'Car-né: la sílaba fuerte es la última (aguda) y acaba en vocal, así que lleva tilde. Sin tilde, «carne» (la comida) se pronuncia CAR-ne y es llana.'; } });
