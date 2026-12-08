@@ -94,7 +94,7 @@ const NOTES = {
 
 /* ---- batch 2: textbook pp. 76-79, 82-85, 112 and notebook classwork ---- */
 TOPN.ace = ['Acentos y tilde', 'Agudas, llanas, esdrújulas y cuándo llevan tilde.'];
-const TLD = (w, kind, tilde, why) => { const t = !tilde.startsWith('no'); const oth = kind === 'Aguda' ? 'Llana' : 'Aguda'; const f = (k, x) => `${k}, ${x ? 'con' : 'sin'} tilde`; return MC('ace', `¿Qué tipo de palabra es «${w}» y lleva tilde?`, f(kind, t), [f(kind, !t), f(oth, t), f('Esdrújula', true)], why + ' (' + tilde + ')'); };
+const TLD = (w, kind, tilde, why) => { const t = !tilde.startsWith('no'); const oth = kind === 'Aguda' ? 'Llana' : 'Aguda'; const f = (k, x) => `${k}, ${x ? 'con' : 'sin'} tilde`; const parts = why.split(':')[0].split('-').map((x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '')); const si = kind === 'Aguda' ? parts.length - 1 : parts.length - 2; const shown = parts.map((x, i) => (i === si ? x.toUpperCase() : x.toLowerCase())).join('-'); return MC('ace', `La palabra «${shown}» aparece sin tilde y con la sílaba fuerte en mayúsculas. ¿Qué tipo de palabra es y lleva tilde?`, f(kind, t), [f(kind, !t), f(oth, t), f('Esdrújula', true)], why + ' (' + tilde + ')'); };
 const STR = (t, q, acc, why) => ({ t, k: 'ty', strict: true, q, acc, why, show: acc[0] });
 BANK.push(
 /* noticia */
@@ -366,3 +366,12 @@ const P2 = [
  ['sílaba tónica de una palabra sobreesdrújula', null, ord('Antes de la antepenúltima')]
 ];
 BANK.forEach((q) => { P2.forEach(([p, nq, no]) => { if (q.q.includes(p)) { if (nq) q.q = nq; if (no && q.k === 'mc') q.o = no; } }); });
+
+const P3 = [
+ ['«carné»', '«car-NE» (el documento) aparece sin tilde y con la sílaba fuerte en mayúsculas. ¿Qué tipo de palabra es y lleva tilde?'],
+ ['«Océano» y «auténtico»', '«o-CE-a-no» y «au-TEN-ti-co» son palabras…'],
+ ['«Circuló»', 'En «Ella circulo por la ciudad», la palabra «ci-cu-LO» aparece con la sílaba fuerte en mayúsculas. ¿Qué tipo de palabra es y lleva tilde?']
+];
+BANK.forEach((q) => { P3.forEach(([p, nq]) => { if (q.q.includes(p)) q.q = nq; }); });
+const PO = [['«o-CE-a-no»', ['Esdrújulas: siempre llevan tilde', 'Llanas: llevan tilde por acabar en vocal', 'Agudas: llevan tilde por acabar en vocal', 'Llanas: no llevan tilde']], ['«ci-cu-LO»', ['Aguda, con tilde', 'Llana, sin tilde', 'Esdrújula, con tilde', 'Aguda, sin tilde']]];
+BANK.forEach((q) => { PO.forEach(([p, o]) => { if (q.q.includes(p)) q.o = o; }); });
