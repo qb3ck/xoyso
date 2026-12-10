@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Números enteros · exámenes para imprimir</title>
+<style>
+:root{--ink:#111;--mut:#555;--line:#999;--hi:#0b5d6b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#eef1f3}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ccd;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar a{color:var(--hi);margin-right:6px}
+.bar button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #0b5d6b;background:#fff;color:#0b5d6b;cursor:pointer}
+.bar button.on{background:#0b5d6b;color:#fff}
+.bar .pr{margin-left:auto;background:#111;border-color:#111;color:#fff}
+.sheet{max-width:820px;margin:16px auto;background:#fff;padding:28px 34px;box-shadow:0 2px 10px #0002}
+h1{font-size:20px;margin:0 0 4px}
+.hd{display:grid;grid-template-columns:1fr auto auto;gap:18px;border:1.5px solid var(--ink);padding:10px 14px;margin:10px 0 14px;font-weight:600}
+.hd span{white-space:nowrap}.hd i{display:inline-block;border-bottom:1px solid var(--ink);min-width:150px;height:1em}
+.sm{font-size:13px;color:var(--mut);margin:0 0 12px}
+h2{break-after:avoid;page-break-after:avoid;font-size:15px;margin:18px 0 8px;padding:3px 8px;background:#e6eef0;border-left:4px solid var(--hi)}
+.q{margin:0 0 12px;break-inside:avoid;display:grid;grid-template-columns:2em 1fr;gap:2px}
+.q b{text-align:right;padding-right:6px}
+.o{margin:3px 0 0 4px;display:grid;grid-template-columns:1fr;gap:1px}
+.ln{display:inline-block;border-bottom:1px solid var(--ink);width:40%;min-width:140px;height:1.2em;vertical-align:bottom}
+.wk{height:46px;border:1px dashed #bbb;border-radius:4px;margin:6px 0 6px;font-size:11px;color:#aaa;padding:2px 6px}
+sup{font-size:.7em}.q .t{line-height:1.7}
+.vf{margin-top:3px;font-weight:600}
+.key{page-break-before:always;break-before:page}
+.key table{border-collapse:collapse;width:100%;font-size:13.5px}
+.key td{border-bottom:1px solid #ddd;padding:5px 6px;vertical-align:top}.key td:first-child{width:2.2em;font-weight:700;text-align:right}
+.key small{color:var(--mut)}
+@media print{
+ @page{size:A4;margin:13mm 14mm}
+ body{background:#fff;font-size:10.5pt;line-height:1.35}.q{margin-bottom:9px}h2{margin:12px 0 6px}.bar{display:none}
+ .sheet{box-shadow:none;margin:0;padding:0;max-width:none}
+}
+</style></head><body>
+<div class="bar"><a href="/enteros1">← Números enteros</a><span id="tabs"></span><button class="pr" id="pr">Imprimir / guardar PDF (examen + soluciones)</button></div>
+<div id="out"></div>
+<script src="/enteros/gen.js"></script>
+<script src="/enteros1/gen.js"></script>
+<script>
+const $=(s)=>document.querySelector(s);
+const rng=(a)=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const NAMES={rec:'La recta y el valor absoluto',sr:'Sumas y restas',par:'Paréntesis y corchetes',md:'Multiplicar y dividir',pr:'Potencias y raíces',prob:'Problemas'};
+const ORDER=['rec','sr','par','md','pr','prob'],PER={rec:4,sr:3,par:4,md:4,pr:5,prob:4},NEX=4;
+/* fixed exams: the generators use Math.random, so we swap in a seeded generator while building. No question repeats across exams. */
+const real=Math.random,seen=new Set(),EX=[];
+for(let e=0;e<NEX;e++){const items=[];ORDER.forEach((t,ti)=>{Math.random=rng(700+e*50+ti);let k=0,g=0;while(k<PER[t]&&g++<500){const q=POOL1[t][(Math.random()*POOL1[t].length)|0]();if(seen.has(q.q))continue;seen.add(q.q);items.push(q);k++}});EX.push(items)}
+Math.random=real;let cur=0;
+function render(){const items=EX[cur];let n=0,last='';
+  const ex=items.map((q)=>{n++;let h='';if(q.t!==last){h=`<h2>${NAMES[q.t]}</h2>`;last=q.t}
+    return h+`<div class="q"><b>${n}.</b><div><div class="t">${q.q.replace(/^¿Verdadero o falso\? /,'')}</div>${q.kind==='tf'?'<div class="vf">Verdadero &nbsp;☐ &nbsp;&nbsp;&nbsp; Falso &nbsp;☐</div>':'<div class="wk">operaciones</div><div>Respuesta: <span class="ln"></span></div>'}</div></div>`}).join('');
+  n=0;const ky=`<table>${items.map((q)=>{n++;return `<tr><td>${n}.</td><td><b>${ansText(q.a)}</b><br><small>${q.work.join(' ')}</small></td></tr>`}).join('')}</table>`;
+  $('#out').innerHTML=`<div class="sheet exam"><h1>Matemáticas · 1º ESO · Unidad 4: números enteros · Examen ${cur+1}</h1><p class="sm">Cada pregunta vale 1 punto. Escribe las operaciones en el recuadro y la respuesta en la línea. Sin calculadora. Donde se pide más de un número, sepáralos con espacios; si una operación no tiene resultado entero, escribe «no existe».</p><div class="hd"><span>Nombre: <i></i></span><span>Fecha: <i style="min-width:90px"></i></span><span>Nota: ____ / ${items.length}</span></div>${ex}</div>
+  <div class="sheet key"><h1>Soluciones · Examen ${cur+1} <small style="font-weight:400;color:#555">(hoja para corregir)</small></h1><p class="sm">Total: ${items.length} puntos.</p>${ky}</div>`;
+  $('#tabs').innerHTML=Array.from({length:NEX},(_,i)=>`<button data-e="${i}" class="${i===cur?'on':''}">Examen ${i+1}</button>`).join(' ');
+  document.querySelectorAll('[data-e]').forEach((b)=>b.onclick=()=>{cur=+b.dataset.e;render();scrollTo(0,0)})}
+$('#pr').onclick=()=>print();render();
+</script></body></html>
