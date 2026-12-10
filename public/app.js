@@ -565,6 +565,7 @@ const YEARS = [
     { id: 'geo', title: ['Geografía', 'Geography'], blurb: ['Mapa físico y comunidades autónomas', 'Physical map and autonomous communities'], section: SECTIONS[0] },
     { id: 'math', title: ['Matemáticas', 'Maths'], blurb: ['Concurso de decimales de π', 'The π digits competition'], icon: 'π',
       units: [{ href: '/maths-day', title: ['Reto de mates del día', 'Maths question of the day'], blurb: ['Una pregunta nueva cada día, con calendario.', 'A new question every day, with a calendar.'] },
+        { href: '/enteros1', title: ['Números enteros: unidad 4 completa', 'Integers: whole unit 4'], blurb: ['Págs. 80–101: la recta, sumas y restas, paréntesis, multiplicar, potencias, raíces y problemas.', 'Pp. 80–101: number line, adding and subtracting, brackets, multiplying, powers, roots and problems.'] },
         { href: '/enteros', title: ['Números enteros: repaso difícil', 'Integers: hard revision'], blurb: ['Unidad 4 (págs. 91–97): operaciones combinadas, potencias y raíces.', 'Unit 4 (pp. 91–97): combined operations, powers and roots.'] },
         { href: '/pi', title: ['Decimales de π', 'Digits of π'], blurb: ['Aprende, enlaza y recita los decimales en grupos.', 'Learn, link and recite the digits in groups.'] }] },
     { id: 'lengua', title: ['Lengua', 'Spanish language'], blurb: ['Ortografía: los acentos', 'Spelling: accents'], icon: 'Ñ',
@@ -608,7 +609,7 @@ const BIO_NAMES = { m: 'Monera', p: 'Protozoa', a: 'Algae', f: 'Fungi', v: 'Voca
 const UNIT_STATS = {
   '/prefix': { pre: 'spell:', words: true }, '/subsuper': { pre: 'subsuper:', words: true }, '/antiauto': { pre: 'antiauto:', words: true },
   '/acentos?n=3prim': { pre: 'acentos:3prim:', topics: ACT_NAMES }, '/acentos?n=1eso': { pre: 'acentos:1eso:', topics: ACT_NAMES },
-  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/lengua': { pre: 'len:', topics: { not: 'La noticia', pal: 'Formación de palabras', nar: 'Técnicas narrativas', ace: 'Acentos y tilde' } }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
+  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/lengua': { pre: 'len:', topics: { not: 'La noticia', pal: 'Formación de palabras', nar: 'Técnicas narrativas', ace: 'Acentos y tilde' } }, '/enteros1': { pre: 'ent1:', topics: { rec: 'La recta y el valor absoluto', sr: 'Sumas y restas', par: 'Paréntesis y corchetes', md: 'Multiplicar y dividir', pr: 'Potencias y raíces', prob: 'Problemas' } }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
 };
 const dbYear = (id) => (id === '3prim' ? '3primaria' : id === '5prim' ? '5primaria' : id);
 function unitProgress(href, yearId) {
