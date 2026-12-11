@@ -14,12 +14,15 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 .pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
 .pad i{width:84px;height:84px;border-radius:50%;border:2px solid #4fd1d966;background:#4fd1d91a;display:grid;place-content:center;font-style:normal;font-size:34px;color:#4fd1d9;opacity:.7}
 .pad i.on{background:#4fd1d955}
+#btns{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;max-width:70vw}
+#btns button{padding:9px 16px;border-radius:99px;border:2px solid #4fd1d9;background:#0b1a2c;color:#4fd1d9;font:800 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
+<div id="btns"><button id="morph">▭ Flatten</button><button id="path"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
-<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>← → or A D to steer · touch: hold left or right side · space to pause</p><b id="go">Press any key or tap to start</b></div>
+<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>← → or A D to steer · touch: hold left or right side · T flattens the globe into a wrapping map · G switches what “straight” means · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
 let W,H,R,DPR;
@@ -36,65 +39,104 @@ const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(a,b))));
 /* ---------- game state ---------- */
 const STEP=0.01,SPACING=0.065,K=Math.round(SPACING/STEP),TILT=0.55,CURV=2.6,BODY_R=0.034;
 let p,h,trail,len,food,score,best=+(localStorage.getItem('sphere.best')||0),speed,state='ready',turn=0,keyL=0,keyR=0,touchL=0,touchR=0,acc=0,last=0,t0=0,flash=0;
-function reset(){p=[0,0,1];h=[0,1,0];trail=[];for(let i=0;i<8*K;i++){trail.push(null)}
+function reset(){p=[1,0,0];h=[0,1,0];trail=[];syncMap();
   // pre-fill a straight tail behind the head
   trail=[];let q=p,d=h;const tmp=[];for(let i=0;i<8*K;i++){tmp.push(q);const c=Math.cos(-STEP),s=Math.sin(-STEP);const nq=add([q[0]*c,q[1]*c,q[2]*c],d,s),nd=add([d[0]*c,d[1]*c,d[2]*c],q,-s);q=norm(nq);d=norm(nd)}
   trail=tmp.reverse();trail.push(p);len=8;score=0;speed=0.85;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
 function segs(){const out=[];for(let i=0;i<=len;i++){const k=trail.length-1-i*K;if(k<0)break;out.push(trail[k])}return out}
-function placeFood(){const S=segs();for(let t=0;t<300;t++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),f=[r*Math.cos(a),r*Math.sin(a),u];if(S.every((s)=>ang(s,f)>0.25)&&ang(p,f)>0.5){food=f;return}}food=norm([Math.random()-.5,Math.random()-.5,Math.random()-.5])}
+let MAPSTRAIGHT=localStorage.getItem('sphere.map')==='1'; // false: straight = great circle; true: straight = straight line on the flat map
+let mlam=0,mphi=0,mth=0;
+const ll=(q)=>[Math.atan2(q[1],q[0]),Math.asin(Math.max(-1,Math.min(1,q[2])))];
+const mi=(d)=>{d=Math.abs(d)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d};
+const sph=(l,f)=>[Math.cos(f)*Math.cos(l),Math.cos(f)*Math.sin(l),Math.sin(f)];
+const EN=(l,f)=>({E:[-Math.sin(l),Math.cos(l),0],N:[-Math.sin(f)*Math.cos(l),-Math.sin(f)*Math.sin(l),Math.cos(f)]});
+function syncMap(){const [l,f]=ll(p),{E,N}=EN(l,f);mlam=l;mphi=f;mth=Math.atan2(dot(h,N),dot(h,E)/Math.max(Math.cos(f),1e-3))}
+const D=(a,b)=>{if(!MAPSTRAIGHT)return ang(a,b);const A=ll(a),B2=ll(b);return Math.hypot(mi(A[0]-B2[0]),A[1]-B2[1])};
+function placeFood(){const S=segs();for(let t=0;t<300;t++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),f=[r*Math.cos(a),r*Math.sin(a),u];if(S.every((s)=>D(s,f)>0.25)&&D(p,f)>0.5){food=f;return}}food=norm([Math.random()-.5,Math.random()-.5,Math.random()-.5])}
+function mapStep(dir){mth+=dir*CURV*STEP;mlam+=STEP*Math.cos(mth);mphi+=STEP*Math.sin(mth);
+  if(mphi>Math.PI/2){mphi=Math.PI-mphi;mlam+=Math.PI;mth=-mth}else if(mphi<-Math.PI/2){mphi=-Math.PI-mphi;mlam+=Math.PI;mth=-mth}
+  mlam=((mlam+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  p=sph(mlam,mphi);const {E,N}=EN(mlam,mphi);h=norm(add([E[0]*Math.cos(mth)*Math.cos(mphi),E[1]*Math.cos(mth)*Math.cos(mphi),E[2]*Math.cos(mth)*Math.cos(mphi)],N,Math.sin(mth)))}
 function advance(){ // one STEP along heading, with steering
   const dir=(keyR||touchR?-1:0)+(keyL||touchL?1:0);
+  if(MAPSTRAIGHT){mapStep(dir);trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();}else{
   if(dir){const phi=dir*CURV*STEP*(speed/0.85>1?1:1),c=Math.cos(phi),s=Math.sin(phi),side=cross(p,h);h=norm(add([h[0]*c,h[1]*c,h[2]*c],side,s))}
   const c=Math.cos(STEP*speed/0.85),s=Math.sin(STEP*speed/0.85);
   // distance travelled per sample is always STEP so the tail spacing stays constant; speed only changes how many steps per second
   const a=STEP,ca=Math.cos(a),sa=Math.sin(a);
   const np=norm(add([p[0]*ca,p[1]*ca,p[2]*ca],h,sa)),nh=norm(add([h[0]*ca,h[1]*ca,h[2]*ca],p,-sa));
-  p=np;h=norm(add(nh,p,-dot(nh,p)));trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();
-  if(ang(p,food)<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
-  const S=segs();for(let i=7;i<S.length;i++){if(ang(p,S[i])<BODY_R*1.55){die();return}}
+  p=np;h=norm(add(nh,p,-dot(nh,p)));trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();}
+  if(D(p,food)<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
+  const S=segs();for(let i=7;i<S.length;i++){if(D(p,S[i])<BODY_R*1.55){die();return}}
 }
 function die(){state='dead';if(score>best){best=score;localStorage.setItem('sphere.best',best)}$('bs').textContent=best?'best '+best:'';
   $('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Game over · '+score;$('msg').querySelectorAll('p')[0].textContent=score>=best&&score>0?'New best!':'Best: '+best;$('go').textContent='Press any key or tap to play again'}
 function start(){if(state==='running')return;if(state!=='paused'){reset()}state='running';$('msg').classList.add('hide');last=performance.now();acc=0}
 
-/* ---------- projection (head at lower centre, heading up the screen) ---------- */
+/* ---------- projection (head at lower centre, heading up the screen), with a morph to a flat map ---------- */
 function view(q){const r=cross(h,p),x=dot(q,r),y=dot(q,h),z=dot(q,p),ct=Math.cos(TILT),st=Math.sin(TILT);return[x,y*ct-z*st,y*st+z*ct]}
 const sx=(v)=>W/2+v[0]*R,sy=(v)=>H*0.52-v[1]*R;
-function graticule(back){
-  for(let lat=-75;lat<=75;lat+=15){const la=lat*Math.PI/180,rr=Math.cos(la),z=Math.sin(la);line((t)=>[rr*Math.cos(t),rr*Math.sin(t),z],lat===0?0.28:0.13,Math.PI*2,back)}
-  for(let lon=0;lon<360;lon+=15){const lo=lon*Math.PI/180;line((t)=>{const la=t-Math.PI/2;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]},0.13,Math.PI,back)}}
-function line(fn,alpha,span,back){cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${back?alpha*0.6:alpha})`;cx.beginPath();let pen=false;const n=Math.round(span/0.05);for(let i=0;i<=n;i++){const v=view(fn(i/n*span));if(back?v[2]<=0:v[2]>0){const X=sx(v),Y=sy(v);pen?cx.lineTo(X,Y):cx.moveTo(X,Y);pen=true}else pen=false}cx.stroke()}
+let Mraw=0,Mt=0,M=0,FW=0,FH=0,PX=1;
+const ease=(x)=>x*x*(3-2*x);
+function setFlat(){FW=Math.min(W*0.94,H*0.62*2);FH=FW/2;PX=FW/(2*Math.PI)}
+const flatXY=(l,f)=>[W/2+(l/Math.PI)*FW/2,H*0.5-(f/(Math.PI/2))*FH/2];
+function projLL(q,l,f){const v=view(q),tx=sx(v),ty=sy(v),F=flatXY(l,f);return{X:tx+(F[0]-tx)*M,Y:ty+(F[1]-ty)*M,z:v[2]*(1-M),f:v[2]>0}}
+function proj(q){const [l,f]=ll(q);return projLL(q,l,f)}
+const isBack=(pp)=>!pp.f&&M<0.6;
+function gridLines(){const front=new Path2D(),back=new Path2D(),seg=120;
+  const trace=(fn)=>{let prev=null;for(let i=0;i<=seg;i++){const [l,f]=fn(i/seg),pp=projLL(sph(l,f),l,f);if(prev&&!(M>0.5&&Math.abs(pp.X-prev.X)>FW*0.5)){const path=(!isBack(pp)&&!isBack(prev))?front:back;path.moveTo(prev.X,prev.Y);path.lineTo(pp.X,pp.Y)}prev=pp}};
+  for(let lat=-75;lat<=75;lat+=15){const f=lat*Math.PI/180;trace((t)=>[-Math.PI+t*2*Math.PI,f])}
+  for(let lon=-180;lon<180;lon+=15){const l=lon*Math.PI/180;trace((t)=>[l,-Math.PI/2+t*Math.PI])}
+  return{front,back}}
 function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill;cx.fill()}
-function foodAt(fv,back,pulse){const X=sx(fv),Y=sy(fv),sc=back?0.55:0.35+0.65*fv[2],al=back?0.95:1;cx.globalAlpha=al;
-  const gg=cx.createRadialGradient(X,Y,0,X,Y,R*0.09*pulse*2.2);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-R*.25,Y-R*.25,R*.5,R*.5);
-  disc([X,Y],R*0.034*pulse*(0.6+0.4*sc),'#ffd166');disc([X,Y],R*0.02*pulse*(0.6+0.4*sc),'#fff3c4');cx.globalAlpha=1}
-function bodyItems(items,back){for(const {i,v,S} of items){if((v[2]<=0)!==back)continue;const t=i/Math.max(1,S.length),X=sx(v),Y=sy(v),fore=back?0.5+0.2*(1+v[2]):0.55+0.45*v[2],r=R*BODY_R*1.15*fore*(i===0?1.25:1-0.25*t);
-  cx.globalAlpha=back?0.6:1;const hue=150-60*t,l=(i%2?48:42)*(0.7+0.3*Math.max(0,fore));disc([X,Y],r,`hsl(${hue} 70% ${l}%)`);if(i===0&&!back)head(X,Y,r);cx.globalAlpha=1}}
-function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
-  const cy=H*0.52,g=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
-  cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();
-  cx.save();cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.clip();
-  const fv=view(food),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,v:view(q),S}));items.sort((a,b)=>a.v[2]-b.v[2]);
-  // far side first (seen through the glass), then a veil, then the near side
-  graticule(true);if(fv[2]<=0)foodAt(fv,true,pulse);bodyItems(items,true);
-  const veil=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);veil.addColorStop(0,'rgba(36,90,140,.30)');veil.addColorStop(1,'rgba(10,28,54,.40)');cx.fillStyle=veil;cx.fillRect(W/2-R,cy-R,2*R,2*R);
-  graticule(false);if(fv[2]>0)foodAt(fv,false,pulse);bodyItems(items,false);
+const unit=()=>R*(1-M)+PX*M;
+function foodAt(pp,back,pulse,ox){const X=pp.X+ox,Y=pp.Y,r=unit()*(back?0.026:0.034)*pulse*(M>0.5?1.4:1),al=back?0.95:1;cx.globalAlpha=al;
+  const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-r*3,Y-r*3,r*6,r*6);
+  disc([X,Y],r,'#ffd166');disc([X,Y],r*0.58,'#fff3c4');cx.globalAlpha=1}
+function head(X,Y,r){const [l,f]=ll(p),{E,N}=EN(l,f),dx0=MAPSTRAIGHT?Math.cos(mth):dot(h,E)/Math.max(Math.cos(f),0.05),dy0=MAPSTRAIGHT?-Math.sin(mth):-dot(h,N),dl=Math.hypot(dx0,dy0)||1,dx=dx0/dl,dy=dy0/dl,hv=view(p),hx=sx(hv),hy=sy(hv),side=cross(h,p);
+  for(const sg of[-1,1]){const e=norm(add(add(p,h,0.03),side,0.028*sg)),w=view(e),otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,ex=X+otx*(1-M)+ofx*M,ey=Y+oty*(1-M)+ofy*M;
+    disc([ex,ey],r*0.34,'#fff');disc([ex+dx*r*0.08*M,ey+dy*r*0.08*M-r*0.06*(1-M)],r*0.17,'#0a1c36')}}
+function bodyItems(items,back,ox){
+  for(const it of items){const {i,pp,S}=it;if(isBack(pp)!==back)continue;const t=i/Math.max(1,S.length),X=pp.X+ox,Y=pp.Y,fore=(back?0.5+0.2*(1+pp.z):0.55+0.45*pp.z)*(1-M)+M,
+    r=unit()*BODY_R*(1.15+0.5*M)*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(0.7+0.3*Math.max(0,fore))*(back?0.85:1),col=`hsl(${hue} 70% ${l}%)`;
+    cx.globalAlpha=back?0.6:1;
+    const nb=items.byIndex[i+1];
+    if(nb){let nx=nb.pp.X+ox,best=Math.hypot(nx-X,nb.pp.Y-Y);if(M>0.98)for(const c of[FW,-FW]){const d=Math.hypot(nb.pp.X+ox+c-X,nb.pp.Y-Y);if(d<best){best=d;nx=nb.pp.X+ox+c}}
+      if(best<r*7){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,nb.pp.Y);cx.stroke()}}
+    disc([X,Y],r,col);if(i===0&&!back&&ox===0)head(X,Y,r);cx.globalAlpha=1}}
+function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFlat();
+  const cy=H*0.52,sa=1-M;
+  if(sa>0.01){cx.globalAlpha=sa;const g=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
+    cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1}
+  const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,pp:proj(q),S}));items.byIndex=items.slice();items.sort((a,b)=>a.pp.z-b.pp.z);
+  const fp=proj(food),tiles=M>0.98?[-1,0,1]:[0];
+  if(M>0.01){cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fillRect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.strokeRect(W/2-FW/2,H*0.5-FH/2,FW,FH)}
+  cx.save();if(sa>0.01&&M<0.98){cx.beginPath();cx.arc(W/2,cy,R*(1+M*3),0,7);cx.clip()}else if(M>0.98){cx.beginPath();cx.rect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.clip()}
+  cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)*0.6})`;cx.stroke(gl.back);
+  for(const tx of tiles){const ox=tx*FW;if(isBack(fp))foodAt(fp,true,pulse,ox);bodyItems(items,true,ox)}
+  if(sa>0.01){const veil=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);veil.addColorStop(0,`rgba(36,90,140,${.30*sa})`);veil.addColorStop(1,`rgba(10,28,54,${.40*sa})`);cx.fillStyle=veil;cx.fillRect(W/2-R,cy-R,2*R,2*R)}
+  cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.13+0.12*M})`;cx.stroke(gl.front);
+  for(const tx of tiles){const ox=tx*FW;if(!isBack(fp))foodAt(fp,false,pulse,ox);bodyItems(items,false,ox)}
   cx.restore();
-  if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6})`;cx.lineWidth=4;cx.beginPath();cx.arc(W/2,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
+  if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(W/2,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
 }
-function head(X,Y,r){const side=cross(h,p);for(const s of[-1,1]){const e=norm(add(add(p,h,0.03),side,0.028*s)),v=view(e),ex=sx(v),ey=sy(v);disc([ex,ey],r*0.34,'#fff');disc([ex+0,ey-r*0.06],r*0.17,'#0a1c36')}}
+function labelPath(){$('path').textContent=MAPSTRAIGHT?'Path: straight on map':'Path: great circle'}
+function togglePath(){if(!MAPSTRAIGHT)syncMap();MAPSTRAIGHT=!MAPSTRAIGHT;localStorage.setItem('sphere.map',MAPSTRAIGHT?'1':'0');labelPath()}
+function toggleMorph(){Mt=Mt?0:1;$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 function frame(now){requestAnimationFrame(frame);
   if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
+  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);
   draw(now)}
-reset();requestAnimationFrame(frame);
+labelPath();reset();requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-function touch(e){let l=0,r=0;for(const t of e.touches){if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
+function touch(e){if(e.target.id==='morph'||e.target.id==='path'){if(e.type==='touchstart'){e.target.id==='morph'?toggleMorph():togglePath()}e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(t.target.id==='morph'||t.target.id==='path')continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},setMap:(x)=>{if(x)syncMap();MAPSTRAIGHT=x;labelPath()},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
