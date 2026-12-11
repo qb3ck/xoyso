@@ -89,7 +89,20 @@ const CUP=(()=>{
   let sg=1;{const G=build(1,0),N=normals(G),j=NV/4,k=3*j,gc=[A3[0]+(B3[0]-A3[0])/2+HO+XS,0,(A3[2]+B3[2])/2];if((G[k]-gc[0])*N[k]+(G[k+1]-gc[1])*N[k+1]+(G[k+2]-gc[2])*N[k+2]<0)sg=-1}
   // phase: pick the twist of v that moves points least between the stood-up torus and the cup, for a calmer morph
   let ph=0,bestD=1e18;for(let q=0;q<16;q++){const p0=q/16*TAU;let d=0;for(let i=0;i<NU;i+=12)for(let j=0;j<NV;j+=6){const u=i/NU*TAU,vv=j/NV*TAU,a=point(u,sg*vv+p0),b=TROT(P3(u,vv));d+=(a[0]+XS-b[0]*0.8)**2+(a[1]-b[1]*0.8)**2+(a[2]-b[2]*0.8)**2}if(d<bestD){bestD=d;ph=p0}}
-  const G=build(sg,ph),N=normals(G);
+  // even out the surface: rows of u get cup area in proportion to their size, and each loop's points are spread by arclength,
+  // so the snake (which still moves by the doughnut's rules) travels at a steady pace all over the cup
+  const RS=1440,RT=240,raw=new Float32Array(RS*RT*3);
+  for(let i=0;i<RS;i++)for(let j=0;j<RT;j++){const p=point(i/RS*TAU,sg*j/RT*TAU+ph),k=3*(i*RT+j);raw[k]=p[0]+XS;raw[k+1]=p[1];raw[k+2]=p[2]}
+  const rp=(i,j)=>{const k=3*(((i%RS)+RS)%RS*RT+((j%RT)+RT)%RT);return[raw[k],raw[k+1],raw[k+2]]};
+  const ar=new Float64Array(RS);let AT=0;for(let i=0;i<RS;i++){let a=0;for(let j=0;j<RT;j++){const p=rp(i,j);a+=dist(p,rp(i+1,j))*dist(p,rp(i,j+1))}ar[i]=a;AT+=a}
+  const cumA=new Float64Array(RS+1);for(let i=0;i<RS;i++)cumA[i+1]=cumA[i]+0.8*ar[i]/AT+0.2/RS;   // mostly by area, a little uniform so the thin handle isn't starved
+  const G=new Float32Array(NU*NV*3),row=new Array(RT);
+  for(let k=0;k<NU;k++){const target=k/NU*cumA[RS];let i=0;while(i<RS-1&&cumA[i+1]<target)i++;const f=(target-cumA[i])/((cumA[i+1]-cumA[i])||1);
+    for(let j=0;j<RT;j++){const a=rp(i,j),b=rp(i+1,j);row[j]=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+    const cl=[0];for(let j=0;j<RT;j++)cl.push(cl[j]+dist(row[j],row[(j+1)%RT]));const tot=cl[RT];
+    let jj=0;for(let m=0;m<NV;m++){const tg=0.85*m/NV*tot+0.15*cl[Math.round(m/NV*RT)];while(jj<RT-1&&cl[jj+1]<tg)jj++;const g=(tg-cl[jj])/((cl[jj+1]-cl[jj])||1),a=row[jj],b=row[(jj+1)%RT],o=3*(k*NV+m);
+      G[o]=a[0]+(b[0]-a[0])*g;G[o+1]=a[1]+(b[1]-a[1])*g;G[o+2]=a[2]+(b[2]-a[2])*g}}
+  const N=normals(G);
   const samp=(A,u,v)=>{const x=wrap(u)/TAU*NU,y=wrap(v)/TAU*NV,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,i0=i%NU,i1=(i+1)%NU,j0=j%NV,j1=(j+1)%NV,
     k00=3*(i0*NV+j0),k10=3*(i1*NV+j0),k01=3*(i0*NV+j1),k11=3*(i1*NV+j1),o=[0,0,0];
     for(let c=0;c<3;c++)o[c]=(A[k00+c]*(1-fx)+A[k10+c]*fx)*(1-fy)+(A[k01+c]*(1-fx)+A[k11+c]*fx)*fy;return o};
@@ -161,7 +174,7 @@ function proj(a,b){let tx,ty,tz,f;
   const fx=W/2+(a/TAU-0.5)*FW,fy=H*0.5-(b/TAU-0.5)*FH;return{X:tx+(fx-tx)*M,Y:ty+(fy-ty)*M,z:tz*(1-M),f}}
 const scl=()=>(B.sc*(1-C)+V2.sc*0.55*C)*(1-M)+SF*TR*M;
 const isBack=(p)=>!p.f&&M<0.6;
-function gridLines(){const front=new Path2D(),back=new Path2D(),nU=24+Math.round(24*C),nV=16+Math.round(6*C),seg=96+Math.round(64*C);
+function gridLines(){const front=new Path2D(),back=new Path2D(),nU=24+Math.round(24*C),nV=16+Math.round(6*C),seg=96+Math.round(96*C);
   const trace=(fn)=>{let prev=null;for(let i=0;i<=seg;i++){const [a,b]=fn(i/seg),p=proj(a,b);if(prev){const path=(!isBack(p)&&!isBack(prev))?front:back;path.moveTo(prev.X,prev.Y);path.lineTo(p.X,p.Y)}prev=p}};
   for(let i=0;i<nU;i++){const a=i/nU*TAU;trace((t)=>[a,t*TAU])}
   for(let j=0;j<nV;j++){const b=j/nV*TAU;trace((t)=>[t*TAU,b])}
@@ -211,7 +224,7 @@ function labels(){$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten';$('cup')
 function toggleMorph(){Mt=Mt?0:1;if(Mt)Ct=0;labels()}
 function toggleCup(){Ct=Ct?0:1;if(Ct){Mt=0;if(Craw<0.01)aimV2(0,true)}labels()}
 function frame(now){requestAnimationFrame(frame);
-  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
+  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/(speed*(1-0.4*C));while(acc>=per&&state==='running'){acc-=per;advance()}}
   const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Craw+=Math.sign(Ct-Craw)*Math.min(Math.abs(Ct-Craw),dt/2.2);C=ease(Craw);if(C>0)aimV2(dt,false);
   draw(now)}
 reset();requestAnimationFrame(frame);
