@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sphere Snake</title>
+<style>
+html,body{margin:0;height:100%;background:#070b17;color:#e8eefb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 18px 0;font-weight:800;font-size:18px;pointer-events:none;letter-spacing:.04em}
+.hud span{opacity:.85}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:#070b17cc;padding:20px}
+#msg.hide{display:none}
+#msg h1{margin:0;font-size:clamp(2rem,8vw,3.4rem);letter-spacing:.02em}
+#msg p{margin:0;color:#9db0cf;max-width:34ch;line-height:1.45}
+#msg b{display:inline-block;margin-top:8px;padding:12px 26px;border-radius:99px;background:#4fd1d9;color:#052a30;font-size:1.1rem;justify-self:center}
+.pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
+.pad i{width:84px;height:84px;border-radius:50%;border:2px solid #4fd1d966;background:#4fd1d91a;display:grid;place-content:center;font-style:normal;font-size:34px;color:#4fd1d9;opacity:.7}
+.pad i.on{background:#4fd1d955}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="sc">0</span><span id="bs"></span></div>
+<div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
+<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the world turns beneath it. Eat the glowing food, don't touch your own tail.</p><p>← → or A D to steer · touch: hold left or right side · space to pause</p><b id="go">Press any key or tap to start</b></div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
+let W,H,R,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;R=Math.min(W*0.46,H*0.40);}
+addEventListener('resize',resize);resize();
+
+/* ---------- vector helpers ---------- */
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=(a)=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s];
+const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(a,b))));
+
+/* ---------- game state ---------- */
+const STEP=0.01,SPACING=0.065,K=Math.round(SPACING/STEP),TILT=0.55,CURV=2.6,BODY_R=0.034;
+let p,h,trail,len,food,score,best=+(localStorage.getItem('sphere.best')||0),speed,state='ready',turn=0,keyL=0,keyR=0,touchL=0,touchR=0,acc=0,last=0,t0=0,flash=0;
+function reset(){p=[0,0,1];h=[0,1,0];trail=[];for(let i=0;i<8*K;i++){trail.push(null)}
+  // pre-fill a straight tail behind the head
+  trail=[];let q=p,d=h;const tmp=[];for(let i=0;i<8*K;i++){tmp.push(q);const c=Math.cos(-STEP),s=Math.sin(-STEP);const nq=add([q[0]*c,q[1]*c,q[2]*c],d,s),nd=add([d[0]*c,d[1]*c,d[2]*c],q,-s);q=norm(nq);d=norm(nd)}
+  trail=tmp.reverse();trail.push(p);len=8;score=0;speed=0.85;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
+function segs(){const out=[];for(let i=0;i<=len;i++){const k=trail.length-1-i*K;if(k<0)break;out.push(trail[k])}return out}
+function placeFood(){const S=segs();for(let t=0;t<300;t++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),f=[r*Math.cos(a),r*Math.sin(a),u];if(S.every((s)=>ang(s,f)>0.25)&&ang(p,f)>0.5){food=f;return}}food=norm([Math.random()-.5,Math.random()-.5,Math.random()-.5])}
+function advance(){ // one STEP along heading, with steering
+  const dir=(keyR||touchR?-1:0)+(keyL||touchL?1:0);
+  if(dir){const phi=dir*CURV*STEP*(speed/0.85>1?1:1),c=Math.cos(phi),s=Math.sin(phi),side=cross(p,h);h=norm(add([h[0]*c,h[1]*c,h[2]*c],side,s))}
+  const c=Math.cos(STEP*speed/0.85),s=Math.sin(STEP*speed/0.85);
+  // distance travelled per sample is always STEP so the tail spacing stays constant; speed only changes how many steps per second
+  const a=STEP,ca=Math.cos(a),sa=Math.sin(a);
+  const np=norm(add([p[0]*ca,p[1]*ca,p[2]*ca],h,sa)),nh=norm(add([h[0]*ca,h[1]*ca,h[2]*ca],p,-sa));
+  p=np;h=norm(add(nh,p,-dot(nh,p)));trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();
+  if(ang(p,food)<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
+  const S=segs();for(let i=7;i<S.length;i++){if(ang(p,S[i])<BODY_R*1.55){die();return}}
+}
+function die(){state='dead';if(score>best){best=score;localStorage.setItem('sphere.best',best)}$('bs').textContent=best?'best '+best:'';
+  $('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Game over · '+score;$('msg').querySelectorAll('p')[0].textContent=score>=best&&score>0?'New best!':'Best: '+best;$('go').textContent='Press any key or tap to play again'}
+function start(){if(state==='running')return;if(state!=='paused'){reset()}state='running';$('msg').classList.add('hide');last=performance.now();acc=0}
+
+/* ---------- projection (head at lower centre, heading up the screen) ---------- */
+function view(q){const r=cross(h,p),x=dot(q,r),y=dot(q,h),z=dot(q,p),ct=Math.cos(TILT),st=Math.sin(TILT);return[x,y*ct-z*st,y*st+z*ct]}
+const sx=(v)=>W/2+v[0]*R,sy=(v)=>H*0.52-v[1]*R;
+const WORLD_DRAW=[];
+function graticule(){cx.lineWidth=1;
+  for(let lat=-75;lat<=75;lat+=15){const la=lat*Math.PI/180,rr=Math.cos(la),z=Math.sin(la);line((t)=>[rr*Math.cos(t),rr*Math.sin(t),z],lat===0?0.28:0.13)}
+  for(let lon=0;lon<360;lon+=15){const lo=lon*Math.PI/180;line((t)=>{const la=t-Math.PI/2;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]},0.13,Math.PI)}}
+function line(fn,alpha,span=Math.PI*2){cx.strokeStyle=`rgba(120,200,215,${alpha})`;cx.beginPath();let pen=false;const n=Math.round(span/0.05);for(let i=0;i<=n;i++){const v=view(fn(i/n*span));if(v[2]>0){const X=sx(v),Y=sy(v);pen?cx.lineTo(X,Y):cx.moveTo(X,Y);pen=true}else pen=false}cx.stroke()}
+function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill;cx.fill()}
+function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  // sphere body
+  const cy=H*0.52,g=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
+  cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();
+  cx.save();cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.clip();graticule();
+  // food
+  const fv=view(food),pulse=1+0.18*Math.sin(now/180);
+  if(fv[2]>0){const X=sx(fv),Y=sy(fv),sc=0.35+0.65*fv[2];const gg=cx.createRadialGradient(X,Y,0,X,Y,R*0.09*pulse*2.2);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-R*.25,Y-R*.25,R*.5,R*.5);disc([X,Y],R*0.034*pulse*(0.6+0.4*sc),'#ffd166');disc([X,Y],R*0.02*pulse*(0.6+0.4*sc),'#fff3c4')}
+  // body, drawn far-to-near so the head ends on top
+  const S=segs(),items=[];for(let i=S.length-1;i>=0;i--){const v=view(S[i]);if(v[2]>0)items.push({i,v})}
+  items.sort((a,b)=>a.v[2]-b.v[2]);
+  for(const {i,v} of items){const t=i/Math.max(1,S.length),X=sx(v),Y=sy(v),fore=0.55+0.45*v[2],r=R*BODY_R*1.15*fore*(i===0?1.25:1-0.25*t);
+    const hue=150-60*t,l=(i%2?48:42)*(0.7+0.3*fore);disc([X,Y],r,`hsl(${hue} 70% ${l}%)`);if(i===0)head(X,Y,r)}
+  cx.restore();
+  // edge arrow when food is on the far side
+  if(fv[2]<0.12){const a=Math.atan2(-(fv[1]),fv[0]),X=W/2+Math.cos(a)*(R+18),Y=cy+Math.sin(a)*(R+18);cx.save();cx.translate(X,Y);cx.rotate(a+Math.PI/2*0);cx.rotate(Math.PI);cx.fillStyle='#ffd166';cx.beginPath();cx.moveTo(-9,-3);cx.lineTo(9,-3-9);cx.lineTo(9,-3+9);cx.closePath();cx.rotate(0);cx.restore();
+    cx.save();cx.translate(X,Y);cx.rotate(a);cx.fillStyle='#ffd166';cx.beginPath();cx.moveTo(10,0);cx.lineTo(-6,-9);cx.lineTo(-6,9);cx.closePath();cx.fill();cx.restore()}
+  if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6})`;cx.lineWidth=4;cx.beginPath();cx.arc(W/2,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
+}
+function head(X,Y,r){const side=cross(h,p);for(const s of[-1,1]){const e=norm(add(add(p,h,0.03),side,0.028*s)),v=view(e),ex=sx(v),ey=sy(v);disc([ex,ey],r*0.34,'#fff');disc([ex+0,ey-r*0.06],r*0.17,'#0a1c36')}}
+function frame(now){requestAnimationFrame(frame);
+  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
+  draw(now)}
+reset();requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
+addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
+  const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
+function touch(e){let l=0,r=0;for(const t of e.touches){if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
+for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
+$('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
+window.__dbg={get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+</script></body></html>
