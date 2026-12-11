@@ -15,7 +15,7 @@
       ]
     }
   ],
-  "rewrites": [
+  "redirects": [
     {
       "source": "/",
       "has": [
@@ -24,7 +24,8 @@
           "value": "ouroboros-xoyso.vercel.app"
         }
       ],
-      "destination": "/ouroboros"
+      "destination": "/ouroboros",
+      "permanent": false
     }
   ]
 }
