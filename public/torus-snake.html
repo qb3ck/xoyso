@@ -14,14 +14,15 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 .pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
 .pad i{width:84px;height:84px;border-radius:50%;border:2px solid #4fd1d966;background:#4fd1d91a;display:grid;place-content:center;font-style:normal;font-size:34px;color:#4fd1d9;opacity:.7}
 .pad i.on{background:#4fd1d955}
-#morph{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:99px;border:2px solid #4fd1d9;background:#0b1a2c;color:#4fd1d9;font:800 15px system-ui,sans-serif;cursor:pointer;z-index:3}
+#btns{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;max-width:70vw}
+#btns button{padding:9px 16px;border-radius:99px;border:2px solid #4fd1d9;background:#0b1a2c;color:#4fd1d9;font:800 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
-<button id="morph">▭ Flatten</button>
+<div id="btns"><button id="morph">▭ Flatten</button><button id="path"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
-<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>← → or A D to steer · touch: hold left or right side · T to flatten the torus into a wrapping map · space to pause</p><b id="go">Press any key or tap to start</b></div>
+<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>← → or A D to steer · touch: hold left or right side · T flattens the torus into a wrapping map · G switches what “straight” means · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
 let W,H,R,DPR;
@@ -38,6 +39,9 @@ const EV=(u,v)=>[-Math.sin(v)*Math.cos(u),-Math.sin(v)*Math.sin(u),Math.cos(v)];
 const NN=(u,v)=>[Math.cos(v)*Math.cos(u),Math.cos(v)*Math.sin(u),Math.sin(v)];
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const wrap=(x)=>((x%TAU)+TAU)%TAU;
+let MAPSTRAIGHT=localStorage.getItem('torus.map')==='1'; // false: straight = shortest path on the torus; true: straight = straight line on the flat map
+const mi=(d)=>{d=Math.abs(d)%TAU;return d>Math.PI?TAU-d:d};
+const D=(a,b)=>MAPSTRAIGHT?Math.hypot(mi(a[0]-b[0])*TR,mi(a[1]-b[1])*Tr):dist(P3(a[0],a[1]),P3(b[0],b[1]));
 
 /* ---------- game state ---------- */
 const STEP=0.01,SPACING=0.065,K=Math.round(SPACING/STEP),TILT=1.0,CURV=2.6,BODY_R=0.032;
@@ -45,22 +49,23 @@ let u,v,th,trail,len,food,score,best=+(localStorage.getItem('torus.best')||0),sp
 const pos3=(q)=>P3(q[0],q[1]);
 function stepOnce(s){ // advance one STEP along the heading, steering by s (-1, 0, 1); straight = geodesic on the torus
   const k=TR+Tr*Math.cos(v);
+  if(MAPSTRAIGHT){u=wrap(u+STEP*Math.cos(th)/TR);v=wrap(v+STEP*Math.sin(th)/Tr);th+=STEP*s*CURV;return}
   const du=STEP*Math.cos(th)/k,dv=STEP*Math.sin(th)/Tr;
   th+=STEP*(s*CURV-Math.sin(v)*Math.cos(th)/k);
   u=wrap(u+du);v=wrap(v+dv);
 }
 function reset(){u=0;v=Math.PI*0.5;th=0;
   // straight tail behind the head
-  const tmp=[];let su=u,sv=v,st=th;for(let i=0;i<8*K;i++){tmp.push([su,sv]);const k=TR+Tr*Math.cos(sv);su=wrap(su-STEP*Math.cos(st)/k);sv=wrap(sv-STEP*Math.sin(st)/Tr);st-=STEP*(-Math.sin(sv)*Math.cos(st)/k)}
+  const tmp=[];let su=u,sv=v,st=th;for(let i=0;i<8*K;i++){tmp.push([su,sv]);const k=MAPSTRAIGHT?TR:TR+Tr*Math.cos(sv);su=wrap(su-STEP*Math.cos(st)/k);sv=wrap(sv-STEP*Math.sin(st)/Tr);if(!MAPSTRAIGHT)st-=STEP*(-Math.sin(sv)*Math.cos(st)/k)}
   trail=tmp.reverse();trail.push([u,v]);len=8;score=0;speed=0.85;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
 function segs(){const out=[];for(let i=0;i<=len;i++){const k=trail.length-1-i*K;if(k<0)break;out.push(trail[k])}return out}
-function placeFood(){const S=segs().map(pos3),hp=P3(u,v);for(let t=0;t<400;t++){const a=Math.random()*TAU,b=Math.random()*TAU;if(Math.random()*(TR+Tr)>TR+Tr*Math.cos(b))continue;const f=[a,b],q=P3(a,b);if(S.every((s)=>dist(s,q)>0.2)&&dist(hp,q)>0.5){food=f;return}}food=[Math.random()*TAU,Math.random()*TAU]}
+function placeFood(){const S=segs(),hp=[u,v];for(let t=0;t<400;t++){const a=Math.random()*TAU,b=Math.random()*TAU;if(Math.random()*(TR+Tr)>TR+Tr*Math.cos(b))continue;const f=[a,b],q=f;if(S.every((s)=>D(s,q)>0.2)&&D(hp,q)>0.5){food=f;return}}food=[Math.random()*TAU,Math.random()*TAU]}
 function advance(){
   const dir=(keyR||touchR?-1:0)+(keyL||touchL?1:0);
   stepOnce(dir);trail.push([u,v]);if(trail.length>(len+2)*K+4)trail.shift();
-  const hp=P3(u,v);
-  if(dist(hp,pos3(food))<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
-  const S=segs();for(let i=7;i<S.length;i++){if(dist(hp,pos3(S[i]))<BODY_R*1.55){die();return}}
+  const hp=[u,v];
+  if(D(hp,food)<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
+  const S=segs();for(let i=7;i<S.length;i++){if(D(hp,S[i])<BODY_R*1.55){die();return}}
 }
 function die(){state='dead';if(score>best){best=score;localStorage.setItem('torus.best',best)}$('bs').textContent=best?'best '+best:'';
   $('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Game over · '+score;$('msg').querySelectorAll('p')[0].textContent=score>=best&&score>0?'New best!':'Best: '+best;$('go').textContent='Press any key or tap to play again'}
@@ -68,7 +73,7 @@ function start(){if(state==='running')return;if(state!=='paused'){reset()}state=
 
 /* ---------- projection: chase camera, head near the bottom, heading up the screen ---------- */
 let B=null;
-function setView(){const P=P3(u,v),n=NN(u,v),eu=EU(u),ev=EV(u,v),Hh=[Math.cos(th)*eu[0]+Math.sin(th)*ev[0],Math.cos(th)*eu[1]+Math.sin(th)*ev[1],Math.cos(th)*eu[2]+Math.sin(th)*ev[2]];B={P,n,H:Hh,r:cross(Hh,n),ct:Math.cos(TILT),st:Math.sin(TILT),sc:Math.min(W,H)*0.18}}
+function setView(){const P=P3(u,v),n=NN(u,v),eu=EU(u),ev=EV(u,v),ku=MAPSTRAIGHT?(TR+Tr*Math.cos(v))/TR:1,Hh0=[Math.cos(th)*ku*eu[0]+Math.sin(th)*ev[0],Math.cos(th)*ku*eu[1]+Math.sin(th)*ev[1],Math.cos(th)*ku*eu[2]+Math.sin(th)*ev[2]],hl=Math.hypot(...Hh0),Hh=Hh0.map((x)=>x/hl);B={P,n,H:Hh,r:cross(Hh,n),ct:Math.cos(TILT),st:Math.sin(TILT),sc:Math.min(W,H)*0.18}}
 function view(q){const d=[q[0]-B.P[0],q[1]-B.P[1],q[2]-B.P[2]],x=dot(d,B.r),y=dot(d,B.H),z=dot(d,B.n);return[x,y*B.ct-z*B.st,y*B.st+z*B.ct]}
 const facing=(N)=>{const y=dot(N,B.H),z=dot(N,B.n);return y*B.st+z*B.ct>0};
 const sx=(w)=>W/2+w[0]*B.sc,sy=(w)=>H*0.52-w[1]*B.sc;
@@ -87,7 +92,7 @@ function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill
 function foodAt(p,back,pulse,ox,oy){const X=p.X+ox,Y=p.Y+oy,al=back?0.9:1,r=(B.sc*(1-M)+SF*TR*M)*(back?0.03:0.04)*pulse;cx.globalAlpha=al;
   const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-r*3,Y-r*3,r*6,r*6);
   disc([X,Y],r,'#ffd166');disc([X,Y],r*0.58,'#fff3c4');cx.globalAlpha=1}
-function head(X,Y,r,ox,oy){const k=TR+Tr*Math.cos(v),dx0=Math.cos(th)*TR/k,dy0=-Math.sin(th),dl=Math.hypot(dx0,dy0)||1,dx=dx0/dl,dy=dy0/dl,hw=view(B.P),hx=sx(hw),hy=sy(hw);
+function head(X,Y,r,ox,oy){const k=TR+Tr*Math.cos(v),dx0=MAPSTRAIGHT?Math.cos(th):Math.cos(th)*TR/k,dy0=-Math.sin(th),dl=Math.hypot(dx0,dy0)||1,dx=dx0/dl,dy=dy0/dl,hw=view(B.P),hx=sx(hw),hy=sy(hw);
   for(const sg of[-1,1]){const e=[B.P[0]+B.H[0]*0.04+B.r[0]*0.03*sg+B.n[0]*0.03,B.P[1]+B.H[1]*0.04+B.r[1]*0.03*sg+B.n[1]*0.03,B.P[2]+B.H[2]*0.04+B.r[2]*0.03*sg+B.n[2]*0.03],w=view(e),
     otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,exx=X+otx*(1-M)+ofx*M,eyy=Y+oty*(1-M)+ofy*M;
     disc([exx,eyy],r*0.34,'#fff');disc([exx+dx*r*0.08*M,eyy+dy*r*0.08*M-r*0.06*(1-M)],r*0.17,'#0a1c36')}}
@@ -115,6 +120,9 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setVie
   cx.restore();
   if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}
 }
+function labelPath(){$('path').textContent=MAPSTRAIGHT?'Path: straight on map':'Path: straight on torus'}
+function togglePath(){MAPSTRAIGHT=!MAPSTRAIGHT;localStorage.setItem('torus.map',MAPSTRAIGHT?'1':'0');labelPath()}
+labelPath();
 function toggleMorph(){Mt=Mt?0:1;$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 function frame(now){requestAnimationFrame(frame);
   if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
@@ -125,11 +133,11 @@ reset();requestAnimationFrame(frame);
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-function touch(e){if(e.target.id==='morph'){if(e.type==='touchstart'){toggleMorph()}e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(t.target.id==='morph')continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
+function touch(e){if(e.target.id==='morph'||e.target.id==='path'){if(e.type==='touchstart'){e.target.id==='morph'?toggleMorph():togglePath()}e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(t.target.id==='morph'||t.target.id==='path')continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={setMap:(x)=>{MAPSTRAIGHT=x;reset()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
