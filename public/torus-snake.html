@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Torus Snake</title>
+<style>
+html,body{margin:0;height:100%;background:#070b17;color:#e8eefb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 18px 0;font-weight:800;font-size:18px;pointer-events:none;letter-spacing:.04em}
+.hud span{opacity:.85}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:#070b17cc;padding:20px}
+#msg.hide{display:none}
+#msg h1{margin:0;font-size:clamp(2rem,8vw,3.4rem);letter-spacing:.02em}
+#msg p{margin:0;color:#9db0cf;max-width:34ch;line-height:1.45}
+#msg b{display:inline-block;margin-top:8px;padding:12px 26px;border-radius:99px;background:#4fd1d9;color:#052a30;font-size:1.1rem;justify-self:center}
+.pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
+.pad i{width:84px;height:84px;border-radius:50%;border:2px solid #4fd1d966;background:#4fd1d91a;display:grid;place-content:center;font-style:normal;font-size:34px;color:#4fd1d9;opacity:.7}
+.pad i.on{background:#4fd1d955}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="sc">0</span><span id="bs"></span></div>
+<div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
+<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>← → or A D to steer · touch: hold left or right side · space to pause</p><b id="go">Press any key or tap to start</b></div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
+let W,H,R,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;R=Math.min(W*0.46,H*0.40);}
+addEventListener('resize',resize);resize();
+
+/* ---------- torus geometry: P(u,v) = ((R+r cos v) cos u, (R+r cos v) sin u, r sin v) ---------- */
+const TR=1,Tr=0.42,TAU=Math.PI*2;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const P3=(u,v)=>{const k=TR+Tr*Math.cos(v);return[k*Math.cos(u),k*Math.sin(u),Tr*Math.sin(v)]};
+const EU=(u)=>[-Math.sin(u),Math.cos(u),0];
+const EV=(u,v)=>[-Math.sin(v)*Math.cos(u),-Math.sin(v)*Math.sin(u),Math.cos(v)];
+const NN=(u,v)=>[Math.cos(v)*Math.cos(u),Math.cos(v)*Math.sin(u),Math.sin(v)];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const wrap=(x)=>((x%TAU)+TAU)%TAU;
+
+/* ---------- game state ---------- */
+const STEP=0.01,SPACING=0.065,K=Math.round(SPACING/STEP),TILT=1.0,CURV=2.6,BODY_R=0.032;
+let u,v,th,trail,len,food,score,best=+(localStorage.getItem('torus.best')||0),speed,state='ready',keyL=0,keyR=0,touchL=0,touchR=0,acc=0,last=0,flash=0;
+const pos3=(q)=>P3(q[0],q[1]);
+function stepOnce(s){ // advance one STEP along the heading, steering by s (-1, 0, 1); straight = geodesic on the torus
+  const k=TR+Tr*Math.cos(v);
+  const du=STEP*Math.cos(th)/k,dv=STEP*Math.sin(th)/Tr;
+  th+=STEP*(s*CURV-Math.sin(v)*Math.cos(th)/k);
+  u=wrap(u+du);v=wrap(v+dv);
+}
+function reset(){u=0;v=Math.PI*0.5;th=0;
+  // straight tail behind the head
+  const tmp=[];let su=u,sv=v,st=th;for(let i=0;i<8*K;i++){tmp.push([su,sv]);const k=TR+Tr*Math.cos(sv);su=wrap(su-STEP*Math.cos(st)/k);sv=wrap(sv-STEP*Math.sin(st)/Tr);st-=STEP*(-Math.sin(sv)*Math.cos(st)/k)}
+  trail=tmp.reverse();trail.push([u,v]);len=8;score=0;speed=0.85;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
+function segs(){const out=[];for(let i=0;i<=len;i++){const k=trail.length-1-i*K;if(k<0)break;out.push(trail[k])}return out}
+function placeFood(){const S=segs().map(pos3),hp=P3(u,v);for(let t=0;t<400;t++){const a=Math.random()*TAU,b=Math.random()*TAU;if(Math.random()*(TR+Tr)>TR+Tr*Math.cos(b))continue;const f=[a,b],q=P3(a,b);if(S.every((s)=>dist(s,q)>0.2)&&dist(hp,q)>0.5){food=f;return}}food=[Math.random()*TAU,Math.random()*TAU]}
+function advance(){
+  const dir=(keyR||touchR?-1:0)+(keyL||touchL?1:0);
+  stepOnce(dir);trail.push([u,v]);if(trail.length>(len+2)*K+4)trail.shift();
+  const hp=P3(u,v);
+  if(dist(hp,pos3(food))<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
+  const S=segs();for(let i=7;i<S.length;i++){if(dist(hp,pos3(S[i]))<BODY_R*1.55){die();return}}
+}
+function die(){state='dead';if(score>best){best=score;localStorage.setItem('torus.best',best)}$('bs').textContent=best?'best '+best:'';
+  $('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Game over · '+score;$('msg').querySelectorAll('p')[0].textContent=score>=best&&score>0?'New best!':'Best: '+best;$('go').textContent='Press any key or tap to play again'}
+function start(){if(state==='running')return;if(state!=='paused'){reset()}state='running';$('msg').classList.add('hide');last=performance.now();acc=0}
+
+/* ---------- projection: chase camera, head near the bottom, heading up the screen ---------- */
+let B=null;
+function setView(){const P=P3(u,v),n=NN(u,v),eu=EU(u),ev=EV(u,v),Hh=[Math.cos(th)*eu[0]+Math.sin(th)*ev[0],Math.cos(th)*eu[1]+Math.sin(th)*ev[1],Math.cos(th)*eu[2]+Math.sin(th)*ev[2]];B={P,n,H:Hh,r:cross(Hh,n),ct:Math.cos(TILT),st:Math.sin(TILT),sc:Math.min(W,H)*0.18}}
+function view(q){const d=[q[0]-B.P[0],q[1]-B.P[1],q[2]-B.P[2]],x=dot(d,B.r),y=dot(d,B.H),z=dot(d,B.n);return[x,y*B.ct-z*B.st,y*B.st+z*B.ct]}
+const facing=(N)=>{const y=dot(N,B.H),z=dot(N,B.n);return y*B.st+z*B.ct>0};
+const sx=(w)=>W/2+w[0]*B.sc,sy=(w)=>H*0.52-w[1]*B.sc;
+function surf(uu,vv){return P3(uu,vv)}
+function gridLines(){const front=new Path2D(),back=new Path2D(),nU=24,nV=16,seg=96;
+  const trace=(fn)=>{let prev=null;for(let i=0;i<=seg;i++){const [a,b]=fn(i/seg),w=view(P3(a,b)),f=facing(NN(a,b)),X=sx(w),Y=sy(w);if(prev){const path=(f&&prev.f)?front:back;path.moveTo(prev.X,prev.Y);path.lineTo(X,Y)}prev={X,Y,f}}};
+  for(let i=0;i<nU;i++){const a=i/nU*TAU;trace((t)=>[a,t*TAU])}
+  for(let j=0;j<nV;j++){const b=j/nV*TAU;trace((t)=>[t*TAU,b])}
+  return{front,back}}
+function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill;cx.fill()}
+const SCALE=()=>B.sc/216;
+function foodAt(w,back,pulse){const X=sx(w),Y=sy(w),k=SCALE()*216/216,al=back?0.9:1,r=B.sc*(back?0.03:0.04)*pulse;cx.globalAlpha=al;
+  const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-r*3,Y-r*3,r*6,r*6);
+  disc([X,Y],r,'#ffd166');disc([X,Y],r*0.58,'#fff3c4');cx.globalAlpha=1}
+function head(X,Y,r){for(const sgn of[-1,1]){const e=[B.P[0]+B.H[0]*0.04+B.r[0]*0.03*sgn+B.n[0]*0.03,B.P[1]+B.H[1]*0.04+B.r[1]*0.03*sgn+B.n[1]*0.03,B.P[2]+B.H[2]*0.04+B.r[2]*0.03*sgn+B.n[2]*0.03],w=view(e);disc([sx(w),sy(w)],r*0.34,'#fff');disc([sx(w),sy(w)-r*0.06],r*0.17,'#0a1c36')}}
+function bodyItems(items,back){for(const {i,w,f,S} of items){if(f===back)continue;const t=i/Math.max(1,S.length),X=sx(w),Y=sy(w),depth=Math.max(-1,Math.min(1,w[2]/2)),fore=0.85+0.25*depth,r=B.sc*BODY_R*2.0*fore*(i===0?1.25:1-0.25*t);
+  cx.globalAlpha=back?0.5:1;const hue=150-60*t,l=(i%2?48:42)*(back?0.8:1);disc([X,Y],r,`hsl(${hue} 70% ${l}%)`);if(i===0&&!back)head(X,Y,r);cx.globalAlpha=1}}
+function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setView();
+  const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,w:view(pos3(q)),f:facing(NN(q[0],q[1])),S}));items.sort((a,b)=>a.w[2]-b.w[2]);
+  const fw=view(pos3(food)),ff=facing(NN(food[0],food[1]));
+  // far side (seen through the glass) first, then the near side
+  cx.lineWidth=1;cx.strokeStyle='rgba(120,200,215,.14)';cx.stroke(gl.back);
+  if(!ff)foodAt(fw,true,pulse);bodyItems(items,true);
+  cx.lineWidth=1.2;cx.strokeStyle='rgba(140,220,235,.42)';cx.stroke(gl.front);
+  if(ff)foodAt(fw,false,pulse);bodyItems(items,false);
+  if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}
+}
+function frame(now){requestAnimationFrame(frame);
+  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
+  draw(now)}
+reset();requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
+addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
+  const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
+function touch(e){let l=0,r=0;for(const t of e.touches){if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
+for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
+$('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
+window.__dbg={get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+</script></body></html>
