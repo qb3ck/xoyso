@@ -26,6 +26,17 @@
       ],
       "destination": "/ouroboros",
       "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "culebra.vercel.app"
+        }
+      ],
+      "destination": "/ouroboros",
+      "permanent": false
     }
   ]
 }
