@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ouroboros · snake on curved worlds</title>
+<meta name="description" content="Snake games played on the surface of a sphere and a torus.">
+<meta name="theme-color" content="#070b17">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#070b17;color:#e8eefb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px 48px;display:grid;gap:28px}
+header{display:grid;justify-items:center;text-align:center;gap:10px}
+svg.logo{width:min(46vw,190px);height:auto}
+.body{fill:none;stroke:#4fd1d9;stroke-width:14;stroke-linecap:round;stroke-dasharray:6 16;animation:crawl 2.4s linear infinite}
+.under{fill:none;stroke:#4fd1d933;stroke-width:22}
+@keyframes crawl{to{stroke-dashoffset:-44}}
+@media (prefers-reduced-motion:reduce){.body{animation:none}}
+.head{animation:spin 9s linear infinite;transform-origin:100px 100px}
+@media (prefers-reduced-motion:reduce){.head{animation:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:clamp(2.2rem,8vw,3.6rem);letter-spacing:.03em}
+.tag{margin:0;color:#9db0cf;max-width:46ch;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+a.card{display:grid;gap:10px;padding:22px;border-radius:20px;border:2px solid #4fd1d955;background:#0b1a2c;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.card:hover,a.card:focus-visible{border-color:#4fd1d9;transform:translateY(-2px);outline:none}
+.card h2{margin:0;font-size:1.5rem}
+.card p{margin:0;color:#9db0cf;line-height:1.45}
+.genus{justify-self:start;font:800 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#052a30;background:#4fd1d9;padding:4px 10px;border-radius:99px}
+.play{justify-self:start;margin-top:4px;font-weight:800;color:#4fd1d9}
+.card svg{width:100%;height:110px}
+footer{color:#6f82a3;font-size:.9rem;line-height:1.5;text-align:center}
+</style></head><body>
+<main>
+<header>
+  <svg class="logo" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="under" cx="100" cy="100" r="70"/>
+    <circle class="body" cx="100" cy="100" r="70"/>
+    <g class="head"><circle cx="170" cy="100" r="13" fill="#4fd1d9"/><circle cx="174" cy="95" r="2.6" fill="#052a30"/></g>
+  </svg>
+  <h1>Ouroboros</h1>
+  <p class="tag">Snake, but the board is curved. Go far enough in a straight line and you come back to where you started. What “straight” means depends on the shape you live on.</p>
+</header>
+
+<section class="cards">
+  <a class="card" href="/sphere-snake">
+    <svg viewBox="0 0 200 110" aria-hidden="true"><circle cx="100" cy="55" r="48" fill="#4fd1d914" stroke="#4fd1d9" stroke-width="2"/><ellipse cx="100" cy="55" rx="48" ry="15" fill="none" stroke="#4fd1d966" stroke-width="1.5"/><ellipse cx="100" cy="55" rx="18" ry="48" fill="none" stroke="#4fd1d966" stroke-width="1.5"/></svg>
+    <span class="genus">Genus 0 · no holes</span>
+    <h2>Sphere Snake</h2>
+    <p>A glass globe turns under your snake. Flatten it into a map and compare projections: equirectangular, Mercator, sinusoidal and Mollweide.</p>
+    <span class="play">Play →</span>
+  </a>
+  <a class="card" href="/torus-snake">
+    <svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="55" rx="80" ry="38" fill="#4fd1d914" stroke="#4fd1d9" stroke-width="2"/><path d="M68 52 Q100 72 132 52" fill="none" stroke="#4fd1d9" stroke-width="2"/><path d="M76 57 Q100 44 124 57" fill="none" stroke="#4fd1d9" stroke-width="2"/></svg>
+    <span class="genus">Genus 1 · one hole</span>
+    <h2>Torus Snake</h2>
+    <p>A snake on a glass doughnut. Flatten it and you get the classic wrap-around Snake board: off the right edge, back on the left.</p>
+    <span class="play">Play →</span>
+  </a>
+</section>
+
+<footer>To a topologist, a coffee mug and a doughnut are the same shape: both have one hole.<br>The ouroboros is the old symbol of a snake eating its own tail.</footer>
+</main>
+</body></html>
