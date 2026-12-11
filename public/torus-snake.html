@@ -20,9 +20,9 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
-<div id="btns"><button id="morph">▭ Flatten</button><button id="path"></button></div>
+<div id="btns"><button id="cup">☕ Teacup</button><button id="morph">▭ Flatten</button><button id="path"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
-<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>← → or A D to steer · touch: hold left or right side · T flattens the torus into a wrapping map · G switches what “straight” means · space pauses</p><b id="go">Press any key or tap to start</b></div>
+<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>Press ☕ to squash the doughnut into a teacup. The game doesn't change: to a topologist they're the same shape, with one hole (the handle).</p><p>← → or A D to steer · touch: hold left or right side · C turns it into a teacup · T flattens the torus into a wrapping map · G switches what “straight” means · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
 let W,H,R,DPR;
@@ -42,6 +42,78 @@ const wrap=(x)=>((x%TAU)+TAU)%TAU;
 let MAPSTRAIGHT=localStorage.getItem('torus.map')==='1'; // false: straight = shortest path on the torus; true: straight = straight line on the flat map
 const mi=(d)=>{d=Math.abs(d)%TAU;return d>Math.PI?TAU-d:d};
 const D=(a,b)=>MAPSTRAIGHT?Math.hypot(mi(a[0]-b[0])*TR,mi(a[1]-b[1])*Tr):dist(P3(a[0],a[1]),P3(b[0],b[1]));
+
+/* ---------- teacup: the same (u,v) surface, re-embedded as a cup with a handle ----------
+   Cup frame: z is up, the handle points along +x. The torus is stood up in the xz-plane (TROT) so it can blend into the cup.
+   u in [-UH/2, UH/2] is the handle tube; the rest of u sweeps the cup body (a sphere with two holes where the handle joins).
+   The cup body is a surface of revolution; its sphere is charted as the complex plane w = tan(pi s/2) e^{i psi}, and
+   zeta = (w - wA)/(w - wB) turns "sphere minus the two joins" into a cylinder: log|zeta| runs along u, arg zeta around v. */
+const TROT=(p)=>[p[0],-p[2],p[1]],TINV=(q)=>[q[0],q[2],-q[1]];
+const CUP=(()=>{
+  // profile (r,z) from outer-bottom centre, up the outside, over the rim, down the inside, to inner-bottom centre
+  const z0=-0.62,z1=0.6,wt=0.075,bt=0.11,ro=(z)=>0.47+0.27*Math.pow((z-z0)/(z1-z0),1.4);
+  let pr=[[0,z0],[0.3,z0],[ro(z0)-0.02,z0]];
+  for(let i=0;i<=40;i++){const z=z0+0.02+(z1-z0-0.02)*i/40;pr.push([ro(z),z])}
+  for(let i=1;i<12;i++){const a=Math.PI*i/12,c=ro(z1)-wt/2;pr.push([c+wt/2*Math.cos(a),z1+wt/2*Math.sin(a)])}
+  for(let i=0;i<=40;i++){const z=z1-(z1-z0-bt-0.02)*i/40;pr.push([ro(z)-wt,z])}
+  pr.push([ro(z0+bt)-wt-0.03,z0+bt],[0.3,z0+bt],[0,z0+bt]);
+  for(let it=0;it<3;it++){const q=[pr[0]];for(let i=0;i<pr.length-1;i++){const a=pr[i],b=pr[i+1];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75])}q.push(pr[pr.length-1]);pr=q}
+  pr[0][0]=0;pr[pr.length-1][0]=0;
+  const cl=[0];for(let i=1;i<pr.length;i++)cl.push(cl[i-1]+Math.hypot(pr[i][0]-pr[i-1][0],pr[i][1]-pr[i-1][1]));
+  const LEN=cl[cl.length-1];
+  const prof=(s)=>{const L=Math.max(0,Math.min(1,s))*LEN;let lo=0,hi=cl.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cl[m]<L)lo=m;else hi=m}const f=(L-cl[lo])/((cl[hi]-cl[lo])||1);return[pr[lo][0]+(pr[hi][0]-pr[lo][0])*f,pr[lo][1]+(pr[hi][1]-pr[lo][1])*f]};
+  const sAt=(z)=>{let best=0,bd=1e9;for(let i=0;i<=2000;i++){const s=i/2000*0.45,p=prof(s);if(Math.abs(p[1]-z)<bd){bd=Math.abs(p[1]-z);best=s}}return best};
+  const zA=0.3,zB=-0.3,sA=sAt(zA),sB=sAt(zB),wA=Math.tan(Math.PI*sA/2),wB=Math.tan(Math.PI*sB/2);
+  const pA=prof(sA),pB=prof(sB),A3=[pA[0],0,pA[1]],B3=[pB[0],0,pB[1]];
+  const body=(t,th)=>{const e=Math.exp(t),zr=e*Math.cos(th),zi=e*Math.sin(th);
+    const nr=wA-zr*wB,ni=-zi*wB,dr=1-zr,di=-zi,dd=dr*dr+di*di||1e-12,wr=(nr*dr+ni*di)/dd,wi=(ni*dr-nr*di)/dd;
+    const s=2/Math.PI*Math.atan(Math.hypot(wr,wi)),ps=Math.atan2(wi,wr),p=prof(s);return[p[0]*Math.cos(ps),p[0]*Math.sin(ps),p[1]]};
+  const solveL=(sg,c3,target)=>{let lo=0.3,hi=9;for(let i=0;i<40;i++){const L=(lo+hi)/2;let m=0;for(let k=0;k<24;k++)m+=dist(body(sg*L,k/24*TAU),c3);m/=24;if(m>target)lo=L;else hi=L}return(lo+hi)/2};
+  const HT=0.085,LA=solveL(-1,A3,HT),LB=solveL(1,B3,HT);
+  const UH=TAU*0.3,AS=2.6,HO=0.44;
+  const rotY=(o,a)=>{const c=Math.cos(a),s=Math.sin(a);return[o[0]*c-o[2]*s,o[1],o[0]*s+o[2]*c]};
+  const point=(u,th)=>{let uu=wrap(u+Math.PI)-Math.PI;
+    if(Math.abs(uu)<=UH/2){const tau=0.5-uu/UH,b=tau*tau*(3-2*tau),P=Math.PI*tau,
+        g=[A3[0]+(B3[0]-A3[0])*tau+HO*Math.sin(P),0,(A3[2]+B3[2])/2+(A3[2]-B3[2])/2*Math.cos(P)],
+        al=Math.atan2(-(A3[2]-B3[2])/2*Math.PI*Math.sin(P),(B3[0]-A3[0])+HO*Math.PI*Math.cos(P)),
+        oa=body(-LA,th),ob=body(LB,th),o1=[oa[0]-A3[0],oa[1],oa[2]-A3[2]],o2=rotY([ob[0]-B3[0],ob[1],ob[2]-B3[2]],Math.PI),
+        o=rotY([o1[0]*(1-b)+o2[0]*b,o1[1]*(1-b)+o2[1]*b,o1[2]*(1-b)+o2[2]*b],al);
+      return[g[0]+o[0],g[1]+o[1],g[2]+o[2]]}
+    if(uu<0)uu+=TAU;const sn=-1+2*(uu-UH/2)/(TAU-UH),t=sn<0?-LA*Math.sinh(-AS*sn)/Math.sinh(AS):LB*Math.sinh(AS*sn)/Math.sinh(AS);
+    return body(t,th)};
+  const NU=480,NV=120,XS=-0.2;
+  const build=(sg,ph)=>{const G=new Float32Array(NU*NV*3);for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const p=point(i/NU*TAU,sg*j/NV*TAU+ph),k=3*(i*NV+j);G[k]=p[0]+XS;G[k+1]=p[1];G[k+2]=p[2]}return G};
+  const normals=(G)=>{const N=new Float32Array(NU*NV*3),g=(i,j)=>{const k=3*(((i+NU)%NU)*NV+((j+NV)%NV));return[G[k],G[k+1],G[k+2]]};
+    for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=g(i+1,j),b=g(i-1,j),c=g(i,j+1),d=g(i,j-1),n=cross([a[0]-b[0],a[1]-b[1],a[2]-b[2]],[c[0]-d[0],c[1]-d[1],c[2]-d[2]]),l=Math.hypot(...n)||1,k=3*(i*NV+j);N[k]=n[0]/l;N[k+1]=n[1]/l;N[k+2]=n[2]/l}return N};
+  // orientation: at the middle of the handle the normal must point away from the handle's core, like the torus normal does
+  let sg=1;{const G=build(1,0),N=normals(G),j=NV/4,k=3*j,gc=[A3[0]+(B3[0]-A3[0])/2+HO+XS,0,(A3[2]+B3[2])/2];if((G[k]-gc[0])*N[k]+(G[k+1]-gc[1])*N[k+1]+(G[k+2]-gc[2])*N[k+2]<0)sg=-1}
+  // phase: pick the twist of v that moves points least between the stood-up torus and the cup, for a calmer morph
+  let ph=0,bestD=1e18;for(let q=0;q<16;q++){const p0=q/16*TAU;let d=0;for(let i=0;i<NU;i+=12)for(let j=0;j<NV;j+=6){const u=i/NU*TAU,vv=j/NV*TAU,a=point(u,sg*vv+p0),b=TROT(P3(u,vv));d+=(a[0]+XS-b[0]*0.8)**2+(a[1]-b[1]*0.8)**2+(a[2]-b[2]*0.8)**2}if(d<bestD){bestD=d;ph=p0}}
+  const G=build(sg,ph),N=normals(G);
+  const samp=(A,u,v)=>{const x=wrap(u)/TAU*NU,y=wrap(v)/TAU*NV,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,i0=i%NU,i1=(i+1)%NU,j0=j%NV,j1=(j+1)%NV,
+    k00=3*(i0*NV+j0),k10=3*(i1*NV+j0),k01=3*(i0*NV+j1),k11=3*(i1*NV+j1),o=[0,0,0];
+    for(let c=0;c<3;c++)o[c]=(A[k00+c]*(1-fx)+A[k10+c]*fx)*(1-fy)+(A[k01+c]*(1-fx)+A[k11+c]*fx)*fy;return o};
+  // decorative glass rings on the true cup outline (horizontal circles on the outside, over the rim, inside), with normals for back-face dimming
+  const rings=[];const ring=(sv)=>{const p=prof(sv),q=prof(sv+0.002),dr=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dr,dz)||1,pts=[],nr=[];
+    for(let i=0;i<=128;i++){const a=i/128*TAU,c=Math.cos(a),s2=Math.sin(a);pts.push([p[0]*c+XS,p[0]*s2,p[1]]);nr.push([dz/l*c,dz/l*s2,-dr/l])}rings.push({pts,nr})};
+  const sZ=(z,lo,hi)=>{let best=lo,bd=1e9;for(let i=0;i<=1500;i++){const sv=lo+(hi-lo)*i/1500,pz=prof(sv)[1];if(Math.abs(pz-z)<bd){bd=Math.abs(pz-z);best=sv}}return best};
+  for(const z of[-0.6,-0.45,-0.15,0.15,0.45])ring(sZ(z,0.02,0.5));
+  {let top=0.3,tz=-9;for(let i=0;i<=1000;i++){const sv=0.3+0.4*i/1000,pz=prof(sv)[1];if(pz>tz){tz=pz;top=sv}}ring(top)}
+  for(const z of[0.3,-0.2])ring(sZ(z,0.55,0.98));
+  return{rings,P:(u,v)=>samp(G,u,v),N:(u,v)=>{const n=samp(N,u,v),l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]}};
+})();
+let Craw=0,Ct=0,C=0;                                        // teacup morph: 0 = torus, 1 = teacup
+const TS=0.8;                                               // torus is shrunk a little while it blends, to match the cup's size
+const E3=(a,b)=>{const t=TROT(P3(a,b)),c=CUP.P(a,b),k=1-C*(1-TS);return[t[0]*k*(1-C)+c[0]*C,t[1]*k*(1-C)+c[1]*C,t[2]*k*(1-C)+c[2]*C]};
+const EN=(a,b)=>{const t=TROT(NN(a,b)),c=CUP.N(a,b),n=[t[0]*(1-C)+c[0]*C,t[1]*(1-C)+c[1]*C,t[2]*(1-C)+c[2]*C],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
+/* cup camera: orbits the cup, turning to face the surface where the head is */
+let V2={az:-0.6,el:0.35,R:[0,1,0],U:[0,0,1],F:[1,0,0],sc:1};
+function setV2(){const ca=Math.cos(V2.az),sa=Math.sin(V2.az),ce=Math.cos(V2.el),se=Math.sin(V2.el);V2.F=[ce*ca,ce*sa,se];V2.R=[-sa,ca,0];V2.U=cross(V2.F,V2.R);V2.sc=Math.min(W,H)*0.34}
+function aimV2(dt,snap){const p=CUP.P(u,v),h=Math.hypot(p[0]+0.2,p[1]),k=snap?1:Math.min(1,dt*0.6);   // drift round to the side the head is on
+  if(h>0.25){const az=Math.atan2(p[1],p[0]+0.2)-1.15;V2.az+=(((az-V2.az)%TAU+TAU*1.5)%TAU-Math.PI)*k}
+  V2.el=0.42;setV2()}
+const view2=(q)=>[dot(q,V2.R),dot(q,V2.U),dot(q,V2.F)];
+const sx2=(w)=>W/2+w[0]*V2.sc,sy2=(w)=>H*0.53-w[1]*V2.sc;
 
 /* ---------- game state ---------- */
 const STEP=0.01,SPACING=0.065,K=Math.round(SPACING/STEP),TILT=1.0,CURV=2.6,BODY_R=0.032;
@@ -81,36 +153,48 @@ const sx=(w)=>W/2+w[0]*B.sc,sy=(w)=>H*0.52-w[1]*B.sc;
 let Mraw=0,Mt=0,M=0,FW=0,FH=0,SF=1;
 const ease=(x)=>x*x*(3-2*x);
 function setFlat(){SF=Math.min(W*0.92/(TAU*TR),H*0.60/(TAU*Tr));FW=TAU*TR*SF;FH=TAU*Tr*SF}
-function proj(a,b){const w=view(P3(a,b)),tx=sx(w),ty=sy(w),fx=W/2+(a/TAU-0.5)*FW,fy=H*0.5-(b/TAU-0.5)*FH;return{X:tx+(fx-tx)*M,Y:ty+(fy-ty)*M,z:w[2]*(1-M),f:facing(NN(a,b))}}
+function proj(a,b){let tx,ty,tz,f;
+  if(C<0.001){const w=view(P3(a,b));tx=sx(w);ty=sy(w);tz=w[2];f=facing(NN(a,b))}
+  else if(C>0.999){const q=CUP.P(a,b),w2=view2(q);tx=sx2(w2);ty=sy2(w2);tz=w2[2];f=dot(CUP.N(a,b),V2.F)>0}
+  else{const q=E3(a,b),w=view(TINV(q)),w2=view2(q),n=EN(a,b);tx=sx(w)*(1-C)+sx2(w2)*C;ty=sy(w)*(1-C)+sy2(w2)*C;tz=w[2]*(1-C)+w2[2]*C;
+    const ni=TINV(n);f=(dot(ni,B.H)*B.st+dot(ni,B.n)*B.ct)*(1-C)+dot(n,V2.F)*C>0}
+  const fx=W/2+(a/TAU-0.5)*FW,fy=H*0.5-(b/TAU-0.5)*FH;return{X:tx+(fx-tx)*M,Y:ty+(fy-ty)*M,z:tz*(1-M),f}}
+const scl=()=>(B.sc*(1-C)+V2.sc*0.55*C)*(1-M)+SF*TR*M;
 const isBack=(p)=>!p.f&&M<0.6;
-function gridLines(){const front=new Path2D(),back=new Path2D(),nU=24,nV=16,seg=96;
+function gridLines(){const front=new Path2D(),back=new Path2D(),nU=24+Math.round(24*C),nV=16+Math.round(6*C),seg=96+Math.round(64*C);
   const trace=(fn)=>{let prev=null;for(let i=0;i<=seg;i++){const [a,b]=fn(i/seg),p=proj(a,b);if(prev){const path=(!isBack(p)&&!isBack(prev))?front:back;path.moveTo(prev.X,prev.Y);path.lineTo(p.X,p.Y)}prev=p}};
   for(let i=0;i<nU;i++){const a=i/nU*TAU;trace((t)=>[a,t*TAU])}
   for(let j=0;j<nV;j++){const b=j/nV*TAU;trace((t)=>[t*TAU,b])}
   return{front,back}}
 function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill;cx.fill()}
-function foodAt(p,back,pulse,ox,oy){const X=p.X+ox,Y=p.Y+oy,al=back?0.9:1,r=(B.sc*(1-M)+SF*TR*M)*(back?0.03:0.04)*pulse;cx.globalAlpha=al;
+function foodAt(p,back,pulse,ox,oy){const X=p.X+ox,Y=p.Y+oy,al=back?0.9:1,r=scl()*(back?0.03:0.04)*pulse;cx.globalAlpha=al;
   const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-r*3,Y-r*3,r*6,r*6);
   disc([X,Y],r,'#ffd166');disc([X,Y],r*0.58,'#fff3c4');cx.globalAlpha=1}
-function head(X,Y,r,ox,oy){const k=TR+Tr*Math.cos(v),dx0=MAPSTRAIGHT?Math.cos(th):Math.cos(th)*TR/k,dy0=-Math.sin(th),dl=Math.hypot(dx0,dy0)||1,dx=dx0/dl,dy=dy0/dl,hw=view(B.P),hx=sx(hw),hy=sy(hw);
+function head(X,Y,r,ox,oy){const k=TR+Tr*Math.cos(v);let dx0=MAPSTRAIGHT?Math.cos(th):Math.cos(th)*TR/k,dy0=-Math.sin(th);
+  if(C>0.01&&M<0.98){const e=0.01,p0=proj(u,v),p1=proj(u+e*Math.cos(th)/(MAPSTRAIGHT?TR:k),v+e*Math.sin(th)/Tr),ddx=p1.X-p0.X,ddy=p1.Y-p0.Y,dd=Math.hypot(ddx,ddy);if(dd>1e-4&&dd<60){dx0=ddx;dy0=ddy}}
+  const dl=Math.hypot(dx0,dy0)||1,dx=dx0/dl,dy=dy0/dl,hw=view(B.P),hx=sx(hw),hy=sy(hw);
   for(const sg of[-1,1]){const e=[B.P[0]+B.H[0]*0.04+B.r[0]*0.03*sg+B.n[0]*0.03,B.P[1]+B.H[1]*0.04+B.r[1]*0.03*sg+B.n[1]*0.03,B.P[2]+B.H[2]*0.04+B.r[2]*0.03*sg+B.n[2]*0.03],w=view(e),
-    otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,exx=X+otx*(1-M)+ofx*M,eyy=Y+oty*(1-M)+ofy*M;
-    disc([exx,eyy],r*0.34,'#fff');disc([exx+dx*r*0.08*M,eyy+dy*r*0.08*M-r*0.06*(1-M)],r*0.17,'#0a1c36')}}
+    otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,k3=(1-M)*(1-C),exx=X+otx*k3+ofx*(1-k3),eyy=Y+oty*k3+ofy*(1-k3);
+    disc([exx,eyy],r*0.34,'#fff');disc([exx+dx*r*0.08*(1-k3),eyy+dy*r*0.08*(1-k3)-r*0.06*k3],r*0.17,'#0a1c36')}}
 function bodyItems(items,back,ox,oy){const flatTile=ox!==0||oy!==0||M>0.98;
   for(const it of items){const {i,p,S}=it;if(isBack(p)!==back)continue;const t=i/Math.max(1,S.length),X=p.X+ox,Y=p.Y+oy,depth=Math.max(-1,Math.min(1,p.z/2)),fore=(0.85+0.25*depth)*(1-M)+M,
-    r=(B.sc*(1-M)+SF*TR*M)*BODY_R*2.0*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(back?0.8:1),col=`hsl(${hue} 70% ${l}%)`;
+    r=scl()*BODY_R*2.0*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(back?0.8:1),col=`hsl(${hue} 70% ${l}%)`;
     cx.globalAlpha=back?0.5:1;
     const nb=items.byIndex[i+1];
     if(nb){let nx=nb.p.X+ox,ny=nb.p.Y+oy;if(M>0.98){ // nearest copy of the neighbour, so links cross the wrap seam properly
         const cands=[[0,0],[FW,0],[-FW,0],[0,FH],[0,-FH],[FW,FH],[-FW,-FH],[FW,-FH],[-FW,FH]];let best=1e9;for(const [cx0,cy0] of cands){const d=Math.hypot(nb.p.X+ox+cx0-X,nb.p.Y+oy+cy0-Y);if(d<best){best=d;nx=nb.p.X+ox+cx0;ny=nb.p.Y+oy+cy0}}}
-      if(Math.hypot(nx-X,ny-Y)<r*7){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,ny);cx.stroke()}}
+      if(Math.hypot(nx-X,ny-Y)<r*(7+30*C)){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,ny);cx.stroke()}}
     disc([X,Y],r,col);if(i===0&&!back)head(X,Y,r,ox,oy);cx.globalAlpha=1}}
 function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setView();setFlat();
   const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,p:proj(q[0],q[1]),S}));items.byIndex=items.slice();items.sort((a,b)=>a.p.z-b.p.z);
   const fp=proj(food[0],food[1]);
   const tiles=M>0.98?[-1,0,1]:[0];
   cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)+0.0})`;cx.stroke(gl.back);
-  cx.lineWidth=1.2;cx.strokeStyle=`rgba(140,220,235,${0.42-0.22*M})`;cx.stroke(gl.front);
+  cx.lineWidth=1.2;cx.strokeStyle=`rgba(140,220,235,${(0.42-0.22*M)*(1-0.35*C)})`;cx.stroke(gl.front);
+  if(C>0.6&&M<0.5){const al=(C-0.6)/0.4*(1-2*M),fr=new Path2D(),bk=new Path2D();
+    for(const rg of CUP.rings){let prev=null,pf=false;for(let i=0;i<rg.pts.length;i++){const q=rg.pts[i],w=view(TINV(q)),w2=view2(q),X=sx(w)*(1-C)+sx2(w2)*C,Y=sy(w)*(1-C)+sy2(w2)*C,f=dot(rg.nr[i],V2.F)>0;
+      if(prev){const pth=(f&&pf)?fr:bk;pth.moveTo(prev[0],prev[1]);pth.lineTo(X,Y)}prev=[X,Y];pf=f}}
+    cx.lineWidth=1;cx.strokeStyle=`rgba(200,240,255,${0.18*al})`;cx.stroke(bk);cx.lineWidth=2.2;cx.strokeStyle=`rgba(200,240,255,${0.6*al})`;cx.stroke(fr)}
   if(M>0.01){cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.strokeRect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fillRect(W/2-FW/2,H*0.5-FH/2,FW,FH)}
   cx.save();if(M>0.98){cx.beginPath();cx.rect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.clip()}
   for(const tx of tiles)for(const ty of tiles){const ox=tx*FW,oy=ty*FH;
@@ -123,21 +207,24 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setVie
 function labelPath(){$('path').textContent=MAPSTRAIGHT?'Path: straight on map':'Path: straight on torus'}
 function togglePath(){MAPSTRAIGHT=!MAPSTRAIGHT;localStorage.setItem('torus.map',MAPSTRAIGHT?'1':'0');labelPath()}
 labelPath();
-function toggleMorph(){Mt=Mt?0:1;$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
+function labels(){$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten';$('cup').textContent=Ct?'◯ Doughnut':'☕ Teacup'}
+function toggleMorph(){Mt=Mt?0:1;if(Mt)Ct=0;labels()}
+function toggleCup(){Ct=Ct?0:1;if(Ct){Mt=0;if(Craw<0.01)aimV2(0,true)}labels()}
 function frame(now){requestAnimationFrame(frame);
   if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
-  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);
+  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Craw+=Math.sign(Ct-Craw)*Math.min(Math.abs(Ct-Craw),dt/2.2);C=ease(Craw);if(C>0)aimV2(dt,false);
   draw(now)}
 reset();requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCup();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-function touch(e){if(e.target.id==='morph'||e.target.id==='path'){if(e.type==='touchstart'){e.target.id==='morph'?toggleMorph():togglePath()}e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(t.target.id==='morph'||t.target.id==='path')continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
+const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),cup:()=>toggleCup()};
+function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(BTN[t.target.id])continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('cup').addEventListener('click',(e)=>{toggleCup();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={setMap:(x)=>{MAPSTRAIGHT=x;reset()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={setMap:(x)=>{MAPSTRAIGHT=x;reset()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cup:(x)=>{Ct=x;Craw=x;C=ease(x);aimV2(0,true)},get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
