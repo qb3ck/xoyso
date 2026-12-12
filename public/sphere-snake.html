@@ -106,7 +106,7 @@ const PROJ=[
  {n:'Sinusoidal',asp:2,xy:(l,f)=>[l*Math.cos(f)/Math.PI,f/(Math.PI/2)]},
  {n:'Mollweide',asp:2,xy:(l,f)=>{const t=moll(f);return[l*Math.cos(t)/Math.PI,Math.sin(t)]}},
  // Riemann sphere: stereographic projection from the North Pole onto the plane of the equator. South Pole -> 0, equator -> unit circle, North Pole -> infinity
- {n:'Riemann sphere',asp:1,rie:true,xy:(l,f)=>{const r=RS*Math.min(80,Math.cos(f)/Math.max(1e-9,1-Math.sin(f)));return[r*Math.cos(l),r*Math.sin(l)]}}];
+ {n:'Riemann sphere',asp:1,rie:true,xy:(l,f)=>{const r=RS*Math.min(80,Math.cos(f)/Math.max(1e-9,1-Math.sin(f)));return[r*Math.cos(l),-r*Math.sin(l)]}}]; // seen from outside the globe (below the South Pole), so left stays left and the continents aren't mirrored
 const RIE=()=>!!PROJ[PI_].rie;
 let PI_=Math.max(0,+(localStorage.getItem('sphere.proj')||0))%PROJ.length;
 function setFlat(){const P=PROJ[PI_];FW=P.rie?Math.min(W,H)*0.94:Math.min(W*0.94,H*0.64*P.asp);FH=FW/P.asp;PX=FW/(2*Math.PI)*(P.asp===1?1:1)}
