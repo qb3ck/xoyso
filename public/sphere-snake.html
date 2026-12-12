@@ -19,7 +19,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
-<script src="world-land.js"></script>
+<script src="vendor/d3-array.min.js"></script><script src="vendor/d3-geo.min.js"></script><script src="world-land.js"></script>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
 <div id="btns"><button id="world"></button><button id="cube"></button><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
@@ -43,7 +43,7 @@ let p,h,trail,len,food,score,best=+(localStorage.getItem('sphere.best')||0),spee
 function reset(){p=[1,0,0];h=[0,1,0];trail=[];syncMap();
   // pre-fill a straight tail behind the head
   trail=[];let q=p,d=h;const tmp=[];for(let i=0;i<8*K;i++){tmp.push(q);const c=Math.cos(-STEP),s=Math.sin(-STEP);const nq=add([q[0]*c,q[1]*c,q[2]*c],d,s),nd=add([d[0]*c,d[1]*c,d[2]*c],q,-s);q=norm(nq);d=norm(nd)}
-  trail=tmp.reverse();trail.push(p);len=8;score=0;speed=0.85;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
+  trail=tmp.reverse();trail.push(p);CAM.ok=false;len=8;score=0;speed=0.85;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
 function segs(){const out=[];for(let i=0;i<=len;i++){const k=trail.length-1-i*K;if(k<0)break;out.push(trail[k])}return out}
 let PATH=localStorage.getItem('sphere.path')||'gc'; // gc: great circle; rhumb: constant compass bearing (straight on a Mercator map); plain: straight on the plain lon/lat map
 if(!['gc','rhumb','plain'].includes(PATH))PATH='gc';
@@ -81,7 +81,19 @@ function die(){state='dead';if(score>best){best=score;localStorage.setItem('sphe
 function start(){if(state==='running')return;if(state!=='paused'){reset()}state='running';$('msg').classList.add('hide');last=performance.now();acc=0}
 
 /* ---------- projection (head at lower centre, heading up the screen), with a morph to a flat map ---------- */
-function view(q){const r=cross(h,p),x=dot(q,r),y=dot(q,h),z=dot(q,p),ct=Math.cos(TILT),st=Math.sin(TILT);return[x,y*ct-z*st,y*st+z*ct]}
+/* chase camera: it follows the head, but eases round instead of snapping, so sudden turns (or crossing a cube edge) never jerk the picture.
+   The head is always kept at the same spot on screen. */
+const CT=Math.cos(TILT),ST=Math.sin(TILT);
+let CAM={r:[0,0,1],u:[0,1,0],n:[1,0,0],ox:0,oy:0,ok:false};
+function rotv(q){const y=dot(q,CAM.u),z=dot(q,CAM.n);return[dot(q,CAM.r),y*CT-z*ST,y*ST+z*CT]}
+const unrot=(v)=>{const y=v[1]*CT+v[2]*ST,z=-v[1]*ST+v[2]*CT;return[v[0]*CAM.r[0]+y*CAM.u[0]+z*CAM.n[0],v[0]*CAM.r[1]+y*CAM.u[1]+z*CAM.n[1],v[0]*CAM.r[2]+y*CAM.u[2]+z*CAM.n[2]]};
+function view(q){const v=rotv(q);return[v[0]-CAM.ox,v[1]-CAM.oy,v[2]]}
+function updCam(dt){const snap=!CAM.ok,k=snap?1:1-Math.exp(-dt*6);
+  const tn=Q>1e-4?norm(add([p[0]*(1-Q),p[1]*(1-Q),p[2]*(1-Q)],faceN(p),Q)):p;
+  let n=snap?tn:norm(add([CAM.n[0]*(1-k),CAM.n[1]*(1-k),CAM.n[2]*(1-k)],tn,k));
+  let u=CAM.u;if(snap)u=h;else{if(dot(u,h)<-0.9)u=add(u,cross(n,u),0.4);u=add([u[0]*(1-k),u[1]*(1-k),u[2]*(1-k)],h,k)}
+  u=add(u,n,-dot(u,n));if(Math.hypot(...u)<1e-6)u=h;u=norm(u);
+  CAM={r:cross(u,n),u,n,ox:0,oy:0,ok:true};const v=rotv(morph(p));CAM.ox=v[0];CAM.oy=v[1]+ST}
 const sx=(v)=>W/2+v[0]*R,sy=(v)=>H*0.52-v[1]*R;
 let Mraw=0,Mt=0,M=0,FW=0,FH=0,PX=1;
 const ease=(x)=>x*x*(3-2*x);
@@ -106,9 +118,9 @@ const facingQ=(q)=>{if(Q<1e-4)return view(q)[2]>0;const n=faceN(q);return view([
 function projP(P,l,f,fc){const v=view(P),tx=sx(v),ty=sy(v),F=flatXY(l,f);return{X:tx+(F[0]-tx)*M,Y:ty+(F[1]-ty)*M,z:v[2]*(1-M),f:fc,ww:widthAt(f)}}
 function projLL(q,l,f){return projP(morph(q),l,f,facingQ(q))}
 // the six faces: axis a, with tangents b and c; the outline of each face patch, sampled along the cube's edges and pulled back onto the globe
-const FACES=[];for(let i=0;i<3;i++)for(const sg of[1,-1]){const a=[0,0,0],b=[0,0,0],c=[0,0,0];a[i]=sg;b[(i+1)%3]=1;c[(i+2)%3]=1;const ring=[];
+const FACES=[];for(let i=0;i<3;i++)for(const sg of[1,-1]){const a=[0,0,0],b=[0,0,0],c=[0,0,0];a[i]=sg;b[(i+1)%3]=1;c[(i+2)%3]=sg;const ring=[];
   for(const [s0,t0,s1,t1] of[[1,1,-1,1],[-1,1,-1,-1],[-1,-1,1,-1],[1,-1,1,1]])for(let k=0;k<10;k++){const u=s0+(s1-s0)*k/10,w=t0+(t1-t0)*k/10;ring.push(norm([a[0]+b[0]*u+c[0]*w,a[1]+b[1]*u+c[1]*w,a[2]+b[2]*u+c[2]*w]))}
-  FACES.push({a,ring})}
+  FACES.push({a,b,c,ring})}
 function facePath(F){const P=new Path2D();F.ring.forEach((q,i)=>{const [l,f]=ll(q),pp=projLL(q,l,f);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath();return P}
 const faceFront=(F)=>view(F.a)[2]>0;
 /* ---------- world map skin (Natural Earth land outlines) ---------- */
@@ -118,14 +130,19 @@ const LAND=(typeof WORLD_LAND!=='undefined'?WORLD_LAND:[]).map((poly)=>poly.map(
 const LANDFLAT=LAND.map((poly)=>poly.map((r)=>{const o=[];let off=0;for(let i=0;i<r.length;i++){if(i){const d=r[i].l-r[i-1].l;if(d>Math.PI)off-=2*Math.PI;else if(d<-Math.PI)off+=2*Math.PI}o.push([r[i].l+off,r[i].f])}
   const drift=o[o.length-1][0]-o[0][0];if(Math.abs(drift)>Math.PI){const pf=o.reduce((a,b)=>a+b[1],0)<0?-Math.PI/2:Math.PI/2;o.push([o[o.length-1][0],pf],[o[0][0],pf])}return o}));
 const OCEAN='#1f5f96',LANDC='#5f9e5a',LANDE='#3f7a3d';
-function landSphere(alpha){ // the globe: points round the back are slid to the rim, so land that crosses the horizon is cut off there
-  const P=new Path2D();for(const poly of LAND){for(const r of poly){r.forEach((pt,i)=>{const v=view(morph(pt.q));let x=v[0],y=v[1];if(v[2]<0){const hh=Math.hypot(x,y)||1;x/=hh;y/=hh}const X=sx([x]),Y=sy([0,y]);i?P.lineTo(X,Y):P.moveTo(X,Y)});P.closePath()}}
-  cx.globalAlpha=alpha;cx.fillStyle=LANDC;cx.fill(P,'evenodd');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.globalAlpha=1}
-function landCube(alpha){ // the cube: each face shows the land seen straight out from the centre through that face
-  for(const F of FACES){if(!faceFront(F))continue;const clip=facePath(F);cx.save();cx.clip(clip);cx.globalAlpha=alpha;cx.fillStyle=OCEAN;cx.fill(clip);
-    const P=new Path2D(),a=F.a;
-    for(const poly of LAND){if(!poly[0].some((pt)=>dot(pt.q,a)>0.45))continue;for(const r of poly){r.forEach((pt,i)=>{const d=Math.max(dot(pt.q,a),0.08),k=(1-Q)+Q*CA/d,pp=projP([pt.q[0]*k,pt.q[1]*k,pt.q[2]*k],pt.l,pt.f,true);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath()}}
-    cx.fillStyle=LANDC;cx.fill(P,'evenodd');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.restore()}cx.globalAlpha=1}
+const DEG=180/Math.PI,ORTHO=d3.geoOrthographic().scale(1).translate([0,0]).clipAngle(90).precision(0.002),
+  GNOM=d3.geoGnomonic().scale(1).translate([0,0]).clipAngle(80).clipExtent([[-1,-1],[1,1]]).precision(0.002);
+const landIn=(fn)=>({type:'MultiPolygon',coordinates:LAND.map((poly)=>poly.map((r)=>r.map((pt)=>fn(pt.q))))});
+const sink=(P,map)=>({moveTo(x,y){const q=map(x,y);P.moveTo(q[0],q[1])},lineTo(x,y){const q=map(x,y);P.lineTo(q[0],q[1])},closePath(){P.closePath()},arc(){}});
+const toScreen=(q)=>{const v=view(morph(q));return[sx(v),sy(v)]};
+function paintLand(P,alpha){cx.globalAlpha=alpha;cx.fillStyle=LANDC;cx.fill(P,'evenodd');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.globalAlpha=1}
+function landSphere(alpha){ // the globe: land is clipped exactly to the half of the sphere facing the camera
+  const P=new Path2D(),geo=landIn((q)=>{const v=rotv(q);return[Math.atan2(v[0],v[2])*DEG,Math.asin(Math.max(-1,Math.min(1,v[1])))*DEG]});
+  d3.geoPath(ORTHO,sink(P,(x,y)=>toScreen(unrot([x,-y,Math.sqrt(Math.max(0,1-x*x-y*y))]))))(geo);paintLand(P,alpha)}
+function landCube(alpha){ // the cube: each face shows the land seen straight out from the centre through that face, clipped to the square
+  for(const F of FACES){if(!faceFront(F))continue;const {a,b,c}=F;cx.globalAlpha=alpha;cx.fillStyle=OCEAN;cx.fill(facePath(F));cx.globalAlpha=1;
+    const P=new Path2D(),geo=landIn((q)=>[Math.atan2(dot(q,b),dot(q,a))*DEG,Math.asin(Math.max(-1,Math.min(1,dot(q,c))))*DEG]);
+    d3.geoPath(GNOM,sink(P,(x,y)=>toScreen(norm([a[0]+b[0]*x-c[0]*y,a[1]+b[1]*x-c[1]*y,a[2]+b[2]*x-c[2]*y]))))(geo);paintLand(P,alpha)}}
 function landFlat(alpha){const P=new Path2D();for(const sh of[-2*Math.PI,0,2*Math.PI])for(const poly of LANDFLAT)for(const r of poly){r.forEach((pt,i)=>{const l=pt[0]+sh,pp=projLL(sph(l,pt[1]),l,pt[1]);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath()}
   cx.globalAlpha=alpha;cx.fillStyle=LANDC;cx.fill(P,'nonzero');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.globalAlpha=1}
 function proj(q){const [l,f]=ll(q);return projLL(q,l,f)}
@@ -155,27 +172,27 @@ function bodyItems(items,back,k){
       if(best<r*7){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,nb.pp.Y);cx.stroke()}}
     disc([X,Y],r,col);if(i===0&&!back)head(X,Y,r);cx.globalAlpha=1}}
 function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFlat();
-  const cy=H*0.52,sa=1-M,dA=sa*(1-Q),cA=sa*Q;
-  if(WORLD){if(dA>0.01){cx.globalAlpha=dA;cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=OCEAN;cx.fill();cx.globalAlpha=1}
+  const C0=view([0,0,0]),OX=sx(C0),cy=sy(C0),sa=1-M,dA=sa*(1-Q),cA=sa*Q;
+  if(WORLD){if(dA>0.01){cx.globalAlpha=dA;cx.beginPath();cx.arc(OX,cy,R,0,7);cx.fillStyle=OCEAN;cx.fill();cx.globalAlpha=1}
     if(cA>0.01){cx.globalAlpha=cA;cx.fillStyle=OCEAN;for(const F of FACES)if(faceFront(F))cx.fill(facePath(F));cx.globalAlpha=1}}
   else if(cA>0.01){cx.globalAlpha=cA;for(const F of FACES){cx.fillStyle=faceFront(F)?'#0a1c36':'#0d2442';cx.fill(facePath(F))}cx.globalAlpha=1}
-  if(dA>0.01&&!WORLD){cx.globalAlpha=dA;const g=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
-    cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1}
+  if(dA>0.01&&!WORLD){cx.globalAlpha=dA;const g=cx.createRadialGradient(OX-R*.3,cy-R*.35,R*.1,OX,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
+    cx.beginPath();cx.arc(OX,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1}
   const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,pp:proj(q),S}));items.byIndex=items.slice();items.sort((a,b)=>a.pp.z-b.pp.z);
   const fp=proj(food),tiles=M>0.98?[-1,0,1]:[0],OUT=outline();
   if(M>0.01){if(WORLD){cx.globalAlpha=M;cx.fillStyle=OCEAN;cx.fill(OUT);cx.globalAlpha=1}else{cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fill(OUT)}cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.stroke(OUT)}
-  cx.save();if(sa>0.01&&M<0.98){cx.beginPath();cx.arc(W/2,cy,R*(1+M*3+0.35*Q),0,7);cx.clip()}else if(M>0.98){cx.clip(OUT)}
+  cx.save();if(sa>0.01&&M<0.98){cx.beginPath();cx.arc(OX,cy,R*(1+M*3+0.35*Q),0,7);cx.clip()}else if(M>0.98){cx.clip(OUT)}
   if(WORLD){const a3=Math.max(0,1-2*M);if(a3>0){if(Q<0.5)landSphere(a3*(1-2*Q));else landCube(a3*(2*Q-1))}if(M>0.5)landFlat(2*M-1)}
   else{
   cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)*0.6})`;cx.stroke(gl.back);
   for(const tx of tiles){if(isBack(fp))foodAt(fp,true,pulse,tx);bodyItems(items,true,tx)}
   if(cA>0.01){cx.fillStyle=`rgba(36,90,140,${0.32*cA})`;for(const F of FACES)if(faceFront(F))cx.fill(facePath(F))}
-  if(dA>0.01){const veil=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);veil.addColorStop(0,`rgba(36,90,140,${.30*dA})`);veil.addColorStop(1,`rgba(10,28,54,${.40*dA})`);cx.fillStyle=veil;cx.fillRect(W/2-R,cy-R,2*R,2*R)}}
+  if(dA>0.01){const veil=cx.createRadialGradient(OX-R*.3,cy-R*.35,R*.1,OX,cy,R);veil.addColorStop(0,`rgba(36,90,140,${.30*dA})`);veil.addColorStop(1,`rgba(10,28,54,${.40*dA})`);cx.fillStyle=veil;cx.fillRect(OX-R,cy-R,2*R,2*R)}}
   cx.lineWidth=1;cx.strokeStyle=WORLD?`rgba(230,245,255,${0.16+0.1*M})`:`rgba(120,200,215,${0.13+0.12*M})`;cx.stroke(gl.front);
   for(const tx of tiles){if(!isBack(fp))foodAt(fp,false,pulse,tx);bodyItems(items,false,tx)}
   cx.restore();
   if(cA>0.01){for(const F of FACES){const fr=faceFront(F);if(WORLD&&!fr)continue;cx.strokeStyle=fr?`rgba(79,209,217,${0.75*cA})`:`rgba(79,209,217,${0.22*cA})`;cx.lineWidth=fr?2:1;cx.stroke(facePath(F))}}
-  if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(W/2,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
+  if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(OX,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
 }
 function labelPath(){$('path').textContent=PNAME[PATH];$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 function togglePath(){PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
@@ -185,7 +202,7 @@ function toggleCube(){Qt=Qt?0:1;if(Qt)Mt=0;labelPath()}
 function toggleWorld(){WORLD=!WORLD;localStorage.setItem('sphere.world',WORLD?'1':'0');labelPath()}
 function frame(now){requestAnimationFrame(frame);
   if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
-  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Qraw+=Math.sign(Qt-Qraw)*Math.min(Math.abs(Qt-Qraw),dt/1.6);Q=ease(Qraw);
+  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Qraw+=Math.sign(Qt-Qraw)*Math.min(Math.abs(Qt-Qraw),dt/1.6);Q=ease(Qraw);updCam(dt);
   draw(now)}
 labelPath();reset();requestAnimationFrame(frame);
 
