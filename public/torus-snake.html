@@ -20,9 +20,9 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
-<div id="btns"><button id="cup">☕ Teacup</button><button id="morph">▭ Flatten</button><button id="path"></button></div>
+<div id="btns"><button id="donut"></button><button id="cup">☕ Teacup</button><button id="morph">▭ Flatten</button><button id="path"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
-<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>Press ☕ to squash the doughnut into a teacup. The game doesn't change: to a topologist they're the same shape, with one hole (the handle).</p><p>← → or A D to steer · touch: hold left or right side · C turns it into a teacup · T flattens the torus into a wrapping map · G switches what “straight” means · space pauses</p><b id="go">Press any key or tap to start</b></div>
+<div id="msg"><h1>Torus Snake</h1><p>A snake on the surface of a glass doughnut. Your head stays still while the torus swings round beneath it. You can see through to the far side, so spot the food and steer round the ring or through the hole's edge.</p><p>Press ☕ to squash the doughnut into a teacup. The game doesn't change: to a topologist they're the same shape, with one hole (the handle).</p><p>← → or A D to steer · touch: hold left or right side · I ices it like a real doughnut · C turns it into a teacup · T flattens the torus into a wrapping map · G switches what “straight” means · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
 let W,H,R,DPR;
@@ -189,8 +189,8 @@ function head(X,Y,r,ox,oy){const k=TR+Tr*Math.cos(v);let dx0=MAPSTRAIGHT?Math.co
   for(const sg of[-1,1]){const e=[B.P[0]+B.H[0]*0.04+B.r[0]*0.03*sg+B.n[0]*0.03,B.P[1]+B.H[1]*0.04+B.r[1]*0.03*sg+B.n[1]*0.03,B.P[2]+B.H[2]*0.04+B.r[2]*0.03*sg+B.n[2]*0.03],w=view(e),
     otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,k3=(1-M)*(1-C),exx=X+otx*k3+ofx*(1-k3),eyy=Y+oty*k3+ofy*(1-k3);
     disc([exx,eyy],r*0.34,'#fff');disc([exx+dx*r*0.08*(1-k3),eyy+dy*r*0.08*(1-k3)-r*0.06*k3],r*0.17,'#0a1c36')}}
-function bodyItems(items,back,ox,oy){const flatTile=ox!==0||oy!==0||M>0.98;
-  for(const it of items){const {i,p,S}=it;if(isBack(p)!==back)continue;const t=i/Math.max(1,S.length),X=p.X+ox,Y=p.Y+oy,depth=Math.max(-1,Math.min(1,p.z/2)),fore=(0.85+0.25*depth)*(1-M)+M,
+function bodyItems(items,back,ox,oy){for(const it of items){if(isBack(it.p)!==back)continue;seg1(it,items,back,ox,oy)}}
+function seg1(it,items,back,ox,oy){{const {i,p,S}=it;const t=i/Math.max(1,S.length),X=p.X+ox,Y=p.Y+oy,depth=Math.max(-1,Math.min(1,p.z/2)),fore=(0.85+0.25*depth)*(1-M)+M,
     r=scl()*BODY_R*2.0*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(back?0.8:1),col=`hsl(${hue} 70% ${l}%)`;
     cx.globalAlpha=back?0.5:1;
     const nb=items.byIndex[i+1];
@@ -198,10 +198,37 @@ function bodyItems(items,back,ox,oy){const flatTile=ox!==0||oy!==0||M>0.98;
         const cands=[[0,0],[FW,0],[-FW,0],[0,FH],[0,-FH],[FW,FH],[-FW,-FH],[FW,-FH],[-FW,FH]];let best=1e9;for(const [cx0,cy0] of cands){const d=Math.hypot(nb.p.X+ox+cx0-X,nb.p.Y+oy+cy0-Y);if(d<best){best=d;nx=nb.p.X+ox+cx0;ny=nb.p.Y+oy+cy0}}}
       if(Math.hypot(nx-X,ny-Y)<r*(7+30*C)){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,ny);cx.stroke()}}
     disc([X,Y],r,col);if(i===0&&!back)head(X,Y,r,ox,oy);cx.globalAlpha=1}}
+/* ---------- doughnut skin: an opaque iced doughnut, drawn as shaded tiles sorted back to front ---------- */
+let DONUT=localStorage.getItem('torus.donut')==='1';
+const DQU=64,DQV=32;
+function nView(a,b){ // surface normal in screen terms: x right, y up, z towards the viewer
+  let n;const ct=B.ct,st=B.st,ch=(m)=>{const y=dot(m,B.H),z=dot(m,B.n);return[dot(m,B.r),y*ct-z*st,y*st+z*ct]};
+  if(C<0.001)n=ch(NN(a,b));else{const e=EN(a,b),c1=ch(TINV(e)),c2=view2(e);n=[c1[0]*(1-C)+c2[0]*C,c1[1]*(1-C)+c2[1]*C,c1[2]*(1-C)+c2[2]*C]}
+  n=[n[0]*(1-M),n[1]*(1-M),n[2]*(1-M)+M];const l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]}
+const icing=(a,b)=>Math.sin(b)+0.12*Math.sin(7*a)+0.07*Math.sin(13*a+1)+0.05*Math.sin(23*a+2)>-0.22;
+const SPRINK=(()=>{let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cols=['#ff4d6d','#ffd23f','#3bceac','#5aa9ff','#ffffff','#ff9f1c','#b388ff'],out=[];
+  while(out.length<260){const a=rnd()*TAU,b=rnd()*TAU;if(!icing(a,b)||Math.sin(b)<-0.05)continue;const g=rnd()*TAU;out.push({a,b,da:Math.cos(g)*0.05,db:Math.sin(g)*0.09,col:cols[Math.floor(rnd()*cols.length)],q:Math.floor(a/TAU*DQU)*DQV+Math.floor(b/TAU*DQV)})}
+  const by={};for(const s of out)(by[s.q]=by[s.q]||[]).push(s);return by})();
+const LIT=(()=>{const l=[-0.45,0.6,0.66],n=Math.hypot(...l);return l.map((x)=>x/n)})();
+function donutTiles(){const G=[];for(let i=0;i<=DQU;i++){const row=[];for(let j=0;j<=DQV;j++)row.push(proj(i/DQU*TAU,j/DQV*TAU));G.push(row)}
+  const out=[];for(let i=0;i<DQU;i++)for(let j=0;j<DQV;j++){const a=(i+0.5)/DQU*TAU,b=(j+0.5)/DQV*TAU,n=nView(a,b);if(n[2]<=0.02&&M<0.98)continue;
+    const a0=i/DQU*TAU,b0=j/DQV*TAU,a1=(i+1)/DQU*TAU,b1=(j+1)/DQV*TAU,fr=(icing(a,b)*2+icing(a0,b0)+icing(a1,b0)+icing(a1,b1)+icing(a0,b1))/6,ice=fr>0.5,d=Math.max(0,dot(n,LIT)),sh=0.42+0.58*d,hv=[LIT[0],LIT[1],LIT[2]+1],hl=Math.hypot(...hv),sp=Math.pow(Math.max(0,dot(n,hv.map((x)=>x/hl))),ice?40:14)*(ice?0.55:0.18);
+    const base=[214+(246-214)*fr,150,86+(196-86)*fr],dark=ice?1:(0.82+0.18*Math.sin(b)*0.5+0.09),col=base.map((c)=>Math.round(Math.min(255,c*sh*dark+255*sp)));
+    const c=[G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]];out.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,c,col:`rgb(${col})`,q:i*DQV+j})}
+  return out}
+function drawTile(t){cx.beginPath();cx.moveTo(t.c[0].X,t.c[0].Y);for(let k=1;k<4;k++)cx.lineTo(t.c[k].X,t.c[k].Y);cx.closePath();cx.fillStyle=t.col;cx.fill();cx.strokeStyle=t.col;cx.lineWidth=0.9;cx.stroke();
+  const sp=SPRINK[t.q];if(sp){cx.lineCap='round';cx.lineWidth=Math.max(1.5,scl()*0.022);for(const s of sp){const p0=proj(s.a,s.b),p1=proj(s.a+s.da,s.b+s.db);if(Math.hypot(p1.X-p0.X,p1.Y-p0.Y)>60)continue;cx.strokeStyle=s.col;cx.beginPath();cx.moveTo(p0.X,p0.Y);cx.lineTo(p1.X,p1.Y);cx.stroke()}}}
+function donutScene(items,fp,pulse){ // tiles, snake segments and food all sorted by depth, so the doughnut hides whatever is behind it
+  const L=donutTiles().map((t)=>({z:t.z,f:()=>drawTile(t)})),bias=0.05;
+  for(const it of items)if(it.p.f)L.push({z:it.p.z+bias,f:()=>seg1(it,items,false,0,0)});
+  if(fp.f)L.push({z:fp.z+bias,f:()=>foodAt(fp,false,pulse,0,0)});
+  L.sort((a,b)=>a.z-b.z);for(const e of L)e.f()}
 function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setView();setFlat();
   const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,p:proj(q[0],q[1]),S}));items.byIndex=items.slice();items.sort((a,b)=>a.p.z-b.p.z);
   const fp=proj(food[0],food[1]);
   const tiles=M>0.98?[-1,0,1]:[0];
+  if(DONUT&&M<0.98){donutScene(items,fp,pulse);if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}return}
+  if(DONUT)for(const t of donutTiles())drawTile(t);
   cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)+0.0})`;cx.stroke(gl.back);
   cx.lineWidth=1.2;cx.strokeStyle=`rgba(140,220,235,${(0.42-0.22*M)*(1-0.35*C)})`;cx.stroke(gl.front);
   if(C>0.6&&M<0.5){const al=(C-0.6)/0.4*(1-2*M),fr=new Path2D(),bk=new Path2D();
@@ -219,8 +246,9 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setVie
 }
 function labelPath(){$('path').textContent=MAPSTRAIGHT?'Path: straight on map':'Path: straight on torus'}
 function togglePath(){MAPSTRAIGHT=!MAPSTRAIGHT;localStorage.setItem('torus.map',MAPSTRAIGHT?'1':'0');labelPath()}
-labelPath();
-function labels(){$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten';$('cup').textContent=Ct?'◯ Doughnut':'☕ Teacup'}
+labelPath();labels();
+function labels(){$('donut').textContent=DONUT?'◇ Glass':'🍩 Icing';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten';$('cup').textContent=Ct?'◯ Doughnut':'☕ Teacup'}
+function toggleDonut(){DONUT=!DONUT;localStorage.setItem('torus.donut',DONUT?'1':'0');labels()}
 function toggleMorph(){Mt=Mt?0:1;if(Mt)Ct=0;labels()}
 function toggleCup(){Ct=Ct?0:1;if(Ct){Mt=0;if(Craw<0.01)aimV2(0,true)}labels()}
 function frame(now){requestAnimationFrame(frame);
@@ -232,12 +260,12 @@ reset();requestAnimationFrame(frame);
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCup();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCup();return}if((e.key==='i'||e.key==='I')&&!e.repeat){toggleDonut();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),cup:()=>toggleCup()};
+const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),cup:()=>toggleCup(),donut:()=>toggleDonut()};
 function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(BTN[t.target.id])continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('cup').addEventListener('click',(e)=>{toggleCup();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('cup').addEventListener('click',(e)=>{toggleCup();e.target.blur()});$('donut').addEventListener('click',(e)=>{toggleDonut();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={setMap:(x)=>{MAPSTRAIGHT=x;reset()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cup:(x)=>{Ct=x;Craw=x;C=ease(x);aimV2(0,true)},get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={setMap:(x)=>{MAPSTRAIGHT=x;reset()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},donut:(x)=>{DONUT=x},cup:(x)=>{Ct=x;Craw=x;C=ease(x);aimV2(0,true)},get:()=>({u,v,th,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>

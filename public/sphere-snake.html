@@ -19,10 +19,11 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
+<script src="world-land.js"></script>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
-<div id="btns"><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button></div>
+<div id="btns"><button id="world"></button><button id="cube"></button><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
-<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>← → or A D to steer · touch: hold left or right side · T flattens the globe into a wrapping map · G cycles what “straight” means · M cycles the map projection · space pauses</p><b id="go">Press any key or tap to start</b></div>
+<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>Press ◻ to push the globe out onto a cube: the game is the same, only the shape changes.</p><p>← → or A D to steer · touch: hold left or right side · W paints the world map on · C squares the globe into a cube · T flattens the globe into a wrapping map · G cycles what “straight” means · M cycles the map projection · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
 let W,H,R,DPR;
@@ -96,9 +97,40 @@ let PI_=Math.max(0,+(localStorage.getItem('sphere.proj')||0))%PROJ.length;
 function setFlat(){const P=PROJ[PI_];FW=Math.min(W*0.94,H*0.64*P.asp);FH=FW/P.asp;PX=FW/(2*Math.PI)*(P.asp===1?1:1)}
 const flatXY=(l,f)=>{const [x,y]=PROJ[PI_].xy(l,f);return[W/2+x*FW/2,H*0.5-y*FH/2]};
 const widthAt=(f)=>PROJ[PI_].xy(Math.PI,f)[0]*FW; // pixel width of the map at this latitude (for wrapping copies)
-function projLL(q,l,f){const v=view(q),tx=sx(v),ty=sy(v),F=flatXY(l,f);return{X:tx+(F[0]-tx)*M,Y:ty+(F[1]-ty)*M,z:v[2]*(1-M),f:v[2]>0,ww:widthAt(f)}}
+/* ---------- cube: each point of the globe is pushed straight out from the centre onto a cube (Q: 0 = globe, 1 = cube) ---------- */
+let Qraw=0,Qt=0,Q=0;const CA=0.66;
+const amax=(q)=>Math.max(Math.abs(q[0]),Math.abs(q[1]),Math.abs(q[2]));
+const morph=(q)=>{if(Q<1e-4)return q;const k=(1-Q)+Q*CA/amax(q);return[q[0]*k,q[1]*k,q[2]*k]};
+const faceN=(q)=>{const a=[Math.abs(q[0]),Math.abs(q[1]),Math.abs(q[2])],i=a[0]>=a[1]&&a[0]>=a[2]?0:a[1]>=a[2]?1:2,n=[0,0,0];n[i]=Math.sign(q[i])||1;return n};
+const facingQ=(q)=>{if(Q<1e-4)return view(q)[2]>0;const n=faceN(q);return view([q[0]*(1-Q)+n[0]*Q,q[1]*(1-Q)+n[1]*Q,q[2]*(1-Q)+n[2]*Q])[2]>0};
+function projP(P,l,f,fc){const v=view(P),tx=sx(v),ty=sy(v),F=flatXY(l,f);return{X:tx+(F[0]-tx)*M,Y:ty+(F[1]-ty)*M,z:v[2]*(1-M),f:fc,ww:widthAt(f)}}
+function projLL(q,l,f){return projP(morph(q),l,f,facingQ(q))}
+// the six faces: axis a, with tangents b and c; the outline of each face patch, sampled along the cube's edges and pulled back onto the globe
+const FACES=[];for(let i=0;i<3;i++)for(const sg of[1,-1]){const a=[0,0,0],b=[0,0,0],c=[0,0,0];a[i]=sg;b[(i+1)%3]=1;c[(i+2)%3]=1;const ring=[];
+  for(const [s0,t0,s1,t1] of[[1,1,-1,1],[-1,1,-1,-1],[-1,-1,1,-1],[1,-1,1,1]])for(let k=0;k<10;k++){const u=s0+(s1-s0)*k/10,w=t0+(t1-t0)*k/10;ring.push(norm([a[0]+b[0]*u+c[0]*w,a[1]+b[1]*u+c[1]*w,a[2]+b[2]*u+c[2]*w]))}
+  FACES.push({a,ring})}
+function facePath(F){const P=new Path2D();F.ring.forEach((q,i)=>{const [l,f]=ll(q),pp=projLL(q,l,f);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath();return P}
+const faceFront=(F)=>view(F.a)[2]>0;
+/* ---------- world map skin (Natural Earth land outlines) ---------- */
+let WORLD=localStorage.getItem('sphere.world')==='1';
+const LAND=(typeof WORLD_LAND!=='undefined'?WORLD_LAND:[]).map((poly)=>poly.map((r)=>{const o=[];for(let i=0;i<r.length;i+=2){const l=r[i]/10*Math.PI/180,f=r[i+1]/10*Math.PI/180;o.push({l,f,q:sph(l,f)})}return o}));
+// flat-map copy of each ring with longitudes unwrapped so it never jumps across the date line; rings round a pole are closed along that pole
+const LANDFLAT=LAND.map((poly)=>poly.map((r)=>{const o=[];let off=0;for(let i=0;i<r.length;i++){if(i){const d=r[i].l-r[i-1].l;if(d>Math.PI)off-=2*Math.PI;else if(d<-Math.PI)off+=2*Math.PI}o.push([r[i].l+off,r[i].f])}
+  const drift=o[o.length-1][0]-o[0][0];if(Math.abs(drift)>Math.PI){const pf=o.reduce((a,b)=>a+b[1],0)<0?-Math.PI/2:Math.PI/2;o.push([o[o.length-1][0],pf],[o[0][0],pf])}return o}));
+const OCEAN='#1f5f96',LANDC='#5f9e5a',LANDE='#3f7a3d';
+function landSphere(alpha){ // the globe: points round the back are slid to the rim, so land that crosses the horizon is cut off there
+  const P=new Path2D();for(const poly of LAND){for(const r of poly){r.forEach((pt,i)=>{const v=view(morph(pt.q));let x=v[0],y=v[1];if(v[2]<0){const hh=Math.hypot(x,y)||1;x/=hh;y/=hh}const X=sx([x]),Y=sy([0,y]);i?P.lineTo(X,Y):P.moveTo(X,Y)});P.closePath()}}
+  cx.globalAlpha=alpha;cx.fillStyle=LANDC;cx.fill(P,'evenodd');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.globalAlpha=1}
+function landCube(alpha){ // the cube: each face shows the land seen straight out from the centre through that face
+  for(const F of FACES){if(!faceFront(F))continue;const clip=facePath(F);cx.save();cx.clip(clip);cx.globalAlpha=alpha;cx.fillStyle=OCEAN;cx.fill(clip);
+    const P=new Path2D(),a=F.a;
+    for(const poly of LAND){if(!poly[0].some((pt)=>dot(pt.q,a)>0.45))continue;for(const r of poly){r.forEach((pt,i)=>{const d=Math.max(dot(pt.q,a),0.08),k=(1-Q)+Q*CA/d,pp=projP([pt.q[0]*k,pt.q[1]*k,pt.q[2]*k],pt.l,pt.f,true);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath()}}
+    cx.fillStyle=LANDC;cx.fill(P,'evenodd');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.restore()}cx.globalAlpha=1}
+function landFlat(alpha){const P=new Path2D();for(const sh of[-2*Math.PI,0,2*Math.PI])for(const poly of LANDFLAT)for(const r of poly){r.forEach((pt,i)=>{const l=pt[0]+sh,pp=projLL(sph(l,pt[1]),l,pt[1]);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath()}
+  cx.globalAlpha=alpha;cx.fillStyle=LANDC;cx.fill(P,'nonzero');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.globalAlpha=1}
 function proj(q){const [l,f]=ll(q);return projLL(q,l,f)}
 const isBack=(pp)=>!pp.f&&M<0.6;
+const hidden=(pp)=>WORLD&&isBack(pp); // the painted globe is opaque: nothing on the far side shows
 function outline(){const P=new Path2D(),n=60;for(let i=0;i<=n;i++){const f=-Math.PI/2+i/n*Math.PI,[x,y]=PROJ[PI_].xy(-Math.PI,f);const X=W/2+x*FW/2,Y=H*0.5-y*FH/2;i?P.lineTo(X,Y):P.moveTo(X,Y)}
   for(let i=n;i>=0;i--){const f=-Math.PI/2+i/n*Math.PI,[x,y]=PROJ[PI_].xy(Math.PI,f);P.lineTo(W/2+x*FW/2,H*0.5-y*FH/2)}P.closePath();return P}
 function gridLines(){const front=new Path2D(),back=new Path2D(),seg=120;
@@ -115,7 +147,7 @@ function head(X,Y,r){const [l0,f0]=ll(p),q2=norm(add(p,h,0.02)),[l1,f1]=ll(q2),F
   for(const sg of[-1,1]){const e=norm(add(add(p,h,0.03),side,0.028*sg)),w=view(e),otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,ex=X+otx*(1-M)+ofx*M,ey=Y+oty*(1-M)+ofy*M;
     disc([ex,ey],r*0.34,'#fff');disc([ex+dx*r*0.08*M,ey+dy*r*0.08*M-r*0.06*(1-M)],r*0.17,'#0a1c36')}}
 function bodyItems(items,back,k){
-  for(const it of items){const {i,pp,S}=it;if(isBack(pp)!==back)continue;const ox=k*pp.ww;const t=i/Math.max(1,S.length),X=pp.X+ox,Y=pp.Y,fore=(back?0.5+0.2*(1+pp.z):0.55+0.45*pp.z)*(1-M)+M,
+  for(const it of items){const {i,pp,S}=it;if(isBack(pp)!==back||hidden(pp))continue;const ox=k*pp.ww;const t=i/Math.max(1,S.length),X=pp.X+ox,Y=pp.Y,fore=(back?0.5+0.2*(1+pp.z):0.55+0.45*pp.z)*(1-M)+M,
     r=unit()*BODY_R*(1.15+0.5*M)*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(0.7+0.3*Math.max(0,fore))*(back?0.85:1),col=`hsl(${hue} 70% ${l}%)`;
     cx.globalAlpha=back?0.6:1;
     const nb=items.byIndex[i+1];
@@ -123,39 +155,49 @@ function bodyItems(items,back,k){
       if(best<r*7){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,nb.pp.Y);cx.stroke()}}
     disc([X,Y],r,col);if(i===0&&!back)head(X,Y,r);cx.globalAlpha=1}}
 function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFlat();
-  const cy=H*0.52,sa=1-M;
-  if(sa>0.01){cx.globalAlpha=sa;const g=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
+  const cy=H*0.52,sa=1-M,dA=sa*(1-Q),cA=sa*Q;
+  if(WORLD){if(dA>0.01){cx.globalAlpha=dA;cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=OCEAN;cx.fill();cx.globalAlpha=1}
+    if(cA>0.01){cx.globalAlpha=cA;cx.fillStyle=OCEAN;for(const F of FACES)if(faceFront(F))cx.fill(facePath(F));cx.globalAlpha=1}}
+  else if(cA>0.01){cx.globalAlpha=cA;for(const F of FACES){cx.fillStyle=faceFront(F)?'#0a1c36':'#0d2442';cx.fill(facePath(F))}cx.globalAlpha=1}
+  if(dA>0.01&&!WORLD){cx.globalAlpha=dA;const g=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
     cx.beginPath();cx.arc(W/2,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1}
   const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,pp:proj(q),S}));items.byIndex=items.slice();items.sort((a,b)=>a.pp.z-b.pp.z);
   const fp=proj(food),tiles=M>0.98?[-1,0,1]:[0],OUT=outline();
-  if(M>0.01){cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fill(OUT);cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.stroke(OUT)}
-  cx.save();if(sa>0.01&&M<0.98){cx.beginPath();cx.arc(W/2,cy,R*(1+M*3),0,7);cx.clip()}else if(M>0.98){cx.clip(OUT)}
+  if(M>0.01){if(WORLD){cx.globalAlpha=M;cx.fillStyle=OCEAN;cx.fill(OUT);cx.globalAlpha=1}else{cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fill(OUT)}cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.stroke(OUT)}
+  cx.save();if(sa>0.01&&M<0.98){cx.beginPath();cx.arc(W/2,cy,R*(1+M*3+0.35*Q),0,7);cx.clip()}else if(M>0.98){cx.clip(OUT)}
+  if(WORLD){const a3=Math.max(0,1-2*M);if(a3>0){if(Q<0.5)landSphere(a3*(1-2*Q));else landCube(a3*(2*Q-1))}if(M>0.5)landFlat(2*M-1)}
+  else{
   cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)*0.6})`;cx.stroke(gl.back);
   for(const tx of tiles){if(isBack(fp))foodAt(fp,true,pulse,tx);bodyItems(items,true,tx)}
-  if(sa>0.01){const veil=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);veil.addColorStop(0,`rgba(36,90,140,${.30*sa})`);veil.addColorStop(1,`rgba(10,28,54,${.40*sa})`);cx.fillStyle=veil;cx.fillRect(W/2-R,cy-R,2*R,2*R)}
-  cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.13+0.12*M})`;cx.stroke(gl.front);
+  if(cA>0.01){cx.fillStyle=`rgba(36,90,140,${0.32*cA})`;for(const F of FACES)if(faceFront(F))cx.fill(facePath(F))}
+  if(dA>0.01){const veil=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);veil.addColorStop(0,`rgba(36,90,140,${.30*dA})`);veil.addColorStop(1,`rgba(10,28,54,${.40*dA})`);cx.fillStyle=veil;cx.fillRect(W/2-R,cy-R,2*R,2*R)}}
+  cx.lineWidth=1;cx.strokeStyle=WORLD?`rgba(230,245,255,${0.16+0.1*M})`:`rgba(120,200,215,${0.13+0.12*M})`;cx.stroke(gl.front);
   for(const tx of tiles){if(!isBack(fp))foodAt(fp,false,pulse,tx);bodyItems(items,false,tx)}
   cx.restore();
+  if(cA>0.01){for(const F of FACES){const fr=faceFront(F);if(WORLD&&!fr)continue;cx.strokeStyle=fr?`rgba(79,209,217,${0.75*cA})`:`rgba(79,209,217,${0.22*cA})`;cx.lineWidth=fr?2:1;cx.stroke(facePath(F))}}
   if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(W/2,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
 }
-function labelPath(){$('path').textContent=PNAME[PATH];$('proj').textContent='Map: '+PROJ[PI_].n}
+function labelPath(){$('path').textContent=PNAME[PATH];$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 function togglePath(){PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
 function toggleProj(){PI_=(PI_+1)%PROJ.length;localStorage.setItem('sphere.proj',PI_);labelPath()}
-function toggleMorph(){Mt=Mt?0:1;$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
+function toggleMorph(){Mt=Mt?0:1;if(Mt)Qt=0;labelPath()}
+function toggleCube(){Qt=Qt?0:1;if(Qt)Mt=0;labelPath()}
+function toggleWorld(){WORLD=!WORLD;localStorage.setItem('sphere.world',WORLD?'1':'0');labelPath()}
 function frame(now){requestAnimationFrame(frame);
   if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
-  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);
+  const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Qraw+=Math.sign(Qt-Qraw)*Math.min(Math.abs(Qt-Qraw),dt/1.6);Q=ease(Qraw);
   draw(now)}
 labelPath();reset();requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}if((e.key==='m'||e.key==='M')&&!e.repeat){toggleProj();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}if((e.key==='m'||e.key==='M')&&!e.repeat){toggleProj();return}if((e.key==='w'||e.key==='W')&&!e.repeat){toggleWorld();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCube();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-function touch(e){if(['morph','path','proj'].includes(e.target.id)){if(e.type==='touchstart'){({morph:toggleMorph,path:togglePath,proj:toggleProj})[e.target.id]()}e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(['morph','path','proj'].includes(t.target.id))continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
+const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),proj:()=>toggleProj(),world:()=>toggleWorld(),cube:()=>toggleCube()};
+function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(BTN[t.target.id])continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});$('world').addEventListener('click',(e)=>{toggleWorld();e.target.blur()});$('cube').addEventListener('click',(e)=>{toggleCube();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
