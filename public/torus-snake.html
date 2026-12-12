@@ -180,19 +180,38 @@ function gridLines(){const front=new Path2D(),back=new Path2D(),nU=24+Math.round
   for(let j=0;j<nV;j++){const b=j/nV*TAU;trace((t)=>[t*TAU,b])}
   return{front,back}}
 function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill;cx.fill()}
+const DRUPES=[[0,-0.55],[-0.5,-0.3],[0.5,-0.3],[-0.62,0.22],[0,0.05],[0.62,0.22],[-0.3,0.62],[0.3,0.62],[0,1.0],[-0.28,-0.7],[0.28,-0.7]];
+function raspberry(X,Y,r){ // a bright raspberry: glow, a cluster of drupelets with highlights, and a green calyx on top
+  const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3.2);gg.addColorStop(0,'#ff2d6faa');gg.addColorStop(1,'#ff2d6f00');cx.fillStyle=gg;cx.fillRect(X-r*3.2,Y-r*3.2,r*6.4,r*6.4);
+  const d=r*0.42;for(const [a,b] of DRUPES){const x=X+a*r*0.85,y=Y+b*r*0.85;disc([x,y],d*1.08,'#9e0b3b');disc([x,y],d,'#ff1f5a');disc([x-d*0.3,y-d*0.35],d*0.32,'#ffd1de')}
+  cx.fillStyle='#3cb043';for(const g of[-0.9,0,0.9]){cx.beginPath();cx.ellipse(X+Math.sin(g)*r*0.45,Y-r*0.95-Math.cos(g)*r*0.15,r*0.42,r*0.15,g,0,7);cx.fill()}
+  disc([X,Y-r*1.05],r*0.12,'#2e7d32')}
 function foodAt(p,back,pulse,ox,oy){const X=p.X+ox,Y=p.Y+oy,al=back?0.9:1,r=scl()*(back?0.03:0.04)*pulse;cx.globalAlpha=al;
+  if(DONUT){raspberry(X,Y,r*1.7);cx.globalAlpha=1;return}
   const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-r*3,Y-r*3,r*6,r*6);
   disc([X,Y],r,'#ffd166');disc([X,Y],r*0.58,'#fff3c4');cx.globalAlpha=1}
 function head(X,Y,r,ox,oy){const k=TR+Tr*Math.cos(v);let dx0=MAPSTRAIGHT?Math.cos(th):Math.cos(th)*TR/k,dy0=-Math.sin(th);
   if(C>0.01&&M<0.98){const e=0.01,p0=proj(u,v),p1=proj(u+e*Math.cos(th)/(MAPSTRAIGHT?TR:k),v+e*Math.sin(th)/Tr),ddx=p1.X-p0.X,ddy=p1.Y-p0.Y,dd=Math.hypot(ddx,ddy);if(dd>1e-4&&dd<60){dx0=ddx;dy0=ddy}}
   const dl=Math.hypot(dx0,dy0)||1,dx=dx0/dl,dy=dy0/dl,hw=view(B.P),hx=sx(hw),hy=sy(hw);
+  if(DONUT){cx.strokeStyle='#1d3b12';cx.lineWidth=Math.max(1.6,r*0.22);cx.lineCap='round';for(const sg of[-1,1]){const bx=X+dx*r*0.55-dy*r*0.35*sg,by=Y+dy*r*0.55+dx*r*0.35*sg,tx=X+dx*r*2.1-dy*r*1.0*sg,ty=Y+dy*r*2.1+dx*r*1.0*sg;
+    cx.beginPath();cx.moveTo(bx,by);cx.quadraticCurveTo(X+dx*r*1.4-dy*r*0.3*sg,Y+dy*r*1.4+dx*r*0.3*sg,tx,ty);cx.stroke();disc([tx,ty],r*0.28,'#ff4d6d')}}
   for(const sg of[-1,1]){const e=[B.P[0]+B.H[0]*0.04+B.r[0]*0.03*sg+B.n[0]*0.03,B.P[1]+B.H[1]*0.04+B.r[1]*0.03*sg+B.n[1]*0.03,B.P[2]+B.H[2]*0.04+B.r[2]*0.03*sg+B.n[2]*0.03],w=view(e),
     otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,k3=(1-M)*(1-C),exx=X+otx*k3+ofx*(1-k3),eyy=Y+oty*k3+ofy*(1-k3);
     disc([exx,eyy],r*0.34,'#fff');disc([exx+dx*r*0.08*(1-k3),eyy+dy*r*0.08*(1-k3)-r*0.06*k3],r*0.17,'#0a1c36')}}
 function bodyItems(items,back,ox,oy){for(const it of items){if(isBack(it.p)!==back)continue;seg1(it,items,back,ox,oy)}}
+function caterpillarSeg(it,items,X,Y,r,i,t,ox,oy){ // round fuzzy segments with stripes, spots and little feet
+  const nb=items.byIndex[i+1]||items.byIndex[i-1];let ax=0,ay=-1;if(nb){const dx=nb.p.X+ox-X,dy=nb.p.Y+oy-Y,dl=Math.hypot(dx,dy);if(dl>1e-3&&dl<r*12){ax=dx/dl;ay=dy/dl}}
+  const R2=r*(i===0?1.15:1.3),px=-ay,py=ax;
+  if(i>0){cx.fillStyle='#1d3b12';for(const sg of[-1,1]){cx.beginPath();cx.arc(X+px*R2*0.95*sg,Y+py*R2*0.95*sg,R2*0.22,0,7);cx.fill()}}
+  disc([X,Y],R2*1.06,'#2f6b1a');disc([X,Y],R2,i===0?'#7cc242':(i%2?'#a6e05a':'#8fd14f'));
+  if(i>0){cx.strokeStyle='#5e9e2a';cx.lineWidth=Math.max(1,R2*0.18);cx.beginPath();cx.moveTo(X+px*R2*0.75,Y+py*R2*0.75);cx.lineTo(X-px*R2*0.75,Y-py*R2*0.75);cx.stroke();
+    disc([X-ax*R2*0.35,Y-ay*R2*0.35],R2*0.22,i%2?'#ffd23f':'#ff9f1c')}
+  disc([X-R2*0.35,Y-R2*0.4],R2*0.25,'rgba(255,255,255,0.35)');
+  if(i===0)head(X,Y,r,ox,oy)}
 function seg1(it,items,back,ox,oy){{const {i,p,S}=it;const t=i/Math.max(1,S.length),X=p.X+ox,Y=p.Y+oy,depth=Math.max(-1,Math.min(1,p.z/2)),fore=(0.85+0.25*depth)*(1-M)+M,
     r=scl()*BODY_R*2.0*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(back?0.8:1),col=`hsl(${hue} 70% ${l}%)`;
     cx.globalAlpha=back?0.5:1;
+    if(DONUT){caterpillarSeg(it,items,X,Y,r,i,t,ox,oy);cx.globalAlpha=1;return}
     const nb=items.byIndex[i+1];
     if(nb){let nx=nb.p.X+ox,ny=nb.p.Y+oy;if(M>0.98){ // nearest copy of the neighbour, so links cross the wrap seam properly
         const cands=[[0,0],[FW,0],[-FW,0],[0,FH],[0,-FH],[FW,FH],[-FW,-FH],[FW,-FH],[-FW,FH]];let best=1e9;for(const [cx0,cy0] of cands){const d=Math.hypot(nb.p.X+ox+cx0-X,nb.p.Y+oy+cy0-Y);if(d<best){best=d;nx=nb.p.X+ox+cx0;ny=nb.p.Y+oy+cy0}}}
