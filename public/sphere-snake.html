@@ -98,24 +98,27 @@ const sx=(v)=>W/2+v[0]*R,sy=(v)=>H*0.52-v[1]*R;
 let Mraw=0,Mt=0,M=0,FW=0,FH=0,PX=1;
 const ease=(x)=>x*x*(3-2*x);
 /* map projections: each returns normalised coordinates, x in [-1,1] across the full longitude range, y in [-1,1] */
-const MAXLAT=85*Math.PI/180,MERC=Math.log(Math.tan(Math.PI/4+MAXLAT/2));
+const RS=0.3,MAXLAT=85*Math.PI/180,MERC=Math.log(Math.tan(Math.PI/4+MAXLAT/2));
 const moll=(f)=>{if(Math.abs(f)>=Math.PI/2-1e-9)return f>0?Math.PI/2:-Math.PI/2;let t=f;for(let i=0;i<8;i++){const d=2+2*Math.cos(2*t);if(Math.abs(d)<1e-9)break;t-=(2*t+Math.sin(2*t)-Math.PI*Math.sin(f))/d}return t};
 const PROJ=[
  {n:'Equirectangular',asp:2,xy:(l,f)=>[l/Math.PI,f/(Math.PI/2)]},
  {n:'Mercator',asp:1,xy:(l,f)=>{const g=Math.max(-MAXLAT,Math.min(MAXLAT,f));return[l/Math.PI,Math.log(Math.tan(Math.PI/4+g/2))/MERC]}},
  {n:'Sinusoidal',asp:2,xy:(l,f)=>[l*Math.cos(f)/Math.PI,f/(Math.PI/2)]},
- {n:'Mollweide',asp:2,xy:(l,f)=>{const t=moll(f);return[l*Math.cos(t)/Math.PI,Math.sin(t)]}}];
+ {n:'Mollweide',asp:2,xy:(l,f)=>{const t=moll(f);return[l*Math.cos(t)/Math.PI,Math.sin(t)]}},
+ // Riemann sphere: stereographic projection from the North Pole onto the plane of the equator. South Pole -> 0, equator -> unit circle, North Pole -> infinity
+ {n:'Riemann sphere',asp:1,rie:true,xy:(l,f)=>{const r=RS*Math.min(80,Math.cos(f)/Math.max(1e-9,1-Math.sin(f)));return[r*Math.cos(l),r*Math.sin(l)]}}];
+const RIE=()=>!!PROJ[PI_].rie;
 let PI_=Math.max(0,+(localStorage.getItem('sphere.proj')||0))%PROJ.length;
-function setFlat(){const P=PROJ[PI_];FW=Math.min(W*0.94,H*0.64*P.asp);FH=FW/P.asp;PX=FW/(2*Math.PI)*(P.asp===1?1:1)}
+function setFlat(){const P=PROJ[PI_];FW=P.rie?Math.min(W,H)*0.94:Math.min(W*0.94,H*0.64*P.asp);FH=FW/P.asp;PX=FW/(2*Math.PI)*(P.asp===1?1:1)}
 const flatXY=(l,f)=>{const [x,y]=PROJ[PI_].xy(l,f);return[W/2+x*FW/2,H*0.5-y*FH/2]};
-const widthAt=(f)=>PROJ[PI_].xy(Math.PI,f)[0]*FW; // pixel width of the map at this latitude (for wrapping copies)
+const widthAt=(f)=>RIE()?0:PROJ[PI_].xy(Math.PI,f)[0]*FW; // pixel width of the map at this latitude (for wrapping copies)
 /* ---------- cube: each point of the globe is pushed straight out from the centre onto a cube (Q: 0 = globe, 1 = cube) ---------- */
 let Qraw=0,Qt=0,Q=0;const CA=0.66;
 const amax=(q)=>Math.max(Math.abs(q[0]),Math.abs(q[1]),Math.abs(q[2]));
 const morph=(q)=>{if(Q<1e-4)return q;const k=(1-Q)+Q*CA/amax(q);return[q[0]*k,q[1]*k,q[2]*k]};
 const faceN=(q)=>{const a=[Math.abs(q[0]),Math.abs(q[1]),Math.abs(q[2])],i=a[0]>=a[1]&&a[0]>=a[2]?0:a[1]>=a[2]?1:2,n=[0,0,0];n[i]=Math.sign(q[i])||1;return n};
 const facingQ=(q)=>{if(Q<1e-4)return view(q)[2]>0;const n=faceN(q);return view([q[0]*(1-Q)+n[0]*Q,q[1]*(1-Q)+n[1]*Q,q[2]*(1-Q)+n[2]*Q])[2]>0};
-function projP(P,l,f,fc){const v=view(P),tx=sx(v),ty=sy(v),F=flatXY(l,f);return{X:tx+(F[0]-tx)*M,Y:ty+(F[1]-ty)*M,z:v[2]*(1-M),f:fc,ww:widthAt(f)}}
+function projP(P,l,f,fc){const v=view(P),tx=sx(v),ty=sy(v),F=flatXY(l,f);return{X:tx+(F[0]-tx)*M,Y:ty+(F[1]-ty)*M,z:v[2]*(1-M),f:fc,ww:widthAt(f),k:RIE()?Math.min(3.5,1/Math.max(0.03,1-Math.sin(f))):1}}
 function projLL(q,l,f){return projP(morph(q),l,f,facingQ(q))}
 // the six faces: axis a, with tangents b and c; the outline of each face patch, sampled along the cube's edges and pulled back onto the globe
 const FACES=[];for(let i=0;i<3;i++)for(const sg of[1,-1]){const a=[0,0,0],b=[0,0,0],c=[0,0,0];a[i]=sg;b[(i+1)%3]=1;c[(i+2)%3]=sg;const ring=[];
@@ -148,7 +151,7 @@ function landFlat(alpha){const P=new Path2D();for(const sh of[-2*Math.PI,0,2*Mat
 function proj(q){const [l,f]=ll(q);return projLL(q,l,f)}
 const isBack=(pp)=>!pp.f&&M<0.6;
 const hidden=(pp)=>WORLD&&isBack(pp); // the painted globe is opaque: nothing on the far side shows
-function outline(){const P=new Path2D(),n=60;for(let i=0;i<=n;i++){const f=-Math.PI/2+i/n*Math.PI,[x,y]=PROJ[PI_].xy(-Math.PI,f);const X=W/2+x*FW/2,Y=H*0.5-y*FH/2;i?P.lineTo(X,Y):P.moveTo(X,Y)}
+function outline(){if(RIE()){const P=new Path2D();P.rect(-W,-H,3*W,3*H);return P}const P=new Path2D(),n=60;for(let i=0;i<=n;i++){const f=-Math.PI/2+i/n*Math.PI,[x,y]=PROJ[PI_].xy(-Math.PI,f);const X=W/2+x*FW/2,Y=H*0.5-y*FH/2;i?P.lineTo(X,Y):P.moveTo(X,Y)}
   for(let i=n;i>=0;i--){const f=-Math.PI/2+i/n*Math.PI,[x,y]=PROJ[PI_].xy(Math.PI,f);P.lineTo(W/2+x*FW/2,H*0.5-y*FH/2)}P.closePath();return P}
 function gridLines(){const front=new Path2D(),back=new Path2D(),seg=120;
   const trace=(fn)=>{let prev=null;for(let i=0;i<=seg;i++){const [l,f]=fn(i/seg),pp=projLL(sph(l,f),l,f);if(prev&&!(M>0.5&&Math.abs(pp.X-prev.X)>FW*0.5)){const path=(!isBack(pp)&&!isBack(prev))?front:back;path.moveTo(prev.X,prev.Y);path.lineTo(pp.X,pp.Y)}prev=pp}};
@@ -156,16 +159,16 @@ function gridLines(){const front=new Path2D(),back=new Path2D(),seg=120;
   for(let lon=-180;lon<180;lon+=15){const l=lon*Math.PI/180;trace((t)=>[l,-Math.PI/2+t*Math.PI])}
   return{front,back}}
 function disc(c,r,fill){cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=fill;cx.fill()}
-const unit=()=>R*(1-M)+PX*M;
-function foodAt(pp,back,pulse,k){const ox=k*pp.ww,X=pp.X+ox,Y=pp.Y,r=unit()*(back?0.026:0.034)*pulse*(M>0.5?1.4:1),al=back?0.95:1;cx.globalAlpha=al;
+const unit=()=>R*(1-M)+(RIE()?RS*FW/2:PX)*M;
+function foodAt(pp,back,pulse,k){const ox=k*pp.ww,X=pp.X+ox,Y=pp.Y,r=unit()*(back?0.026:0.034)*pulse*(M>0.5?1.4:1)*((1-M)+M*pp.k),al=back?0.95:1;cx.globalAlpha=al;
   const gg=cx.createRadialGradient(X,Y,0,X,Y,r*3);gg.addColorStop(0,'#ffb347aa');gg.addColorStop(1,'#ffb34700');cx.fillStyle=gg;cx.fillRect(X-r*3,Y-r*3,r*6,r*6);
   disc([X,Y],r,'#ffd166');disc([X,Y],r*0.58,'#fff3c4');cx.globalAlpha=1}
 function head(X,Y,r){const [l0,f0]=ll(p),q2=norm(add(p,h,0.02)),[l1,f1]=ll(q2),F0=flatXY(l0,f0);let dl=l1-l0;if(dl>Math.PI)dl-=2*Math.PI;if(dl<-Math.PI)dl+=2*Math.PI;const F1=flatXY(l0+dl,f1),dx0=F1[0]-F0[0],dy0=F1[1]-F0[1],dn=Math.hypot(dx0,dy0)||1,dx=dx0/dn,dy=dy0/dn,hv=view(p),hx=sx(hv),hy=sy(hv),side=cross(h,p);
   for(const sg of[-1,1]){const e=norm(add(add(p,h,0.03),side,0.028*sg)),w=view(e),otx=sx(w)-hx,oty=sy(w)-hy,ofx=dx*r*0.45-dy*r*0.5*sg,ofy=dy*r*0.45+dx*r*0.5*sg,ex=X+otx*(1-M)+ofx*M,ey=Y+oty*(1-M)+ofy*M;
     disc([ex,ey],r*0.34,'#fff');disc([ex+dx*r*0.08*M,ey+dy*r*0.08*M-r*0.06*(1-M)],r*0.17,'#0a1c36')}}
 function bodyItems(items,back,k){
-  for(const it of items){const {i,pp,S}=it;if(isBack(pp)!==back||hidden(pp))continue;const ox=k*pp.ww;const t=i/Math.max(1,S.length),X=pp.X+ox,Y=pp.Y,fore=(back?0.5+0.2*(1+pp.z):0.55+0.45*pp.z)*(1-M)+M,
-    r=unit()*BODY_R*(1.15+0.5*M)*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(0.7+0.3*Math.max(0,fore))*(back?0.85:1),col=`hsl(${hue} 70% ${l}%)`;
+  for(const it of items){const {i,pp,S}=it;if(isBack(pp)!==back||hidden(pp))continue;const ox=k*pp.ww;const t=i/Math.max(1,S.length),X=pp.X+ox,Y=pp.Y,fore=(back?0.5+0.2*(1+pp.z):0.55+0.45*pp.z)*(1-M)+M*pp.k,
+    r=unit()*BODY_R*(1.15+0.5*M)*fore*(i===0?1.25:1-0.25*t),hue=150-60*t,l=(i%2?48:42)*(0.7+0.3*Math.max(0,Math.min(1,fore)))*(back?0.85:1),col=`hsl(${hue} 70% ${l}%)`;
     cx.globalAlpha=back?0.6:1;
     const nb=items.byIndex[i+1];
     if(nb){let nx=nb.pp.X+ox,best=Math.hypot(nx-X,nb.pp.Y-Y);if(M>0.98)for(const c of[pp.ww,-pp.ww]){const d=Math.hypot(nb.pp.X+ox+c-X,nb.pp.Y-Y);if(d<best){best=d;nx=nb.pp.X+ox+c}}
@@ -179,7 +182,7 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFla
   if(dA>0.01&&!WORLD){cx.globalAlpha=dA;const g=cx.createRadialGradient(OX-R*.3,cy-R*.35,R*.1,OX,cy,R);g.addColorStop(0,'#17406a');g.addColorStop(1,'#0a1c36');
     cx.beginPath();cx.arc(OX,cy,R,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='#4fd1d955';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1}
   const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,pp:proj(q),S}));items.byIndex=items.slice();items.sort((a,b)=>a.pp.z-b.pp.z);
-  const fp=proj(food),tiles=M>0.98?[-1,0,1]:[0],OUT=outline();
+  const fp=proj(food),tiles=M>0.98&&!RIE()?[-1,0,1]:[0],OUT=outline();
   if(M>0.01){if(WORLD){cx.globalAlpha=M;cx.fillStyle=OCEAN;cx.fill(OUT);cx.globalAlpha=1}else{cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fill(OUT)}cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.stroke(OUT)}
   cx.save();if(sa>0.01&&M<0.98){cx.beginPath();cx.arc(OX,cy,R*(1+M*3+0.35*Q),0,7);cx.clip()}else if(M>0.98){cx.clip(OUT)}
   if(WORLD){const a3=Math.max(0,1-2*M);if(a3>0){if(Q<0.5)landSphere(a3*(1-2*Q));else landCube(a3*(2*Q-1))}if(M>0.5)landFlat(2*M-1)}
@@ -192,8 +195,19 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFla
   for(const tx of tiles){if(!isBack(fp))foodAt(fp,false,pulse,tx);bodyItems(items,false,tx)}
   cx.restore();
   if(cA>0.01){for(const F of FACES){const fr=faceFront(F);if(WORLD&&!fr)continue;cx.strokeStyle=fr?`rgba(79,209,217,${0.75*cA})`:`rgba(79,209,217,${0.22*cA})`;cx.lineWidth=fr?2:1;cx.stroke(facePath(F))}}
+  if(RIE()&&M>0.5)riemannMarks((M-0.5)*2,items,fp);
   if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(OX,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
 }
+function riemannMarks(al,items,fp){ // unit circle, 0 at the centre, a note about infinity, and arrows to the snake or food when they're off towards infinity
+  const c=flatXY(0,-Math.PI/2),re=RS*FW/2;cx.globalAlpha=al;
+  cx.setLineDash([6,6]);cx.strokeStyle='rgba(255,209,102,0.8)';cx.lineWidth=2;cx.beginPath();cx.arc(c[0],c[1],re,0,7);cx.stroke();cx.setLineDash([]);
+  cx.font='700 13px system-ui,sans-serif';cx.textAlign='center';cx.fillStyle='#ffd166';cx.fillText('equator  |z| = 1',c[0],c[1]-re-8);
+  disc(c,4,'#ffd166');cx.fillText('0 = South Pole',c[0],c[1]+20);
+  cx.fillStyle='rgba(232,238,251,0.85)';cx.font='600 13px system-ui,sans-serif';cx.fillText('∞ = North Pole: head far enough in any direction and you reach it',W/2,H-18);
+  const edge=(pp,label,col)=>{const m=26;if(pp.X>m&&pp.X<W-m&&pp.Y>m&&pp.Y<H-m)return;const dx=pp.X-W/2,dy=pp.Y-H/2,t=Math.min((W/2-m)/Math.abs(dx||1e-9),(H/2-m)/Math.abs(dy||1e-9)),x=W/2+dx*t,y=H/2+dy*t,a=Math.atan2(dy,dx);
+    cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle=col;cx.beginPath();cx.moveTo(12,0);cx.lineTo(-8,-9);cx.lineTo(-8,9);cx.closePath();cx.fill();cx.restore();
+    cx.fillStyle=col;cx.font='700 12px system-ui,sans-serif';cx.fillText(label,x-Math.cos(a)*24,y-Math.sin(a)*20+4)};
+  edge(items.byIndex[0].pp,'snake','#7be0a0');edge(fp,'food','#ffd166');cx.globalAlpha=1}
 function labelPath(){$('path').textContent=Qt?'Path: straight on cube':PNAME[PATH];$('path').style.opacity=Qt?0.6:1;$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 let SAVEDPATH=null; // the path mode to go back to when leaving the cube
 function togglePath(){if(Qt)return;PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
