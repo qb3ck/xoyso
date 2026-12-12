@@ -194,14 +194,17 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFla
   if(cA>0.01){for(const F of FACES){const fr=faceFront(F);if(WORLD&&!fr)continue;cx.strokeStyle=fr?`rgba(79,209,217,${0.75*cA})`:`rgba(79,209,217,${0.22*cA})`;cx.lineWidth=fr?2:1;cx.stroke(facePath(F))}}
   if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(OX,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
 }
-function labelPath(){$('path').textContent=PNAME[PATH];$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
-function togglePath(){PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
+function labelPath(){$('path').textContent=Qt?'Path: straight on cube':PNAME[PATH];$('path').style.opacity=Qt?0.6:1;$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
+let SAVEDPATH=null; // the path mode to go back to when leaving the cube
+function togglePath(){if(Qt)return;PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
 function toggleProj(){PI_=(PI_+1)%PROJ.length;localStorage.setItem('sphere.proj',PI_);labelPath()}
-function toggleMorph(){Mt=Mt?0:1;if(Mt)Qt=0;labelPath()}
-function toggleCube(){Qt=Qt?0:1;if(Qt)Mt=0;labelPath()}
+function toggleMorph(){Mt=Mt?0:1;if(Mt&&Qt)toggleCube();labelPath()}
+function toggleCube(){Qt=Qt?0:1;if(Qt){Mt=0;SAVEDPATH=PATH;PATH='gc'}else if(SAVEDPATH){PATH=SAVEDPATH;SAVEDPATH=null;if(PATH!=='gc')syncMap()}labelPath()}
+// on the cube, keep the snake's speed across the faces steady: slow the clock where the push onto the cube stretches the surface (towards edges and corners)
+function cubeRate(){if(Q<1e-3)return 1;const e=0.01,a=morph(p),b=morph(norm(add(p,h,e))),st=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/e;return((1-Q)+Q*CA)/Math.max(st,1e-3)}
 function toggleWorld(){WORLD=!WORLD;localStorage.setItem('sphere.world',WORLD?'1':'0');labelPath()}
 function frame(now){requestAnimationFrame(frame);
-  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/speed;while(acc>=per&&state==='running'){acc-=per;advance()}}
+  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/(speed*cubeRate());while(acc>=per&&state==='running'){acc-=per;advance()}}
   const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Qraw+=Math.sign(Qt-Qraw)*Math.min(Math.abs(Qt-Qraw),dt/1.6);Q=ease(Qraw);updCam(dt);
   draw(now)}
 labelPath();reset();requestAnimationFrame(frame);
@@ -216,5 +219,5 @@ function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
 $('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});$('world').addEventListener('click',(e)=>{toggleWorld();e.target.blur()});$('cube').addEventListener('click',(e)=>{toggleCube();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{if(!!x!==!!Qt)toggleCube();Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
