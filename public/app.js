@@ -549,7 +549,8 @@ function sectionSummary(section) {
 const YEARS = [
   { id: '3prim', title: ['3º Primaria', '3rd Primary'], subjects: [
     { id: 'english', title: ['Inglés', 'English'], blurb: ['Ortografía y vocabulario', 'Spelling and vocabulary'], icon: 'Aa',
-      units: [{ href: '/prefix', title: ['Prefijos re- e inter-', 'Prefixes re- and inter-'], blurb: ['19 palabras: juegos de ortografía.', '19 words: spelling games.'] },
+      units: [{ href: '/english', title: ['Grammar and vocabulary tests', 'Grammar and vocabulary tests'], blurb: ['Ten-question tests: proper nouns, nouns, verbs, pronouns, dictionary, word families, root words, prefixes.', 'Ten-question tests: proper nouns, nouns, verbs, pronouns, dictionary, word families, root words, prefixes.'] },
+        { href: '/prefix', title: ['Prefijos re- e inter-', 'Prefixes re- and inter-'], blurb: ['19 palabras: juegos de ortografía.', '19 words: spelling games.'] },
         { href: '/subsuper', title: ['Sub- y super-', 'Sub- and super-'], blurb: ['Paso 1: la segunda parte de cada palabra.', 'Step 1: the second part of each word.'] },
         { href: '/antiauto', title: ['Anti- y auto-', 'Anti- and auto-'], blurb: ['14 palabras: juegos de ortografía.', '14 words: spelling games.'] }] },
     { id: 'lengua3', title: ['Lengua', 'Spanish language'], blurb: ['Ortografía: los acentos', 'Spelling: accents'], icon: 'Ñ',
@@ -609,7 +610,7 @@ const BIO_NAMES = { m: 'Monera', p: 'Protozoa', a: 'Algae', f: 'Fungi', v: 'Voca
 const UNIT_STATS = {
   '/prefix': { pre: 'spell:', words: true }, '/subsuper': { pre: 'subsuper:', words: true }, '/antiauto': { pre: 'antiauto:', words: true },
   '/acentos?n=3prim': { pre: 'acentos:3prim:', topics: ACT_NAMES }, '/acentos?n=1eso': { pre: 'acentos:1eso:', topics: ACT_NAMES },
-  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/lengua': { pre: 'len:', topics: { not: 'La noticia', pal: 'Formación de palabras', nar: 'Técnicas narrativas', ace: 'Acentos y tilde' } }, '/enteros1': { pre: 'ent1:', topics: { rec: 'La recta y el valor absoluto', sr: 'Sumas y restas', par: 'Paréntesis y corchetes', md: 'Multiplicar y dividir', pr: 'Potencias y raíces', prob: 'Problemas' } }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
+  '/geografia': { pre: 'geo1:', topics: GEO_NAMES }, '/europa': { pre: 'eur:', words: true, names: EUR_NAMES }, '/biology': { pre: 'bio:', topics: BIO_NAMES }, '/maths-day': { qotd: true }, '/english': { pre: 'eng3:', topics: { pn: 'Proper nouns', na: 'Nouns and adjectives', vb: 'Verbs', pr: 'Pronouns', dc: 'Using a dictionary', wf: 'Word families', rw: 'Root words', px: 'Prefixes' } }, '/lengua': { pre: 'len:', topics: { not: 'La noticia', pal: 'Formación de palabras', nar: 'Técnicas narrativas', ace: 'Acentos y tilde' } }, '/enteros1': { pre: 'ent1:', topics: { rec: 'La recta y el valor absoluto', sr: 'Sumas y restas', par: 'Paréntesis y corchetes', md: 'Multiplicar y dividir', pr: 'Potencias y raíces', prob: 'Problemas' } }, '/enteros': { pre: 'ent:', topics: { mul: 'Multiplicar y dividir', comb: 'Combinadas', pot: 'Potencias', raiz: 'Raíces', prob: 'Problemas' } },
 };
 const dbYear = (id) => (id === '3prim' ? '3primaria' : id === '5prim' ? '5primaria' : id);
 function unitProgress(href, yearId) {
