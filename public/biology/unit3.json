@@ -2,7 +2,7 @@
  "id": "unit3",
  "title": "Unit 3: Plants",
  "short": "Plants",
- "blurb": "Plants: organs, nutrition, interaction, reproduction and classification (mosses, ferns, gymnosperms and angiosperms).",
+ "blurb": "Plants: organs, nutrition, interaction, reproduction and classification, with the worksheet questions.",
  "activities": [
   "guide",
   "learn",
@@ -14,6 +14,8 @@
   "q-repro",
   "q-tf",
   "q-mixed",
+  "q-tropisms",
+  "q-worksheet",
   "label",
   "spell",
   "cloze",
@@ -179,6 +181,18 @@
   ],
   [
    "Its spores fall to the ground and germinate into a thread-like plant",
+   "ms"
+  ],
+  [
+   "Its leaves are usually evergreen, and it has trees and shrubs such as pines and firs",
+   "gy"
+  ],
+  [
+   "Oak, cherry and wheat are examples",
+   "an"
+  ],
+  [
+   "It reproduces by spores and by fragments of its body, and it is held by rhizoids",
    "ms"
   ]
  ],
@@ -735,6 +749,87 @@
     "seeds"
    ],
    "r"
+  ],
+  [
+   "Through their {stomata} plants expel oxygen from {photosynthesis}, the {CO2} from respiration and excess {water} as vapour.",
+   [
+    "stem",
+    "vessels",
+    "veins"
+   ],
+   "n"
+  ],
+  [
+   "The transport of {substances} in the plant takes place through the {vessels}, which travel through the {stem}, the branches and the {veins} of the leaves.",
+   [
+    "stomata",
+    "water",
+    "leaf"
+   ],
+   "n"
+  ],
+  [
+   "The {organic} substances made in photosynthesis mix with water in the {leaf} and form {phloem sap}.",
+   [
+    "stomata",
+    "vessels",
+    "carbohydrates"
+   ],
+   "n"
+  ],
+  [
+   "The roots growing in response to gravity are an example of {gravitropism}, and a stem growing towards light is {phototropism}.",
+   [
+    "hydrotropism",
+    "thigmotropism",
+    "nastic"
+   ],
+   "i"
+  ],
+  [
+   "A climbing plant wrapping around a trunk shows {thigmotropism}, and roots growing towards water show {hydrotropism}.",
+   [
+    "gravitropism",
+    "phototropism",
+    "nastic"
+   ],
+   "i"
+  ],
+  [
+   "Conifer flowers are grouped into {cones}. {Male} cones produce grains of {pollen}, and {female} cones form the cone in which the seeds develop.",
+   [
+    "fruit",
+    "spores",
+    "petals"
+   ],
+   "c"
+  ],
+  [
+   "Mosses are attached to the ground by {rhizoids}, which also absorb the minerals they need. Mosses reproduce by {spores}, by {gametes} and by {fragments} of their own bodies.",
+   [
+    "rhizopods",
+    "roots",
+    "seeds"
+   ],
+   "r"
+  ],
+  [
+   "A {stolon} is a horizontal aerial stem, a {tuber} is an underground stem that stores reserves, and a {cutting} is a fragment of stem that grows into a new plant.",
+   [
+    "spore",
+    "bulb",
+    "frond"
+   ],
+   "r"
+  ],
+  [
+   "In {anemophilous} pollination the pollen is carried by the {wind}, and in {entomophilous} pollination it is carried by {insects}.",
+   [
+    "water",
+    "seeds",
+    "fruit"
+   ],
+   "r"
   ]
  ],
  "riddles": [
@@ -825,6 +920,39 @@
     "I am irreversible."
    ],
    "k": "i"
+  },
+  {
+   "a": "stolon",
+   "clues": [
+    "I am a part of a plant.",
+    "I help a plant to reproduce asexually.",
+    "I am a stem.",
+    "I am horizontal and above the ground.",
+    "Strawberries have me."
+   ],
+   "k": "r"
+  },
+  {
+   "a": "tuber",
+   "clues": [
+    "I am a part of a plant.",
+    "I am a stem.",
+    "I am underground.",
+    "I store reserves.",
+    "A potato is one."
+   ],
+   "k": "r"
+  },
+  {
+   "a": "phototropism",
+   "clues": [
+    "I am a response of a plant.",
+    "I am a kind of tropism.",
+    "I am connected to growth.",
+    "The stimulus is light.",
+    "A stem grows towards it."
+   ],
+   "k": "i"
   }
  ],
  "order": [
@@ -869,6 +997,17 @@
     "The ovule becomes the seed",
     "The walls of the ovary thicken",
     "The ovary becomes the fruit that contains the seeds"
+   ],
+   "k": "r"
+  },
+  {
+   "title": "From pollination to a new plant (worksheet)",
+   "steps": [
+    "Pollination: the pollen is carried from the anthers to the stigma",
+    "The pollen grain forms a pollen tube that goes down the style to the ovary",
+    "Fertilisation: the male gamete fuses with the female one",
+    "After fertilisation the flower withers and the ovary walls thicken to form the fruit",
+    "Germination: the seed absorbs water, its outer covering breaks and the embryo grows"
    ],
    "k": "r"
   }
@@ -1058,6 +1197,81 @@
    "rhizome",
    "an underground stem that grows sideways",
    "rizoma"
+  ],
+  [
+   "gravitropism",
+   "growth of a plant in response to gravity, such as roots growing down",
+   "gravitropismo"
+  ],
+  [
+   "phototropism",
+   "growth of a plant in response to light",
+   "fototropismo"
+  ],
+  [
+   "hydrotropism",
+   "growth of a plant in response to water",
+   "hidrotropismo"
+  ],
+  [
+   "thigmotropism",
+   "growth of a plant in response to contact, such as a climbing plant wrapping round a trunk",
+   "tigmotropismo"
+  ],
+  [
+   "stolon",
+   "a horizontal aerial stem that forms buds that make new plants, like in strawberries",
+   "estolón"
+  ],
+  [
+   "tuber",
+   "an underground stem that stores reserves and can make a new plant, like a potato",
+   "tubérculo"
+  ],
+  [
+   "cutting",
+   "a fragment of stem that grows into a new plant, like in geraniums",
+   "esqueje"
+  ],
+  [
+   "vegetative reproduction",
+   "asexual reproduction of a plant from a part of itself",
+   "reproducción vegetativa"
+  ],
+  [
+   "anemophilous pollination",
+   "pollination in which the pollen is carried by the wind",
+   "polinización anemófila"
+  ],
+  [
+   "entomophilous pollination",
+   "pollination in which the pollen is carried by insects",
+   "polinización entomófila"
+  ],
+  [
+   "pollen tube",
+   "the structure that the pollen grain grows down the style to the ovary",
+   "tubo polínico"
+  ],
+  [
+   "cone",
+   "a structure where the flowers of conifers are grouped, male or female",
+   "cono / piña"
+  ],
+  [
+   "evergreen",
+   "keeping the leaves all year round",
+   "perenne"
+  ],
+  [
+   "deciduous",
+   "dropping the leaves in autumn",
+   "caduco"
+  ],
+  [
+   "rhizoid",
+   "a strand that holds a moss to the ground and absorbs minerals",
+   "rizoide"
   ]
  ],
  "quizzes": [
@@ -2164,6 +2378,518 @@
      "k": "r"
     }
    ]
+  },
+  {
+   "id": "tropisms",
+   "name": "Types of tropism",
+   "icon": "↗",
+   "blurb": "Phototropism, gravitropism, hydrotropism and thigmotropism.",
+   "items": [
+    {
+     "q": "The roots of a plant grow downwards in response to gravity. What type of tropism is this?",
+     "opts": [
+      "Gravitropism",
+      "Phototropism",
+      "Hydrotropism",
+      "Thigmotropism"
+     ],
+     "a": "Gravitropism",
+     "why": "Gravitropism is growth in response to gravity, and the stimulus is gravity.",
+     "k": "i"
+    },
+    {
+     "q": "A climbing plant wraps around a tree trunk. What type of tropism is this?",
+     "opts": [
+      "Thigmotropism",
+      "Gravitropism",
+      "Phototropism",
+      "Hydrotropism"
+     ],
+     "a": "Thigmotropism",
+     "why": "Thigmotropism is growth in response to contact. The stimulus is the tree trunk.",
+     "k": "i"
+    },
+    {
+     "q": "The roots of a tree grow towards water. What type of tropism is this?",
+     "opts": [
+      "Hydrotropism",
+      "Phototropism",
+      "Gravitropism",
+      "Thigmotropism"
+     ],
+     "a": "Hydrotropism",
+     "why": "Hydro means water, so the stimulus is water.",
+     "k": "i"
+    },
+    {
+     "q": "The stem of a plant grows towards the light. What type of tropism is this?",
+     "opts": [
+      "Phototropism",
+      "Hydrotropism",
+      "Gravitropism",
+      "Thigmotropism"
+     ],
+     "a": "Phototropism",
+     "why": "Photo means light, so the stimulus is light.",
+     "k": "i"
+    },
+    {
+     "q": "What is the stimulus in phototropism?",
+     "opts": [
+      "Light",
+      "Gravity",
+      "Water",
+      "Contact"
+     ],
+     "a": "Light",
+     "why": "Phototropism is a growth response to light.",
+     "k": "i"
+    },
+    {
+     "q": "What is the stimulus in gravitropism?",
+     "opts": [
+      "Gravity",
+      "Light",
+      "Water",
+      "Contact"
+     ],
+     "a": "Gravity",
+     "why": "Roots grow down and stems grow up in response to gravity.",
+     "k": "i"
+    },
+    {
+     "q": "What is the stimulus in thigmotropism?",
+     "opts": [
+      "Contact with something",
+      "Light",
+      "Water",
+      "Gravity"
+     ],
+     "a": "Contact with something",
+     "why": "For example a tendril touching a tree trunk or a support.",
+     "k": "i"
+    },
+    {
+     "q": "What is the stimulus in hydrotropism?",
+     "opts": [
+      "Water",
+      "Light",
+      "Gravity",
+      "Contact"
+     ],
+     "a": "Water",
+     "why": "The roots grow towards the water.",
+     "k": "i"
+    },
+    {
+     "q": "A plant on a windowsill bends its stem towards the window. What is the stimulus, and is the response a tropism or a nastic movement?",
+     "opts": [
+      "Light, and it is a tropism",
+      "Light, and it is a nastic movement",
+      "Gravity, and it is a tropism",
+      "Water, and it is a nastic movement"
+     ],
+     "a": "Light, and it is a tropism",
+     "why": "The stem grows towards the light, so it is a growth response: phototropism.",
+     "k": "i"
+    },
+    {
+     "q": "Which of these is a tropism?",
+     "opts": [
+      "A stem growing towards the light",
+      "A flower closing at night",
+      "A tree flowering in spring",
+      "A tree dropping its leaves in autumn"
+     ],
+     "a": "A stem growing towards the light",
+     "why": "A tropism is a response linked to growth. The flower closing is nastic and the other two are seasonal changes.",
+     "k": "i"
+    }
+   ]
+  },
+  {
+   "id": "worksheet",
+   "name": "Worksheet questions",
+   "icon": "📄",
+   "blurb": "Questions from the unit worksheets.",
+   "items": [
+    {
+     "q": "In the plant diagram, which part absorbs water and mineral salts?",
+     "opts": [
+      "The roots",
+      "The leaves",
+      "The stomata",
+      "The flower"
+     ],
+     "a": "The roots",
+     "why": "The root hairs absorb water and minerals from the soil.",
+     "k": "n"
+    },
+    {
+     "q": "In the plant diagram, where does photosynthesis happen?",
+     "opts": [
+      "In the leaves",
+      "In the roots",
+      "In the stem only",
+      "In the soil"
+     ],
+     "a": "In the leaves",
+     "why": "The chloroplasts in the leaves absorb the light.",
+     "k": "n"
+    },
+    {
+     "q": "What enters the leaf through the stomata?",
+     "opts": [
+      "Carbon dioxide (CO2)",
+      "Water",
+      "Mineral salts",
+      "Pollen"
+     ],
+     "a": "Carbon dioxide (CO2)",
+     "why": "Absorption of CO2 happens through the stomata.",
+     "k": "n"
+    },
+    {
+     "q": "Through which structures do plants expel oxygen, CO2 from respiration and excess water vapour?",
+     "opts": [
+      "The stomata",
+      "The vessels",
+      "The root hairs",
+      "The veins"
+     ],
+     "a": "The stomata",
+     "why": "The stomata release the gas products.",
+     "k": "n"
+    },
+    {
+     "q": "Through which tubes does the transport of substances happen in the plant?",
+     "opts": [
+      "Vessels",
+      "Stomata",
+      "Rhizoids",
+      "Cones"
+     ],
+     "a": "Vessels",
+     "why": "The vessels travel through the stem, the branches and the veins of the leaves.",
+     "k": "n"
+    },
+    {
+     "q": "Where do the organic substances made in photosynthesis mix with water to form phloem sap?",
+     "opts": [
+      "In the leaf",
+      "In the root",
+      "In the flower",
+      "In the soil"
+     ],
+     "a": "In the leaf",
+     "why": "The phloem sap is then distributed through the plant.",
+     "k": "n"
+    },
+    {
+     "q": "What is a stolon?",
+     "opts": [
+      "A horizontal aerial stem that forms a bud which creates new plants, like in strawberries",
+      "An underground stem that stores reserves, like a potato",
+      "A special cell from which a new individual can form",
+      "A fragment of stem that grows into a new plant"
+     ],
+     "a": "A horizontal aerial stem that forms a bud which creates new plants, like in strawberries",
+     "why": "Stolons are aerial, not underground.",
+     "k": "r"
+    },
+    {
+     "q": "What is a tuber?",
+     "opts": [
+      "An underground stem that accumulates reserves and can create a new plant, such as a potato",
+      "A horizontal aerial stem, like a strawberry runner",
+      "A special cell from which a new individual can form",
+      "A fragment of a stem used as a cutting"
+     ],
+     "a": "An underground stem that accumulates reserves and can create a new plant, such as a potato",
+     "why": "A potato is a tuber.",
+     "k": "r"
+    },
+    {
+     "q": "What is a cutting?",
+     "opts": [
+      "A fragment of the stem of a plant that grows and creates a new plant, like in geraniums",
+      "An underground stem with reserves",
+      "A horizontal aerial stem",
+      "A special cell"
+     ],
+     "a": "A fragment of the stem of a plant that grows and creates a new plant, like in geraniums",
+     "why": "Cuttings are an example of fragmentation.",
+     "k": "r"
+    },
+    {
+     "q": "What is a spore?",
+     "opts": [
+      "A special cell from which a new individual can be formed",
+      "A fragment of stem",
+      "An underground stem",
+      "A kind of fruit"
+     ],
+     "a": "A special cell from which a new individual can be formed",
+     "why": "Mosses and ferns reproduce by spores.",
+     "k": "r"
+    },
+    {
+     "q": "Asexual reproduction is less common in plants than in animals.",
+     "opts": [
+      "False",
+      "True"
+     ],
+     "a": "False",
+     "why": "Asexual (vegetative) reproduction is very common in plants.",
+     "k": "r"
+    },
+    {
+     "q": "Potatoes can reproduce through vegetative reproduction.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "The tubers can grow into new potato plants.",
+     "k": "r"
+    },
+    {
+     "q": "Stolons are underground stems with food reserves that can create a plant.",
+     "opts": [
+      "False",
+      "True"
+     ],
+     "a": "False",
+     "why": "That describes a tuber. A stolon is a horizontal aerial stem.",
+     "k": "r"
+    },
+    {
+     "q": "In anemophilous pollination, how is the pollen carried?",
+     "opts": [
+      "By the wind",
+      "By insects",
+      "By birds",
+      "By water only"
+     ],
+     "a": "By the wind",
+     "why": "Anemo means wind. Pollination by insects is entomophilous.",
+     "k": "r"
+    },
+    {
+     "q": "In anemophilous pollination the pollen grains are carried by insects.",
+     "opts": [
+      "False",
+      "True"
+     ],
+     "a": "False",
+     "why": "They are carried by the wind.",
+     "k": "r"
+    },
+    {
+     "q": "After fertilisation the flower withers and the ovary walls thicken. What is forming?",
+     "opts": [
+      "The fruit",
+      "The pollen",
+      "The spore",
+      "The stigma"
+     ],
+     "a": "The fruit",
+     "why": "The ovary becomes the fruit, which contains the seed.",
+     "k": "r"
+    },
+    {
+     "q": "The pollen grain forms a structure that descends through the style to the ovary. What is this structure called?",
+     "opts": [
+      "The pollen tube",
+      "The filament",
+      "The sepal",
+      "The phloem"
+     ],
+     "a": "The pollen tube",
+     "why": "The pollen tube carries the male gamete to the ovule.",
+     "k": "r"
+    },
+    {
+     "q": "The pollen is carried from the anthers of one flower to the stigma of another. What is this?",
+     "opts": [
+      "Pollination",
+      "Fertilisation",
+      "Germination",
+      "Respiration"
+     ],
+     "a": "Pollination",
+     "why": "It is the first step.",
+     "k": "r"
+    },
+    {
+     "q": "The male gamete fuses with the female one. What is this?",
+     "opts": [
+      "Fertilisation",
+      "Pollination",
+      "Germination",
+      "Excretion"
+     ],
+     "a": "Fertilisation",
+     "why": "The gametes join to form a zygote.",
+     "k": "r"
+    },
+    {
+     "q": "The seed absorbs the water, the outer covering breaks, and the embryo grows. What is this?",
+     "opts": [
+      "Germination",
+      "Fertilisation",
+      "Pollination",
+      "Fruit formation"
+     ],
+     "a": "Germination",
+     "why": "The seed starts to grow into a new plant.",
+     "k": "r"
+    },
+    {
+     "q": "Conifer flowers are grouped into what?",
+     "opts": [
+      "Cones",
+      "Fruits",
+      "Bulbs",
+      "Fronds"
+     ],
+     "a": "Cones",
+     "why": "There are male cones and female cones.",
+     "k": "c"
+    },
+    {
+     "q": "Which cones produce grains of pollen?",
+     "opts": [
+      "Male cones",
+      "Female cones",
+      "Both",
+      "Neither"
+     ],
+     "a": "Male cones",
+     "why": "The female cones form the structure where the seeds develop.",
+     "k": "c"
+    },
+    {
+     "q": "Are gymnosperms' seeds inside a fruit?",
+     "opts": [
+      "No, they are not in a fruit",
+      "Yes, always",
+      "Only in autumn",
+      "Only in cones that are male"
+     ],
+     "a": "No, they are not in a fruit",
+     "why": "Gymnosperm seeds are not enclosed in a fruit.",
+     "k": "c"
+    },
+    {
+     "q": "Which describes the leaves of most gymnosperms such as pines?",
+     "opts": [
+      "Evergreen",
+      "Deciduous",
+      "They have no leaves",
+      "Fronds"
+     ],
+     "a": "Evergreen",
+     "why": "Most conifers keep their leaves all year. Many angiosperms are deciduous.",
+     "k": "c"
+    },
+    {
+     "q": "Which of these trees is a gymnosperm?",
+     "opts": [
+      "Pine",
+      "Oak",
+      "Cherry",
+      "Wheat"
+     ],
+     "a": "Pine",
+     "why": "Oaks, cherry trees and cereals are angiosperms.",
+     "k": "c"
+    },
+    {
+     "q": "Which of these trees is an angiosperm?",
+     "opts": [
+      "Oak",
+      "Pine",
+      "Fir",
+      "Cypress"
+     ],
+     "a": "Oak",
+     "why": "An oak has flowers and its seed is the acorn, which is a fruit.",
+     "k": "c"
+    },
+    {
+     "q": "Is a cherry tree a gymnosperm or an angiosperm?",
+     "opts": [
+      "Angiosperm",
+      "Gymnosperm",
+      "Neither",
+      "Both"
+     ],
+     "a": "Angiosperm",
+     "why": "It has flowers and forms fruit (cherries).",
+     "k": "c"
+    },
+    {
+     "q": "Are cereals like wheat gymnosperms or angiosperms?",
+     "opts": [
+      "Angiosperms",
+      "Gymnosperms",
+      "Mosses",
+      "Ferns"
+     ],
+     "a": "Angiosperms",
+     "why": "Cereals have flowers and their grains are fruits.",
+     "k": "c"
+    },
+    {
+     "q": "Mosses are attached to the ground by strands called…",
+     "opts": [
+      "Rhizoids",
+      "Rhizopods",
+      "Roots",
+      "Fronds"
+     ],
+     "a": "Rhizoids",
+     "why": "Rhizopods are protozoa (Unit 2), not parts of a moss.",
+     "k": "c"
+    },
+    {
+     "q": "Mosses absorb the mineral substances they need through…",
+     "opts": [
+      "Rhizoids",
+      "Stomata",
+      "Cones",
+      "Vessels"
+     ],
+     "a": "Rhizoids",
+     "why": "Mosses have no true roots or vessels.",
+     "k": "c"
+    },
+    {
+     "q": "In some phases of their life mosses reproduce by spores and in others by…",
+     "opts": [
+      "Gametes",
+      "Seeds",
+      "Fruit",
+      "Cones"
+     ],
+     "a": "Gametes",
+     "why": "The sporophyte makes spores and the gametophyte makes gametes.",
+     "k": "r"
+    },
+    {
+     "q": "Besides spores and gametes, how else do mosses reproduce?",
+     "opts": [
+      "From fragments of their own bodies",
+      "By seeds",
+      "By fruit",
+      "By cones"
+     ],
+     "a": "From fragments of their own bodies",
+     "why": "This is fragmentation, a kind of asexual reproduction.",
+     "k": "r"
+    }
+   ]
   }
  ],
  "explain": [
@@ -2389,6 +3115,75 @@
    ],
    "src": "pdf",
    "hint": "Say what forms from the zygote and what forms from the ovary.",
+   "k": "r"
+  },
+  {
+   "q": "Name the four types of tropism and say what the stimulus is in each.",
+   "points": [
+    "Gravitropism: gravity",
+    "Phototropism: light",
+    "Hydrotropism: water",
+    "Thigmotropism: contact"
+   ],
+   "src": "pdf",
+   "hint": "The first part of each word tells you the stimulus.",
+   "k": "i"
+  },
+  {
+   "q": "A plant is placed by a window and bends towards the light. Explain what is happening.",
+   "points": [
+    "The stimulus is light",
+    "The response is the growth of the stem towards the light",
+    "It is a tropism, because it is linked to growth and is slow",
+    "The type of tropism is phototropism"
+   ],
+   "src": "pdf",
+   "hint": "Say the stimulus, the response, tropism or nastic, and the type.",
+   "k": "i"
+  },
+  {
+   "q": "Explain the difference between a stolon, a tuber and a cutting.",
+   "points": [
+    "A stolon is a horizontal aerial stem that forms a bud which creates new plants, like in strawberries",
+    "A tuber is an underground stem that stores reserves and can create a new plant, like a potato",
+    "A cutting is a fragment of stem that grows and creates a new plant, like in geraniums"
+   ],
+   "src": "pdf",
+   "hint": "Say whether each is aerial or underground and give an example.",
+   "k": "r"
+  },
+  {
+   "q": "How do mosses reproduce?",
+   "points": [
+    "By spores in some phases of their life",
+    "By gametes in other phases",
+    "From fragments of their own bodies"
+   ],
+   "src": "pdf",
+   "hint": "Remember the alternation of generations.",
+   "k": "r"
+  },
+  {
+   "q": "What is the difference between gymnosperms and angiosperms? Give examples.",
+   "points": [
+    "Gymnosperms: seeds not in a fruit, flowers in cones, usually evergreen, for example pines",
+    "Angiosperms: flowers and seeds in a fruit, many are deciduous, for example oak, cherry and wheat"
+   ],
+   "src": "pdf",
+   "hint": "Compare seeds, flowers and give one example of each.",
+   "k": "c"
+  },
+  {
+   "q": "Describe the stages from pollination to germination in order.",
+   "points": [
+    "Pollination",
+    "The pollen tube grows down the style to the ovary",
+    "Fertilisation",
+    "The flower withers and the ovary becomes the fruit",
+    "Germination of the seed"
+   ],
+   "src": "pdf",
+   "hint": "Put the stages in the order they happen.",
    "k": "r"
   }
  ],
