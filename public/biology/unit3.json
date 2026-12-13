@@ -1,0 +1,2396 @@
+{
+ "id": "unit3",
+ "title": "Unit 3: Plants",
+ "short": "Plants",
+ "blurb": "Plants: organs, nutrition, interaction, reproduction and classification (mosses, ferns, gymnosperms and angiosperms).",
+ "activities": [
+  "guide",
+  "learn",
+  "sort",
+  "features",
+  "q-organs",
+  "q-functions",
+  "q-responses",
+  "q-repro",
+  "q-tf",
+  "q-mixed",
+  "label",
+  "spell",
+  "cloze",
+  "riddles",
+  "order",
+  "vocab",
+  "explain",
+  "exam"
+ ],
+ "categories": [
+  {
+   "id": "ms",
+   "name": "Mosses"
+  },
+  {
+   "id": "fn",
+   "name": "Ferns"
+  },
+  {
+   "id": "gy",
+   "name": "Gymnosperms"
+  },
+  {
+   "id": "an",
+   "name": "Angiosperms"
+  }
+ ],
+ "topics": [
+  {
+   "id": "o",
+   "name": "Plant organs"
+  },
+  {
+   "id": "n",
+   "name": "Nutrition"
+  },
+  {
+   "id": "i",
+   "name": "Interaction"
+  },
+  {
+   "id": "r",
+   "name": "Reproduction"
+  },
+  {
+   "id": "c",
+   "name": "Classification"
+  },
+  {
+   "id": "v",
+   "name": "Vocabulary"
+  }
+ ],
+ "bookpages": "Summary of the unit: characteristics and organs · nutrition · interaction · classification · reproduction",
+ "sort": [
+  [
+   "It has tissues but no true organs, and no vessels",
+   "ms"
+  ],
+  [
+   "It uses rhizoids to hold itself to the ground",
+   "ms"
+  ],
+  [
+   "Its spores form in a sporangium",
+   "ms"
+  ],
+  [
+   "It has a cauloid and phylloids instead of a true stem and leaves",
+   "ms"
+  ],
+  [
+   "It is a seedless plant with no vessels",
+   "ms"
+  ],
+  [
+   "Its life cycle alternates a gametophyte and a sporophyte, and it has no organs",
+   "ms"
+  ],
+  [
+   "It is a seedless plant that has tissues, organs and vessels",
+   "fn"
+  ],
+  [
+   "Its leaves are called fronds",
+   "fn"
+  ],
+  [
+   "It has a rhizome, and the sori on its fronds hold the spores",
+   "fn"
+  ],
+  [
+   "It does not make seeds, but it has real roots, a stem and leaves",
+   "fn"
+  ],
+  [
+   "It reproduces by spores and has vessels",
+   "fn"
+  ],
+  [
+   "It has an alternation of generations and real organs",
+   "fn"
+  ],
+  [
+   "It makes seeds, but it does not form fruit",
+   "gy"
+  ],
+  [
+   "Its flowers have no calyx or corolla",
+   "gy"
+  ],
+  [
+   "It has male cones and female cones",
+   "gy"
+  ],
+  [
+   "It is a seed plant whose flowers are not like the flowers we normally see",
+   "gy"
+  ],
+  [
+   "A pine tree is an example",
+   "gy"
+  ],
+  [
+   "Its seeds are not protected inside a fruit",
+   "gy"
+  ],
+  [
+   "It forms fruit, which contains the seeds",
+   "an"
+  ],
+  [
+   "Its flowers have stamens and a pistil",
+   "an"
+  ],
+  [
+   "It is the group of plants with the most complex flowers",
+   "an"
+  ],
+  [
+   "After fertilisation the walls of its ovary thicken to form the fruit",
+   "an"
+  ],
+  [
+   "An apple tree is an example",
+   "an"
+  ],
+  [
+   "It is a seed plant with a calyx, a corolla, stamens and a pistil in its flowers",
+   "an"
+  ],
+  [
+   "It has roots, a stem and leaves, and makes seeds",
+   "an"
+  ],
+  [
+   "It has vessels and roots, but it never makes seeds",
+   "fn"
+  ],
+  [
+   "It is the only group of plants whose seeds develop inside an ovary",
+   "an"
+  ],
+  [
+   "Its spores fall to the ground and germinate into a thread-like plant",
+   "ms"
+  ]
+ ],
+ "features": [
+  [
+   "Have tissues",
+   [
+    1,
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "Are autotrophic and photosynthesise",
+   [
+    1,
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "Have true organs (roots, stem and leaves)",
+   [
+    0,
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "Have vessels",
+   [
+    0,
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "Make seeds",
+   [
+    0,
+    0,
+    1,
+    1
+   ]
+  ],
+  [
+   "Reproduce by spores",
+   [
+    1,
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   "Show an alternation of generations",
+   [
+    1,
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   "Have flowers",
+   [
+    0,
+    0,
+    1,
+    1
+   ]
+  ],
+  [
+   "Have flowers with stamens and a pistil",
+   [
+    0,
+    0,
+    0,
+    1
+   ]
+  ],
+  [
+   "Have flowers without a calyx or corolla",
+   [
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  [
+   "Form fruit",
+   [
+    0,
+    0,
+    0,
+    1
+   ]
+  ],
+  [
+   "Have rhizoids",
+   [
+    1,
+    0,
+    0,
+    0
+   ]
+  ],
+  [
+   "Have fronds",
+   [
+    0,
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   "Have male and female cones",
+   [
+    0,
+    0,
+    1,
+    0
+   ]
+  ]
+ ],
+ "drawings": [
+  {
+   "title": "The organs of a plant",
+   "svg": "<svg viewBox=\"0 0 400 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A whole plant\">\n<rect x=\"0\" y=\"190\" width=\"400\" height=\"100\" fill=\"#d9c3a0\"/><line x1=\"0\" y1=\"190\" x2=\"400\" y2=\"190\" stroke=\"#8a5a2b\" stroke-width=\"3\"/>\n<g stroke=\"#8a5a2b\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M200 190V232M200 205Q160 225 140 262M200 205Q240 225 262 262M200 222Q186 248 178 276M200 222Q216 248 224 276M170 232Q150 238 132 236M232 236Q250 244 266 240\"/></g>\n<path d=\"M200 192V72\" stroke=\"#3f9142\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n<g fill=\"#8fd19e\" stroke=\"#2f6f4a\" stroke-width=\"3\"><path d=\"M200 150Q150 148 118 118Q158 108 200 138Z\"/><path d=\"M200 126Q250 124 284 92Q244 84 200 114Z\"/><path d=\"M200 170Q238 172 262 150Q232 146 200 160Z\"/></g>\n<g stroke=\"#b0306a\" stroke-width=\"3\" fill=\"#f7a8c8\"><ellipse cx=\"200\" cy=\"44\" rx=\"14\" ry=\"22\"/><ellipse cx=\"200\" cy=\"44\" rx=\"14\" ry=\"22\" transform=\"rotate(72 200 66)\"/><ellipse cx=\"200\" cy=\"44\" rx=\"14\" ry=\"22\" transform=\"rotate(144 200 66)\"/><ellipse cx=\"200\" cy=\"44\" rx=\"14\" ry=\"22\" transform=\"rotate(216 200 66)\"/><ellipse cx=\"200\" cy=\"44\" rx=\"14\" ry=\"22\" transform=\"rotate(288 200 66)\"/></g>\n<circle cx=\"200\" cy=\"66\" r=\"10\" fill=\"#ffd166\" stroke=\"#b0306a\" stroke-width=\"2\"/>\n</svg>",
+   "labels": [
+    {
+     "x": 200,
+     "y": 66,
+     "a": "flower",
+     "px": 330,
+     "py": 30
+    },
+    {
+     "x": 130,
+     "y": 116,
+     "a": "leaf",
+     "px": 58,
+     "py": 96
+    },
+    {
+     "x": 200,
+     "y": 165,
+     "a": "stem",
+     "px": 330,
+     "py": 150
+    },
+    {
+     "x": 155,
+     "y": 246,
+     "a": "roots",
+     "px": 58,
+     "py": 262
+    }
+   ],
+   "k": "o",
+   "pdf": true,
+   "pg": "Plant organs"
+  },
+  {
+   "title": "Parts of a flower",
+   "svg": "<svg viewBox=\"0 0 400 310\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Parts of a flower\">\n<rect x=\"192\" y=\"238\" width=\"16\" height=\"60\" fill=\"#3f9142\" stroke=\"#2f6f4a\" stroke-width=\"2\"/>\n<g fill=\"#f7a8c8\" stroke=\"#b0306a\" stroke-width=\"3\"><path d=\"M196 232C150 220 110 170 100 90C150 100 184 150 196 232Z\"/><path d=\"M204 232C250 220 290 170 300 90C250 100 216 150 204 232Z\"/></g>\n<g fill=\"#8fd19e\" stroke=\"#2f6f4a\" stroke-width=\"3\"><path d=\"M198 244C160 250 120 244 96 214C140 206 180 220 198 244Z\"/><path d=\"M202 244C240 250 280 244 304 214C260 206 220 220 202 244Z\"/></g>\n<ellipse cx=\"200\" cy=\"218\" rx=\"22\" ry=\"26\" fill=\"#ffe08a\" stroke=\"#c28f10\" stroke-width=\"3\"/>\n<g fill=\"#fff3c4\" stroke=\"#c28f10\" stroke-width=\"2\"><circle cx=\"200\" cy=\"222\" r=\"5\"/><circle cx=\"191\" cy=\"212\" r=\"4\"/><circle cx=\"209\" cy=\"212\" r=\"4\"/></g>\n<rect x=\"195\" y=\"130\" width=\"10\" height=\"68\" fill=\"#cfe8a3\" stroke=\"#6b8f2a\" stroke-width=\"3\"/>\n<ellipse cx=\"200\" cy=\"122\" rx=\"15\" ry=\"11\" fill=\"#f2c94c\" stroke=\"#c28f10\" stroke-width=\"3\"/>\n<g stroke=\"#c28f10\" stroke-width=\"3\" fill=\"#cfe8a3\"><path d=\"M178 212C158 180 150 150 152 126\" fill=\"none\" stroke=\"#6b8f2a\"/><path d=\"M222 212C242 180 250 150 248 126\" fill=\"none\" stroke=\"#6b8f2a\"/></g>\n<g fill=\"#f2994a\" stroke=\"#a05a10\" stroke-width=\"3\"><ellipse cx=\"152\" cy=\"116\" rx=\"8\" ry=\"14\"/><ellipse cx=\"248\" cy=\"116\" rx=\"8\" ry=\"14\"/></g>\n</svg>",
+   "labels": [
+    {
+     "x": 200,
+     "y": 122,
+     "a": "stigma",
+     "px": 340,
+     "py": 50
+    },
+    {
+     "x": 200,
+     "y": 165,
+     "a": "style",
+     "px": 340,
+     "py": 105
+    },
+    {
+     "x": 200,
+     "y": 218,
+     "a": "ovary",
+     "px": 340,
+     "py": 175
+    },
+    {
+     "x": 152,
+     "y": 114,
+     "a": "anther",
+     "px": 60,
+     "py": 50
+    },
+    {
+     "x": 160,
+     "y": 170,
+     "a": "filament",
+     "px": 60,
+     "py": 115
+    },
+    {
+     "x": 120,
+     "y": 125,
+     "a": "petal",
+     "px": 60,
+     "py": 175
+    },
+    {
+     "x": 130,
+     "y": 228,
+     "a": "sepal",
+     "px": 60,
+     "py": 260
+    }
+   ],
+   "k": "o",
+   "pdf": true,
+   "pg": "Plant organs"
+  },
+  {
+   "title": "A plant cell",
+   "svg": "<svg viewBox=\"0 0 400 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A plant cell\">\n<rect x=\"80\" y=\"40\" width=\"240\" height=\"170\" rx=\"24\" fill=\"#f3f7e6\" stroke=\"#3f9142\" stroke-width=\"10\"/>\n<rect x=\"92\" y=\"52\" width=\"216\" height=\"146\" rx=\"16\" fill=\"#e6f1c8\"/>\n<ellipse cx=\"205\" cy=\"130\" rx=\"76\" ry=\"52\" fill=\"#bfe3f5\" stroke=\"#2a5d8f\" stroke-width=\"3\"/>\n<circle cx=\"125\" cy=\"80\" r=\"17\" fill=\"#c9b8e8\" stroke=\"#6a4fa3\" stroke-width=\"3\"/><circle cx=\"125\" cy=\"80\" r=\"6\" fill=\"#6a4fa3\"/>\n<g fill=\"#4caf50\" stroke=\"#1f6b2a\" stroke-width=\"2.5\"><ellipse cx=\"270\" cy=\"72\" rx=\"17\" ry=\"9\"/><ellipse cx=\"122\" cy=\"168\" rx=\"16\" ry=\"9\" transform=\"rotate(-20 122 168)\"/><ellipse cx=\"292\" cy=\"170\" rx=\"16\" ry=\"9\" transform=\"rotate(25 292 170)\"/></g>\n</svg>",
+   "labels": [
+    {
+     "x": 84,
+     "y": 120,
+     "a": "cell wall",
+     "px": 30,
+     "py": 225
+    },
+    {
+     "x": 210,
+     "y": 132,
+     "a": "vacuole",
+     "px": 370,
+     "py": 225
+    },
+    {
+     "x": 270,
+     "y": 72,
+     "a": "chloroplast",
+     "px": 370,
+     "py": 22
+    },
+    {
+     "x": 125,
+     "y": 80,
+     "a": "nucleus",
+     "px": 30,
+     "py": 22
+    }
+   ],
+   "k": "o",
+   "pdf": true,
+   "pg": "Characteristics of plants"
+  },
+  {
+   "title": "What goes in and out of a plant",
+   "svg": "<svg viewBox=\"0 0 400 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Photosynthesis in a plant\">\n<rect x=\"0\" y=\"210\" width=\"400\" height=\"90\" fill=\"#d9c3a0\"/><line x1=\"0\" y1=\"210\" x2=\"400\" y2=\"210\" stroke=\"#8a5a2b\" stroke-width=\"3\"/>\n<circle cx=\"52\" cy=\"48\" r=\"26\" fill=\"#ffd54a\" stroke=\"#e0a800\" stroke-width=\"3\"/>\n<g stroke=\"#e0a800\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M52 8V0M52 88V96M12 48H4M92 48H100M24 20L18 14M80 76L86 82M80 20L86 14M24 76L18 82\"/></g>\n<path d=\"M80 70L158 112\" stroke=\"#f2a900\" stroke-width=\"5\" stroke-dasharray=\"9 7\" fill=\"none\"/><path d=\"M150 100L162 114L146 116Z\" fill=\"#f2a900\"/>\n<path d=\"M210 215V90\" stroke=\"#3f9142\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<g fill=\"#8fd19e\" stroke=\"#2f6f4a\" stroke-width=\"3\"><path d=\"M210 140Q170 150 150 112Q190 100 210 128Z\"/><path d=\"M210 116Q256 120 276 78Q236 72 210 104Z\"/></g>\n<g stroke=\"#8a5a2b\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M210 215V250M210 228Q180 244 164 276M210 228Q240 244 256 276M210 240Q200 262 196 288\"/></g>\n<path d=\"M300 150Q276 130 262 112\" stroke=\"#555\" stroke-width=\"4\" fill=\"none\"/><path d=\"M270 108L262 110L268 120\" stroke=\"#555\" stroke-width=\"4\" fill=\"none\"/>\n<path d=\"M290 60Q310 82 296 106\" stroke=\"#2a8c3a\" stroke-width=\"4\" fill=\"none\"/><path d=\"M300 98L296 108L286 104\" stroke=\"#2a8c3a\" stroke-width=\"4\" fill=\"none\"/>\n<path d=\"M140 270Q150 250 188 244\" stroke=\"#2a5d8f\" stroke-width=\"4\" fill=\"none\" stroke-dasharray=\"7 6\"/><path d=\"M178 240L190 244L180 252\" stroke=\"#2a5d8f\" stroke-width=\"4\" fill=\"none\"/>\n</svg>",
+   "labels": [
+    {
+     "x": 110,
+     "y": 84,
+     "a": "light",
+     "px": 60,
+     "py": 150
+    },
+    {
+     "x": 288,
+     "y": 138,
+     "a": "carbon dioxide",
+     "px": 350,
+     "py": 190
+    },
+    {
+     "x": 292,
+     "y": 82,
+     "a": "oxygen",
+     "px": 350,
+     "py": 40
+    },
+    {
+     "x": 160,
+     "y": 262,
+     "a": "water",
+     "px": 60,
+     "py": 262
+    }
+   ],
+   "k": "n",
+   "pdf": true,
+   "pg": "The nutrition function in plants"
+  },
+  {
+   "title": "A moss plant",
+   "svg": "<svg viewBox=\"0 0 400 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A moss plant\">\n<rect x=\"0\" y=\"210\" width=\"400\" height=\"80\" fill=\"#d9c3a0\"/><line x1=\"0\" y1=\"210\" x2=\"400\" y2=\"210\" stroke=\"#8a5a2b\" stroke-width=\"3\"/>\n<g stroke=\"#8a5a2b\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M180 210V236M180 214Q166 232 156 252M180 214Q196 232 208 250M180 220Q176 244 170 268M180 220Q186 244 192 266\"/></g>\n<path d=\"M180 210V70\" stroke=\"#3f9142\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n<g stroke=\"#2f6f4a\" stroke-width=\"2.5\" fill=\"#8fd19e\"><path d=\"M180 196L152 186L178 184Z\"/><path d=\"M180 186L208 176L182 174Z\"/><path d=\"M180 170L150 158L178 158Z\"/><path d=\"M180 160L210 150L182 148Z\"/><path d=\"M180 144L152 130L178 132Z\"/><path d=\"M180 134L208 122L182 122Z\"/><path d=\"M180 118L156 104L178 106Z\"/><path d=\"M180 108L204 96L182 96Z\"/></g>\n<path d=\"M320 210V90Q320 70 306 60\" stroke=\"#a37a3a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n<path d=\"M298 56L318 44L330 64L312 74Z\" fill=\"#c9a24b\" stroke=\"#7a5a1a\" stroke-width=\"3\"/>\n</svg>",
+   "labels": [
+    {
+     "x": 318,
+     "y": 60,
+     "a": "sporangium",
+     "px": 350,
+     "py": 30
+    },
+    {
+     "x": 170,
+     "y": 160,
+     "a": "phylloid",
+     "px": 60,
+     "py": 140
+    },
+    {
+     "x": 180,
+     "y": 100,
+     "a": "cauloid",
+     "px": 60,
+     "py": 70
+    },
+    {
+     "x": 170,
+     "y": 252,
+     "a": "rhizoid",
+     "px": 60,
+     "py": 262
+    }
+   ],
+   "k": "c",
+   "pdf": true,
+   "pg": "Classifying plants"
+  },
+  {
+   "title": "A fern",
+   "svg": "<svg viewBox=\"0 0 400 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A fern\">\n<rect x=\"0\" y=\"190\" width=\"400\" height=\"100\" fill=\"#d9c3a0\"/><line x1=\"0\" y1=\"190\" x2=\"400\" y2=\"190\" stroke=\"#8a5a2b\" stroke-width=\"3\"/>\n<path d=\"M120 206Q200 216 290 204\" stroke=\"#8a5a2b\" stroke-width=\"12\" stroke-linecap=\"round\" fill=\"none\"/>\n<g stroke=\"#8a5a2b\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M150 214L138 250M200 218L204 262M260 212L274 252M232 216L238 244\"/></g>\n<g stroke=\"#3f9142\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M150 204Q120 120 80 60\"/><path d=\"M205 210Q210 120 200 40\"/><path d=\"M270 204Q300 130 330 66\"/></g>\n<g stroke=\"#2f6f4a\" stroke-width=\"2.5\" stroke-linecap=\"round\"><path d=\"M138 160L112 150M134 146L108 132M128 132L104 112M122 118L100 96M114 102L96 80M144 172L120 168M140 164L166 150M135 150L160 132M130 136L156 114M124 122L148 98M117 106L138 82\"/><path d=\"M206 160L180 150M205 140L178 126M203 120L180 100M202 100L182 78M201 80L184 60M207 160L232 150M206 140L232 126M204 120L230 100M203 100L224 78M202 80L218 60\"/><path d=\"M280 170L254 160M284 156L258 140M290 142L264 122M298 128L274 106M306 114L284 90M276 178L302 170M282 166L308 154M288 152L314 136M296 138L322 118M304 124L330 100\"/></g>\n<g fill=\"#7a4a1a\"><circle cx=\"196\" cy=\"116\" r=\"4\"/><circle cx=\"210\" cy=\"118\" r=\"4\"/><circle cx=\"195\" cy=\"136\" r=\"4\"/><circle cx=\"212\" cy=\"136\" r=\"4\"/></g>\n</svg>",
+   "labels": [
+    {
+     "x": 120,
+     "y": 112,
+     "a": "frond",
+     "px": 50,
+     "py": 60
+    },
+    {
+     "x": 196,
+     "y": 116,
+     "a": "sori",
+     "px": 350,
+     "py": 30
+    },
+    {
+     "x": 170,
+     "y": 212,
+     "a": "rhizome",
+     "px": 50,
+     "py": 160
+    },
+    {
+     "x": 204,
+     "y": 258,
+     "a": "root",
+     "px": 350,
+     "py": 262
+    }
+   ],
+   "k": "c",
+   "pdf": true,
+   "pg": "Classifying plants"
+  }
+ ],
+ "cloze": [
+  [
+   "Plants have {eukaryotic} cells with {chloroplasts}, a large {vacuole} and a cell {wall}.",
+   [
+    "prokaryotic",
+    "nucleus",
+    "membrane"
+   ],
+   "o"
+  ],
+  [
+   "Plants are {multicellular}, {autotrophic} organisms that perform {photosynthesis}.",
+   [
+    "unicellular",
+    "heterotrophic",
+    "respiration"
+   ],
+   "n"
+  ],
+  [
+   "The {roots} attach the plant to the ground and absorb {water} and mineral salts, and the {stem} keeps it upright.",
+   [
+    "leaves",
+    "flowers",
+    "oxygen"
+   ],
+   "o"
+  ],
+  [
+   "The {leaves} perform photosynthesis, and the {flowers} are the reproductive organs of some plants.",
+   [
+    "roots",
+    "stem",
+    "seeds"
+   ],
+   "o"
+  ],
+  [
+   "The {chlorophyll} in the chloroplasts absorbs the {light} that reaches the leaves.",
+   [
+    "water",
+    "oxygen",
+    "carbon dioxide"
+   ],
+   "n"
+  ],
+  [
+   "{Carbon dioxide} enters the plant through the {stomata} in the leaves, and the leaves release {oxygen} into the atmosphere.",
+   [
+    "Water",
+    "roots",
+    "carbohydrates"
+   ],
+   "n"
+  ],
+  [
+   "The mixture of water and the {carbohydrates} from photosynthesis is the {phloem} sap, which is distributed throughout the plant.",
+   [
+    "oxygen",
+    "resin",
+    "minerals"
+   ],
+   "n"
+  ],
+  [
+   "The plant respires continuously: it absorbs {oxygen}, obtains {energy} and expels {carbon dioxide}.",
+   [
+    "light",
+    "water",
+    "nitrogen"
+   ],
+   "n"
+  ],
+  [
+   "{Nastic} movements are quick and last a short time, but {tropisms} are slow and {irreversible}.",
+   [
+    "seasonal",
+    "reversible",
+    "hormones"
+   ],
+   "i"
+  ],
+  [
+   "Responses to stimuli are produced by plant {hormones}. Flowering in spring and dropping leaves in autumn are {seasonal} changes.",
+   [
+    "vessels",
+    "spores",
+    "tropisms"
+   ],
+   "i"
+  ],
+  [
+   "Mosses and ferns are {seedless} plants, but gymnosperms and angiosperms are {seed} plants.",
+   [
+    "flowering",
+    "fruit",
+    "tropic"
+   ],
+   "c"
+  ],
+  [
+   "Ferns have tissues, organs and {vessels}, but mosses have {tissues} and no organs and no vessels.",
+   [
+    "seeds",
+    "fruit",
+    "cones"
+   ],
+   "c"
+  ],
+  [
+   "{Gymnosperms} have seeds but do not form {fruit}, but {angiosperms} form fruit and have flowers with stamens and a pistil.",
+   [
+    "Mosses",
+    "spores",
+    "Ferns"
+   ],
+   "c"
+  ],
+  [
+   "The three kinds of asexual reproduction in plants are by {spores}, by {fragmentation} and by {budding}.",
+   [
+    "pollination",
+    "fertilisation",
+    "germination"
+   ],
+   "r"
+  ],
+  [
+   "Mosses and ferns alternate two generations: the {sporophyte}, which forms {spores}, and the {gametophyte}, which forms gametes.",
+   [
+    "zygote",
+    "seeds",
+    "fruit"
+   ],
+   "r"
+  ],
+  [
+   "{Pollination} is the transport of pollen grains from the {stamens} to the {stigma} of the flower.",
+   [
+    "Germination",
+    "pistil",
+    "petals"
+   ],
+   "r"
+  ],
+  [
+   "{Fertilisation} is the joining of {gametes} to form a {zygote}. The zygote becomes the {seed}.",
+   [
+    "Pollination",
+    "spores",
+    "fruit"
+   ],
+   "r"
+  ],
+  [
+   "After fertilisation the walls of the {ovary} thicken to form the {fruit}, which contains the {seed}.",
+   [
+    "stigma",
+    "petal",
+    "pollen"
+   ],
+   "r"
+  ],
+  [
+   "In {germination} the seed absorbs {water}, opens and the {embryo} begins to grow.",
+   [
+    "Pollination",
+    "light",
+    "fruit"
+   ],
+   "r"
+  ],
+  [
+   "Bulbs, rhizomes, {tubers} and stolons are made by {budding}, which is a kind of {asexual} reproduction.",
+   [
+    "sexual",
+    "spores",
+    "seeds"
+   ],
+   "r"
+  ]
+ ],
+ "riddles": [
+  {
+   "a": "moss",
+   "clues": [
+    "I am a plant.",
+    "I am seedless.",
+    "I have tissues but no organs.",
+    "I have no vessels.",
+    "I hold on to the ground with rhizoids."
+   ],
+   "k": "c"
+  },
+  {
+   "a": "fern",
+   "clues": [
+    "I am a plant.",
+    "I do not make seeds.",
+    "I have tissues, organs and vessels.",
+    "My leaves are called fronds.",
+    "My spores are in the sori."
+   ],
+   "k": "c"
+  },
+  {
+   "a": "gymnosperm",
+   "clues": [
+    "I am a plant.",
+    "I make seeds.",
+    "I do not form fruit.",
+    "My flowers have no calyx or corolla.",
+    "I have male and female cones."
+   ],
+   "k": "c"
+  },
+  {
+   "a": "angiosperm",
+   "clues": [
+    "I am a plant.",
+    "I make seeds.",
+    "I form fruit.",
+    "My flowers have stamens and a pistil.",
+    "I am the most complex group of plants."
+   ],
+   "k": "c"
+  },
+  {
+   "a": "stomata",
+   "clues": [
+    "I am found in the leaves.",
+    "Carbon dioxide enters through me.",
+    "Oxygen leaves through me.",
+    "I release gas waste products.",
+    "I am a tiny opening."
+   ],
+   "k": "n"
+  },
+  {
+   "a": "chlorophyll",
+   "clues": [
+    "I am found in the chloroplasts.",
+    "I am green.",
+    "I absorb light.",
+    "I help the plant to make carbohydrates.",
+    "I am needed for photosynthesis."
+   ],
+   "k": "n"
+  },
+  {
+   "a": "pollination",
+   "clues": [
+    "I happen in seed plants.",
+    "I come before fertilisation.",
+    "I move pollen grains.",
+    "The pollen goes from the stamens.",
+    "The pollen reaches the stigma."
+   ],
+   "k": "r"
+  },
+  {
+   "a": "tropism",
+   "clues": [
+    "I am a response to a stimulus.",
+    "I am caused by plant hormones.",
+    "I am connected to growth.",
+    "I am slow.",
+    "I am irreversible."
+   ],
+   "k": "i"
+  }
+ ],
+ "order": [
+  {
+   "title": "Nutrition in a plant",
+   "steps": [
+    "The root hairs absorb water and minerals from the soil",
+    "The water and minerals travel through the stem to the leaves",
+    "Carbon dioxide enters the leaves through the stomata",
+    "The leaves release oxygen into the atmosphere",
+    "The water and carbohydrates mix to form the phloem sap, which goes round the plant"
+   ],
+   "k": "n"
+  },
+  {
+   "title": "Sexual reproduction in a seed plant",
+   "steps": [
+    "Gametes form in the stamens and the pistil",
+    "Pollination: pollen grains go from the stamens to the stigma",
+    "Fertilisation: the gametes join to form a zygote",
+    "The seed forms from the zygote",
+    "The fruit forms and the seeds are dispersed",
+    "Germination: the seed absorbs water and the embryo begins to grow"
+   ],
+   "k": "r"
+  },
+  {
+   "title": "The life cycle of a moss",
+   "steps": [
+    "The gametophyte forms male and female reproductive organs, which make male and female gametes",
+    "The male gamete reaches the female gamete and fertilises it, forming a zygote",
+    "The zygote grows into a sporophyte, which forms spores",
+    "The spores germinate and form a thread-like gametophyte"
+   ],
+   "k": "r"
+  },
+  {
+   "title": "How a flower becomes a fruit",
+   "steps": [
+    "Pollen grains reach the stigma",
+    "The pollen fertilises the ovule",
+    "The ovule becomes the seed",
+    "The walls of the ovary thicken",
+    "The ovary becomes the fruit that contains the seeds"
+   ],
+   "k": "r"
+  }
+ ],
+ "vocab": [
+  [
+   "eukaryotic",
+   "a cell with a nucleus, like plant cells",
+   "eucariota"
+  ],
+  [
+   "multicellular",
+   "made of many cells",
+   "pluricelular"
+  ],
+  [
+   "autotrophic",
+   "makes its own organic matter, for example by photosynthesis",
+   "autótrofo"
+  ],
+  [
+   "photosynthesis",
+   "the process in which plants use light, water and carbon dioxide to make carbohydrates and oxygen",
+   "fotosíntesis"
+  ],
+  [
+   "chlorophyll",
+   "the green substance in the chloroplasts that absorbs light",
+   "clorofila"
+  ],
+  [
+   "chloroplast",
+   "the part of a plant cell where photosynthesis happens",
+   "cloroplasto"
+  ],
+  [
+   "vacuole",
+   "a large space in a plant cell that stores water and other substances",
+   "vacuola"
+  ],
+  [
+   "cell wall",
+   "the hard layer around a plant cell",
+   "pared celular"
+  ],
+  [
+   "stomata",
+   "tiny openings in the leaves where gases enter and leave",
+   "estomas"
+  ],
+  [
+   "root hairs",
+   "tiny hairs on the roots that absorb water and mineral salts",
+   "pelos radicales"
+  ],
+  [
+   "mineral salts",
+   "nutrients that the plant absorbs from the soil with the water",
+   "sales minerales"
+  ],
+  [
+   "carbohydrates",
+   "the nutrients that plants make in photosynthesis",
+   "hidratos de carbono"
+  ],
+  [
+   "phloem sap",
+   "the mixture of water and carbohydrates that goes round the plant",
+   "savia elaborada"
+  ],
+  [
+   "respiration",
+   "getting energy by taking in oxygen and giving out carbon dioxide",
+   "respiración"
+  ],
+  [
+   "excretion",
+   "getting rid of waste, for example dead leaves and resin",
+   "excreción"
+  ],
+  [
+   "stimulus",
+   "something in the environment that a living thing reacts to",
+   "estímulo"
+  ],
+  [
+   "hormone",
+   "a chemical that controls a plant's responses",
+   "hormona"
+  ],
+  [
+   "nastic movement",
+   "a quick movement of a plant that lasts a short time",
+   "movimiento nástico"
+  ],
+  [
+   "tropism",
+   "a slow movement linked to growth that is irreversible",
+   "tropismo"
+  ],
+  [
+   "photoperiod",
+   "the length of day and night",
+   "fotoperiodo"
+  ],
+  [
+   "seedless plant",
+   "a plant that reproduces by spores, such as a moss or a fern",
+   "planta sin semillas"
+  ],
+  [
+   "gymnosperm",
+   "a seed plant that does not form fruit, such as a pine",
+   "gimnosperma"
+  ],
+  [
+   "angiosperm",
+   "a seed plant with flowers that forms fruit",
+   "angiosperma"
+  ],
+  [
+   "vessels",
+   "tubes that carry water and nutrients through a plant",
+   "vasos conductores"
+  ],
+  [
+   "spore",
+   "a tiny cell that can grow into a new moss or fern",
+   "espora"
+  ],
+  [
+   "sporophyte",
+   "the generation of a plant that makes spores",
+   "esporofito"
+  ],
+  [
+   "gametophyte",
+   "the generation of a plant that makes gametes",
+   "gametofito"
+  ],
+  [
+   "gamete",
+   "a male or female reproductive cell",
+   "gameto"
+  ],
+  [
+   "zygote",
+   "the cell formed when two gametes join",
+   "cigoto"
+  ],
+  [
+   "pollination",
+   "the transport of pollen from the stamens to the stigma",
+   "polinización"
+  ],
+  [
+   "fertilisation",
+   "the joining of gametes to form a zygote",
+   "fecundación"
+  ],
+  [
+   "germination",
+   "the start of the growth of a seed",
+   "germinación"
+  ],
+  [
+   "stamen",
+   "the male part of a flower, with an anther and a filament",
+   "estambre"
+  ],
+  [
+   "pistil",
+   "the female part of a flower, with a stigma, style and ovary",
+   "pistilo"
+  ],
+  [
+   "ovule",
+   "the part inside the ovary that becomes the seed",
+   "óvulo"
+  ],
+  [
+   "budding",
+   "making a new plant from a bud, like bulbs and tubers",
+   "gemación"
+  ],
+  [
+   "rhizome",
+   "an underground stem that grows sideways",
+   "rizoma"
+  ]
+ ],
+ "quizzes": [
+  {
+   "id": "organs",
+   "name": "Organs and parts",
+   "icon": "🌿",
+   "blurb": "Roots, stem, leaves, flowers and cells.",
+   "items": [
+    {
+     "q": "Which organ performs photosynthesis?",
+     "opts": [
+      "Leaves",
+      "Roots",
+      "Stem",
+      "Flowers"
+     ],
+     "a": "Leaves",
+     "why": "The leaves contain the chloroplasts that absorb light.",
+     "k": "o"
+    },
+    {
+     "q": "Which organ keeps the plant upright?",
+     "opts": [
+      "Stem",
+      "Roots",
+      "Leaves",
+      "Flowers"
+     ],
+     "a": "Stem",
+     "why": "The stem holds the plant up and carries substances.",
+     "k": "o"
+    },
+    {
+     "q": "Which organs attach the plant to the ground?",
+     "opts": [
+      "Roots",
+      "Stem",
+      "Leaves",
+      "Flowers"
+     ],
+     "a": "Roots",
+     "why": "Roots attach the plant to the ground and absorb water and mineral salts.",
+     "k": "o"
+    },
+    {
+     "q": "Which organs absorb water and mineral salts?",
+     "opts": [
+      "Roots",
+      "Leaves",
+      "Flowers",
+      "Stem"
+     ],
+     "a": "Roots",
+     "why": "The root hairs absorb water and minerals from the soil.",
+     "k": "o"
+    },
+    {
+     "q": "Which organs are the reproductive organs of some plants?",
+     "opts": [
+      "Flowers",
+      "Roots",
+      "Leaves",
+      "Stem"
+     ],
+     "a": "Flowers",
+     "why": "The more complex plants also have flowers.",
+     "k": "o"
+    },
+    {
+     "q": "Where in a flower are the gametes made?",
+     "opts": [
+      "The stamens and the pistil",
+      "The sepals and the petals",
+      "The stem and the roots",
+      "The leaves"
+     ],
+     "a": "The stamens and the pistil",
+     "why": "The stamens make pollen grains and the pistil contains the ovules.",
+     "k": "o"
+    },
+    {
+     "q": "Which part of the flower is the calyx?",
+     "opts": [
+      "The sepals",
+      "The petals",
+      "The stamens",
+      "The pistil"
+     ],
+     "a": "The sepals",
+     "why": "The sepals together form the calyx and the petals form the corolla.",
+     "k": "o"
+    },
+    {
+     "q": "Which part of the flower is the corolla?",
+     "opts": [
+      "The petals",
+      "The sepals",
+      "The stamens",
+      "The pistil"
+     ],
+     "a": "The petals",
+     "why": "The petals together form the corolla.",
+     "k": "o"
+    },
+    {
+     "q": "Which two parts make up a stamen?",
+     "opts": [
+      "Anther and filament",
+      "Stigma and style",
+      "Ovary and ovule",
+      "Petal and sepal"
+     ],
+     "a": "Anther and filament",
+     "why": "The anther produces pollen and the filament holds it up.",
+     "k": "o"
+    },
+    {
+     "q": "Which parts make up the pistil?",
+     "opts": [
+      "Stigma, style, ovary and ovule",
+      "Anther and filament",
+      "Petal and sepal",
+      "Calyx and corolla"
+     ],
+     "a": "Stigma, style, ovary and ovule",
+     "why": "The pistil is the female part of the flower.",
+     "k": "o"
+    },
+    {
+     "q": "Which part of the cell gives plant cells their shape and protection?",
+     "opts": [
+      "The cell wall",
+      "The chloroplast",
+      "The vacuole",
+      "The cytoplasm"
+     ],
+     "a": "The cell wall",
+     "why": "Plant cells have a cell wall outside the cell membrane.",
+     "k": "o"
+    },
+    {
+     "q": "Which part of the plant cell contains chlorophyll?",
+     "opts": [
+      "The chloroplast",
+      "The vacuole",
+      "The cell wall",
+      "The nucleus"
+     ],
+     "a": "The chloroplast",
+     "why": "The chlorophyll in the chloroplasts absorbs the light.",
+     "k": "o"
+    }
+   ]
+  },
+  {
+   "id": "functions",
+   "name": "Which vital function?",
+   "icon": "⇄",
+   "blurb": "Nutrition, interaction or reproduction?",
+   "items": [
+    {
+     "q": "Photosynthesis is part of which vital function?",
+     "opts": [
+      "Nutrition",
+      "Interaction",
+      "Reproduction",
+      "Excretion only"
+     ],
+     "a": "Nutrition",
+     "why": "Photosynthesis is how plants obtain nutrients.",
+     "k": "n"
+    },
+    {
+     "q": "Nastic movements are part of which vital function?",
+     "opts": [
+      "Interaction",
+      "Nutrition",
+      "Reproduction",
+      "Respiration"
+     ],
+     "a": "Interaction",
+     "why": "Nastic movements are responses to stimuli.",
+     "k": "i"
+    },
+    {
+     "q": "Tropisms are part of which vital function?",
+     "opts": [
+      "Interaction",
+      "Nutrition",
+      "Reproduction",
+      "Respiration"
+     ],
+     "a": "Interaction",
+     "why": "Tropisms are responses linked to growth.",
+     "k": "i"
+    },
+    {
+     "q": "Pollination is part of which vital function?",
+     "opts": [
+      "Reproduction",
+      "Nutrition",
+      "Interaction",
+      "Respiration"
+     ],
+     "a": "Reproduction",
+     "why": "It helps seed plants to make seeds.",
+     "k": "r"
+    },
+    {
+     "q": "Distribution of substances belongs to which vital function?",
+     "opts": [
+      "Nutrition",
+      "Interaction",
+      "Reproduction",
+      "None of them"
+     ],
+     "a": "Nutrition",
+     "why": "The phloem sap goes round the plant as part of nutrition.",
+     "k": "n"
+    },
+    {
+     "q": "Dropping leaves in autumn is part of which vital function?",
+     "opts": [
+      "Interaction",
+      "Nutrition",
+      "Reproduction",
+      "Excretion only"
+     ],
+     "a": "Interaction",
+     "why": "Seasonal changes are responses to temperature, light and the length of day and night.",
+     "k": "i"
+    },
+    {
+     "q": "Germination belongs to which vital function?",
+     "opts": [
+      "Reproduction",
+      "Nutrition",
+      "Interaction",
+      "Excretion"
+     ],
+     "a": "Reproduction",
+     "why": "A seed germinates and a new plant begins to grow.",
+     "k": "r"
+    },
+    {
+     "q": "Releasing gases through the stomata is part of which process?",
+     "opts": [
+      "Excretion",
+      "Reproduction",
+      "Germination",
+      "Pollination"
+     ],
+     "a": "Excretion",
+     "why": "The stomata release the gas products.",
+     "k": "n"
+    },
+    {
+     "q": "Which gas do plants take in for photosynthesis?",
+     "opts": [
+      "Carbon dioxide",
+      "Oxygen",
+      "Nitrogen",
+      "Hydrogen"
+     ],
+     "a": "Carbon dioxide",
+     "why": "CO2 enters through the stomata.",
+     "k": "n"
+    },
+    {
+     "q": "Which gas do plants release in photosynthesis?",
+     "opts": [
+      "Oxygen",
+      "Carbon dioxide",
+      "Nitrogen",
+      "Hydrogen"
+     ],
+     "a": "Oxygen",
+     "why": "The leaves release oxygen into the atmosphere.",
+     "k": "n"
+    },
+    {
+     "q": "What do plants absorb and expel in respiration?",
+     "opts": [
+      "They absorb oxygen and expel carbon dioxide",
+      "They absorb carbon dioxide and expel oxygen",
+      "They absorb water and expel minerals",
+      "They absorb light and expel heat"
+     ],
+     "a": "They absorb oxygen and expel carbon dioxide",
+     "why": "The plant respires continuously to obtain energy.",
+     "k": "n"
+    },
+    {
+     "q": "How do water and minerals reach the leaves?",
+     "opts": [
+      "They travel through the stem",
+      "They enter through the stomata",
+      "They are carried by the flowers",
+      "They travel through the petals"
+     ],
+     "a": "They travel through the stem",
+     "why": "The root hairs absorb them and they go up to the leaves.",
+     "k": "n"
+    },
+    {
+     "q": "What is the phloem sap?",
+     "opts": [
+      "A mixture of water and carbohydrates",
+      "Only water",
+      "A mixture of oxygen and light",
+      "Only minerals"
+     ],
+     "a": "A mixture of water and carbohydrates",
+     "why": "It is distributed throughout the plant.",
+     "k": "n"
+    },
+    {
+     "q": "What happens to the light energy in photosynthesis?",
+     "opts": [
+      "Chlorophyll absorbs it",
+      "The roots absorb it",
+      "The stomata release it",
+      "The flower stores it"
+     ],
+     "a": "Chlorophyll absorbs it",
+     "why": "The chlorophyll is in the chloroplasts of the leaves.",
+     "k": "n"
+    }
+   ]
+  },
+  {
+   "id": "responses",
+   "name": "Nastic, tropism or seasonal?",
+   "icon": "↻",
+   "blurb": "How do plants respond to stimuli?",
+   "items": [
+    {
+     "q": "A flower closes at night and opens in the day. What is this?",
+     "opts": [
+      "A nastic movement",
+      "A tropism",
+      "A seasonal change",
+      "Germination"
+     ],
+     "a": "A nastic movement",
+     "why": "It is a quick, short-term movement.",
+     "k": "i"
+    },
+    {
+     "q": "A stem grows towards the light. What is this?",
+     "opts": [
+      "A tropism",
+      "A nastic movement",
+      "A seasonal change",
+      "Pollination"
+     ],
+     "a": "A tropism",
+     "why": "Tropisms are responses linked to the growth of the plant.",
+     "k": "i"
+    },
+    {
+     "q": "A tree loses its leaves in autumn. What is this?",
+     "opts": [
+      "A seasonal change",
+      "A nastic movement",
+      "A tropism",
+      "Excretion only"
+     ],
+     "a": "A seasonal change",
+     "why": "Plants react to temperature, light and the length of day and night.",
+     "k": "i"
+    },
+    {
+     "q": "A tree flowers in spring. What is this?",
+     "opts": [
+      "A seasonal change",
+      "A nastic movement",
+      "A tropism",
+      "Germination"
+     ],
+     "a": "A seasonal change",
+     "why": "Seasonal changes include flowering in spring.",
+     "k": "i"
+    },
+    {
+     "q": "Which response is slow and irreversible?",
+     "opts": [
+      "Tropisms",
+      "Nastic movements",
+      "Excretion",
+      "Pollination"
+     ],
+     "a": "Tropisms",
+     "why": "They are linked to the growth of the plant.",
+     "k": "i"
+    },
+    {
+     "q": "Which response is quick and lasts a short time?",
+     "opts": [
+      "Nastic movements",
+      "Tropisms",
+      "Seasonal changes",
+      "Fertilisation"
+     ],
+     "a": "Nastic movements",
+     "why": "They do not involve growth.",
+     "k": "i"
+    },
+    {
+     "q": "What produces the responses of plants to stimuli?",
+     "opts": [
+      "Plant hormones",
+      "Chloroplasts",
+      "The stomata",
+      "The vessels"
+     ],
+     "a": "Plant hormones",
+     "why": "Hormones control the responses.",
+     "k": "i"
+    },
+    {
+     "q": "A root grows downwards, towards the soil. What is this?",
+     "opts": [
+      "A tropism",
+      "A nastic movement",
+      "A seasonal change",
+      "Respiration"
+     ],
+     "a": "A tropism",
+     "why": "The root grows in response to a stimulus.",
+     "k": "i"
+    },
+    {
+     "q": "What does the word photoperiod mean?",
+     "opts": [
+      "The length of day and night",
+      "The speed of growth",
+      "The amount of rain",
+      "The temperature of the soil"
+     ],
+     "a": "The length of day and night",
+     "why": "Plants react to the photoperiod.",
+     "k": "i"
+    },
+    {
+     "q": "Which of these is a stimulus for plants?",
+     "opts": [
+      "Light",
+      "Pollen",
+      "Spores",
+      "Fruit"
+     ],
+     "a": "Light",
+     "why": "Light, temperature and the length of day and night are stimuli.",
+     "k": "i"
+    }
+   ]
+  },
+  {
+   "id": "repro",
+   "name": "Reproduction",
+   "icon": "✿",
+   "blurb": "Spores, pollination, fertilisation and seeds.",
+   "items": [
+    {
+     "q": "Mosses and ferns reproduce asexually by…",
+     "opts": [
+      "Spores",
+      "Seeds",
+      "Fruit",
+      "Flowers"
+     ],
+     "a": "Spores",
+     "why": "The spores form in the sporophyte generation.",
+     "k": "r"
+    },
+    {
+     "q": "Using a cutting to grow a new plant is called…",
+     "opts": [
+      "Fragmentation",
+      "Budding",
+      "Pollination",
+      "Germination"
+     ],
+     "a": "Fragmentation",
+     "why": "A fragment of a plant can generate a new organism.",
+     "k": "r"
+    },
+    {
+     "q": "Bulbs, tubers and rhizomes are made by…",
+     "opts": [
+      "Budding",
+      "Fragmentation",
+      "Pollination",
+      "Fertilisation"
+     ],
+     "a": "Budding",
+     "why": "Buds can become new plants.",
+     "k": "r"
+    },
+    {
+     "q": "Which generation makes the spores?",
+     "opts": [
+      "The sporophyte",
+      "The gametophyte",
+      "The seed",
+      "The fruit"
+     ],
+     "a": "The sporophyte",
+     "why": "The spores form in the sporophyte for asexual reproduction.",
+     "k": "r"
+    },
+    {
+     "q": "Which generation makes the gametes?",
+     "opts": [
+      "The gametophyte",
+      "The sporophyte",
+      "The seed",
+      "The fruit"
+     ],
+     "a": "The gametophyte",
+     "why": "The gametes form in the gametophyte for sexual reproduction.",
+     "k": "r"
+    },
+    {
+     "q": "What forms when the male gamete fertilises the female gamete?",
+     "opts": [
+      "A zygote",
+      "A spore",
+      "A pollen grain",
+      "A fruit"
+     ],
+     "a": "A zygote",
+     "why": "Fertilisation is the joining of gametes to form a zygote.",
+     "k": "r"
+    },
+    {
+     "q": "What is pollination?",
+     "opts": [
+      "Pollen grains going from the stamens to the stigma",
+      "The joining of two gametes",
+      "A seed beginning to grow",
+      "The thickening of the ovary"
+     ],
+     "a": "Pollen grains going from the stamens to the stigma",
+     "why": "It is the transport of pollen to the flower's stigma.",
+     "k": "r"
+    },
+    {
+     "q": "What is fertilisation?",
+     "opts": [
+      "The joining of gametes to form a zygote",
+      "Pollen going to the stigma",
+      "A seed beginning to grow",
+      "The fruit opening"
+     ],
+     "a": "The joining of gametes to form a zygote",
+     "why": "This happens after pollination.",
+     "k": "r"
+    },
+    {
+     "q": "The seed forms from…",
+     "opts": [
+      "The zygote",
+      "The spore",
+      "The petal",
+      "The pollen grain"
+     ],
+     "a": "The zygote",
+     "why": "After fertilisation, the zygote forms the seed.",
+     "k": "r"
+    },
+    {
+     "q": "The fruit forms from…",
+     "opts": [
+      "The thickened walls of the ovary",
+      "The petals",
+      "The pollen grains",
+      "The stamens"
+     ],
+     "a": "The thickened walls of the ovary",
+     "why": "The fruit contains the seed.",
+     "k": "r"
+    },
+    {
+     "q": "What happens in germination?",
+     "opts": [
+      "The seed absorbs water, opens, and the embryo starts to grow",
+      "Pollen goes to the stigma",
+      "The gametes join",
+      "The ovary turns into a fruit"
+     ],
+     "a": "The seed absorbs water, opens, and the embryo starts to grow",
+     "why": "This is the start of a new plant.",
+     "k": "r"
+    },
+    {
+     "q": "A moss spore germinates. What does it form?",
+     "opts": [
+      "A thread-like gametophyte",
+      "A seed",
+      "A fruit",
+      "A flower"
+     ],
+     "a": "A thread-like gametophyte",
+     "why": "In the moss life cycle the gametophyte forms again.",
+     "k": "r"
+    }
+   ]
+  },
+  {
+   "id": "tf",
+   "name": "True or false?",
+   "icon": "✓✗",
+   "blurb": "Decide if each statement is true.",
+   "items": [
+    {
+     "q": "Plant cells have chloroplasts.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "Chloroplasts allow plants to do photosynthesis.",
+     "k": "o"
+    },
+    {
+     "q": "Plant cells have a cell wall.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "Plant cells have a wall, a large vacuole and chloroplasts.",
+     "k": "o"
+    },
+    {
+     "q": "Plants are heterotrophic.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Plants are autotrophic: they make their own organic matter.",
+     "k": "n"
+    },
+    {
+     "q": "Plants are unicellular.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Plants are multicellular and form tissues.",
+     "k": "o"
+    },
+    {
+     "q": "Plants move from place to place.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Plants do not move, but they respond to stimuli.",
+     "k": "i"
+    },
+    {
+     "q": "The leaves attach the plant to the ground.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "The roots do that. The leaves perform photosynthesis.",
+     "k": "o"
+    },
+    {
+     "q": "Carbon dioxide enters the plant through the stomata.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "The stomata are in the leaves.",
+     "k": "n"
+    },
+    {
+     "q": "The root hairs absorb water and minerals.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "They absorb them from the soil.",
+     "k": "n"
+    },
+    {
+     "q": "Plants respire only at night.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "The plant respires continuously.",
+     "k": "n"
+    },
+    {
+     "q": "Plants do not respire because they do photosynthesis.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "They do both: photosynthesis makes carbohydrates, respiration releases energy.",
+     "k": "n"
+    },
+    {
+     "q": "Dead leaves and resin are a way of excreting waste.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "Liquid and solid waste is eliminated as dead leaves and resin.",
+     "k": "n"
+    },
+    {
+     "q": "Tropisms are quick and reversible.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Tropisms are slow and irreversible. Nastic movements are quick.",
+     "k": "i"
+    },
+    {
+     "q": "Mosses have vessels.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Mosses have tissues but no organs and no vessels.",
+     "k": "c"
+    },
+    {
+     "q": "Ferns have tissues, organs and vessels.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "Ferns have vessels and real organs.",
+     "k": "c"
+    },
+    {
+     "q": "Gymnosperms form fruit.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Gymnosperms have seeds but do not form fruit.",
+     "k": "c"
+    },
+    {
+     "q": "Angiosperms form fruit.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "Their seeds are inside a fruit.",
+     "k": "c"
+    },
+    {
+     "q": "Pine trees are angiosperms.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Pines are gymnosperms: they have cones and no fruit.",
+     "k": "c"
+    },
+    {
+     "q": "Ferns make seeds.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Ferns are seedless and reproduce by spores.",
+     "k": "c"
+    },
+    {
+     "q": "Mosses and ferns have an alternation of generations.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "They alternate the sporophyte and the gametophyte.",
+     "k": "r"
+    },
+    {
+     "q": "The gametophyte generation forms spores.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "The sporophyte forms the spores. The gametophyte forms the gametes.",
+     "k": "r"
+    },
+    {
+     "q": "Pollination comes before fertilisation.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "The pollen must reach the stigma first.",
+     "k": "r"
+    },
+    {
+     "q": "The seed forms from the ovary.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "The seed forms from the zygote and the ovary becomes the fruit.",
+     "k": "r"
+    },
+    {
+     "q": "A cutting is an example of fragmentation.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "True",
+     "why": "A plant fragment can generate a new organism.",
+     "k": "r"
+    },
+    {
+     "q": "Flowers of gymnosperms have a calyx and a corolla.",
+     "opts": [
+      "True",
+      "False"
+     ],
+     "a": "False",
+     "why": "Their flowers have no calyx or corolla.",
+     "k": "c"
+    }
+   ]
+  },
+  {
+   "id": "mixed",
+   "name": "Mixed questions",
+   "icon": "?",
+   "blurb": "A bit of everything in the unit.",
+   "items": [
+    {
+     "q": "Which of these is NOT a vital function of plants?",
+     "opts": [
+      "Digestion",
+      "Nutrition",
+      "Interaction",
+      "Reproduction"
+     ],
+     "a": "Digestion",
+     "why": "Plants make their own food and do not digest it like animals.",
+     "k": "n"
+    },
+    {
+     "q": "Which group of plants has the simplest structure?",
+     "opts": [
+      "Mosses",
+      "Ferns",
+      "Gymnosperms",
+      "Angiosperms"
+     ],
+     "a": "Mosses",
+     "why": "Mosses have tissues but no organs.",
+     "k": "c"
+    },
+    {
+     "q": "Which plant group is seedless and has vessels?",
+     "opts": [
+      "Ferns",
+      "Mosses",
+      "Gymnosperms",
+      "Angiosperms"
+     ],
+     "a": "Ferns",
+     "why": "Ferns have tissues, organs and vessels but no seeds.",
+     "k": "c"
+    },
+    {
+     "q": "Which plant group has cones?",
+     "opts": [
+      "Gymnosperms",
+      "Angiosperms",
+      "Ferns",
+      "Mosses"
+     ],
+     "a": "Gymnosperms",
+     "why": "Male and female cones make the seeds.",
+     "k": "c"
+    },
+    {
+     "q": "Which plant group forms fruit?",
+     "opts": [
+      "Angiosperms",
+      "Gymnosperms",
+      "Ferns",
+      "Mosses"
+     ],
+     "a": "Angiosperms",
+     "why": "Their seeds develop inside fruit.",
+     "k": "c"
+    },
+    {
+     "q": "What does a moss use to attach itself to the ground?",
+     "opts": [
+      "Rhizoids",
+      "Roots",
+      "Fronds",
+      "Cones"
+     ],
+     "a": "Rhizoids",
+     "why": "Mosses have rhizoids, not true roots.",
+     "k": "c"
+    },
+    {
+     "q": "What are the leaves of a fern called?",
+     "opts": [
+      "Fronds",
+      "Phylloids",
+      "Petals",
+      "Cones"
+     ],
+     "a": "Fronds",
+     "why": "Fronds hold the sori with the spores.",
+     "k": "c"
+    },
+    {
+     "q": "What is a sporangium?",
+     "opts": [
+      "A structure where spores form",
+      "A kind of fruit",
+      "A part of a flower",
+      "A type of root"
+     ],
+     "a": "A structure where spores form",
+     "why": "Mosses have a sporangium on a stalk.",
+     "k": "c"
+    },
+    {
+     "q": "Which is an angiosperm?",
+     "opts": [
+      "Apple tree",
+      "Pine tree",
+      "Moss",
+      "Fern"
+     ],
+     "a": "Apple tree",
+     "why": "It has flowers and forms fruit.",
+     "k": "c"
+    },
+    {
+     "q": "Which is a gymnosperm?",
+     "opts": [
+      "Pine tree",
+      "Apple tree",
+      "Moss",
+      "Rose"
+     ],
+     "a": "Pine tree",
+     "why": "It makes seeds in cones.",
+     "k": "c"
+    },
+    {
+     "q": "Which part of the stamen makes pollen?",
+     "opts": [
+      "Anther",
+      "Filament",
+      "Stigma",
+      "Ovule"
+     ],
+     "a": "Anther",
+     "why": "The anther is at the top of the filament.",
+     "k": "o"
+    },
+    {
+     "q": "Which part of the pistil receives the pollen?",
+     "opts": [
+      "Stigma",
+      "Anther",
+      "Ovary",
+      "Sepal"
+     ],
+     "a": "Stigma",
+     "why": "The stigma is at the top of the style.",
+     "k": "o"
+    },
+    {
+     "q": "Which part of the flower becomes the fruit?",
+     "opts": [
+      "Ovary",
+      "Petal",
+      "Anther",
+      "Style"
+     ],
+     "a": "Ovary",
+     "why": "Its walls thicken after fertilisation.",
+     "k": "r"
+    },
+    {
+     "q": "Which part of the flower becomes the seed?",
+     "opts": [
+      "Ovule",
+      "Petal",
+      "Sepal",
+      "Filament"
+     ],
+     "a": "Ovule",
+     "why": "After fertilisation the ovule becomes the seed.",
+     "k": "r"
+    },
+    {
+     "q": "What does a plant need light for?",
+     "opts": [
+      "For photosynthesis",
+      "For pollination",
+      "For respiration only",
+      "For germination only"
+     ],
+     "a": "For photosynthesis",
+     "why": "The chlorophyll absorbs the light energy.",
+     "k": "n"
+    },
+    {
+     "q": "What do plants make in photosynthesis?",
+     "opts": [
+      "Carbohydrates and oxygen",
+      "Carbon dioxide and water",
+      "Minerals and resin",
+      "Pollen and fruit"
+     ],
+     "a": "Carbohydrates and oxygen",
+     "why": "They use light, water and carbon dioxide.",
+     "k": "n"
+    },
+    {
+     "q": "What does a plant take from the soil?",
+     "opts": [
+      "Water and mineral salts",
+      "Oxygen and light",
+      "Carbon dioxide",
+      "Carbohydrates"
+     ],
+     "a": "Water and mineral salts",
+     "why": "The roots absorb them.",
+     "k": "n"
+    },
+    {
+     "q": "How do the plants' leaves exchange gases?",
+     "opts": [
+      "Through the stomata",
+      "Through the roots",
+      "Through the petals",
+      "Through the stem"
+     ],
+     "a": "Through the stomata",
+     "why": "The stomata are tiny openings in the leaves.",
+     "k": "n"
+    },
+    {
+     "q": "Which of these is an asexual way for plants to reproduce?",
+     "opts": [
+      "Spores",
+      "Pollination",
+      "Fertilisation",
+      "Germination"
+     ],
+     "a": "Spores",
+     "why": "Asexual reproduction needs only one parent plant.",
+     "k": "r"
+    },
+    {
+     "q": "What is a bulb?",
+     "opts": [
+      "A structure that can grow into a new plant by budding",
+      "A kind of fruit",
+      "A male cone",
+      "A part of a flower"
+     ],
+     "a": "A structure that can grow into a new plant by budding",
+     "why": "Bulbs, rhizomes, tubers and stolons form by budding.",
+     "k": "r"
+    }
+   ]
+  }
+ ],
+ "explain": [
+  {
+   "q": "Describe the main characteristics of plants.",
+   "points": [
+    "They have eukaryotic cells with chloroplasts, a large vacuole and a cell wall",
+    "They are multicellular and form tissues",
+    "They are autotrophic and do photosynthesis",
+    "They do not move but they respond to stimuli"
+   ],
+   "src": "pdf",
+   "hint": "Cover the cells, the number of cells, the nutrition and the movement.",
+   "k": "o"
+  },
+  {
+   "q": "Name the organs of a plant and say what each one does.",
+   "points": [
+    "Roots: attach the plant to the ground and absorb water and mineral salts",
+    "Stem: keeps the plant upright",
+    "Leaves: perform photosynthesis",
+    "Flowers: the reproductive organs of some plants"
+   ],
+   "src": "pdf",
+   "hint": "Go through the four organs one by one.",
+   "k": "o"
+  },
+  {
+   "q": "Name the parts of a flower.",
+   "points": [
+    "Sepals (calyx) and petals (corolla)",
+    "Stamen: anther and filament",
+    "Pistil: stigma, style, ovary and ovule"
+   ],
+   "src": "pdf",
+   "hint": "Think about the outer parts, the male part and the female part.",
+   "k": "o"
+  },
+  {
+   "q": "Explain photosynthesis in a plant.",
+   "points": [
+    "The chlorophyll in the chloroplasts absorbs light in the leaves",
+    "Carbon dioxide enters through the stomata",
+    "Water and minerals come up from the roots",
+    "The plant makes carbohydrates",
+    "The leaves release oxygen"
+   ],
+   "src": "pdf",
+   "hint": "Say what goes in, where it happens and what comes out.",
+   "k": "n"
+  },
+  {
+   "q": "Describe how water and minerals reach the leaves.",
+   "points": [
+    "The root hairs absorb water and minerals from the soil",
+    "They travel through the stem to the leaves"
+   ],
+   "src": "pdf",
+   "hint": "Start in the soil and finish in the leaves.",
+   "k": "n"
+  },
+  {
+   "q": "What is the phloem sap and where does it go?",
+   "points": [
+    "It is the mixture of water and the carbohydrates from photosynthesis",
+    "It is distributed throughout the plant"
+   ],
+   "src": "pdf",
+   "hint": "Say what it is made of, then where it goes.",
+   "k": "n"
+  },
+  {
+   "q": "Explain how plants respire.",
+   "points": [
+    "The plant respires continuously",
+    "It absorbs oxygen",
+    "It obtains energy",
+    "It expels carbon dioxide"
+   ],
+   "src": "pdf",
+   "hint": "Remember that respiration happens all the time, not only at night.",
+   "k": "n"
+  },
+  {
+   "q": "How do plants excrete waste?",
+   "points": [
+    "The stomata release the gas products",
+    "Liquid and solid waste is eliminated as dead leaves and resin"
+   ],
+   "src": "pdf",
+   "hint": "Think about gas waste and solid or liquid waste.",
+   "k": "n"
+  },
+  {
+   "q": "Explain the interaction function in plants.",
+   "points": [
+    "Plants respond to stimuli",
+    "The responses are produced by plant hormones",
+    "The main responses are nastic movements, tropisms and seasonal changes"
+   ],
+   "src": "pdf",
+   "hint": "Say what a plant responds to and what controls the response.",
+   "k": "i"
+  },
+  {
+   "q": "What is the difference between nastic movements and tropisms?",
+   "points": [
+    "Nastic movements are quick and last a short time",
+    "Tropisms are linked to the growth of the plant",
+    "Tropisms are slow and irreversible"
+   ],
+   "src": "pdf",
+   "hint": "Compare the speed and whether growth is involved.",
+   "k": "i"
+  },
+  {
+   "q": "Give examples of seasonal changes in plants.",
+   "points": [
+    "Flowering in spring",
+    "Dropping leaves in autumn",
+    "Plants react to temperature, light and the length of day and night (photoperiod)"
+   ],
+   "src": "pdf",
+   "hint": "Think about what changes through the year and why.",
+   "k": "i"
+  },
+  {
+   "q": "How are plants classified?",
+   "points": [
+    "Seedless plants: mosses and ferns",
+    "Seed plants: gymnosperms and angiosperms"
+   ],
+   "src": "pdf",
+   "hint": "Start with the two big groups and then split each one.",
+   "k": "c"
+  },
+  {
+   "q": "Describe mosses and ferns.",
+   "points": [
+    "Mosses have tissues but no organs and no vessels",
+    "Ferns have tissues and organs, and they have vessels",
+    "Both are seedless and reproduce by spores"
+   ],
+   "src": "pdf",
+   "hint": "Compare the tissues, organs and vessels.",
+   "k": "c"
+  },
+  {
+   "q": "Describe gymnosperms and angiosperms.",
+   "points": [
+    "Both have seeds, roots, a stem, leaves and flowers",
+    "Gymnosperms do not form fruit and their flowers have no calyx or corolla",
+    "Angiosperms form fruit and their flowers have stamens and a pistil"
+   ],
+   "src": "pdf",
+   "hint": "Say what they share, then what makes each one different.",
+   "k": "c"
+  },
+  {
+   "q": "Describe the asexual reproduction of plants.",
+   "points": [
+    "Through spores, in mosses and ferns, as part of the alternation of generations",
+    "Through fragmentation: cuttings or fragments that make a new plant",
+    "Through budding: buds that become bulbs, rhizomes, tubers or stolons"
+   ],
+   "src": "pdf",
+   "hint": "There are three ways. Name each and give an example.",
+   "k": "r"
+  },
+  {
+   "q": "Explain the alternation of generations in mosses and ferns.",
+   "points": [
+    "They have two generations",
+    "The sporophyte forms spores for asexual reproduction",
+    "The gametophyte forms gametes for sexual reproduction"
+   ],
+   "src": "pdf",
+   "hint": "Name the two generations and what each one forms.",
+   "k": "r"
+  },
+  {
+   "q": "Describe the life cycle of a moss.",
+   "points": [
+    "In the gametophyte generation the male and female reproductive organs form and make the male and female gametes",
+    "The male gamete reaches the female gamete and fertilises it, forming a zygote",
+    "The zygote grows into a sporophyte, which makes spores",
+    "The spores germinate and form a thread-like gametophyte again"
+   ],
+   "src": "pdf",
+   "hint": "Follow it round in a circle, starting with the gametophyte.",
+   "k": "r"
+  },
+  {
+   "q": "Explain the sexual reproduction of seed plants.",
+   "points": [
+    "Formation of the gametes in the stamens and the pistil",
+    "Pollination",
+    "Fertilisation and the formation of the zygote",
+    "Formation of the seed",
+    "Formation of the fruit and dispersal of the seeds",
+    "Germination"
+   ],
+   "src": "pdf",
+   "hint": "There are six steps, from the gametes to the new plant.",
+   "k": "r"
+  },
+  {
+   "q": "What is the difference between pollination and fertilisation?",
+   "points": [
+    "Pollination is the transport of pollen grains from the stamens to the stigma",
+    "Fertilisation is the joining of gametes to form a zygote"
+   ],
+   "src": "pdf",
+   "hint": "One is about moving pollen, the other is about joining gametes.",
+   "k": "r"
+  },
+  {
+   "q": "How are the fruit and the seed formed?",
+   "points": [
+    "The seed forms from the zygote",
+    "After fertilisation the walls of the ovary thicken to form the fruit",
+    "The fruit contains the seed"
+   ],
+   "src": "pdf",
+   "hint": "Say what forms from the zygote and what forms from the ovary.",
+   "k": "r"
+  }
+ ],
+ "examActs": []
+}

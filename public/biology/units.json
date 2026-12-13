@@ -4,5 +4,11 @@
   "file": "unit2.json",
   "title": "Unit 2: Monera, Protoctista and Fungi",
   "blurb": "Three kingdoms of living things: bacteria, protozoa and algae, and fungi."
+ },
+ {
+  "id": "unit3",
+  "file": "unit3.json",
+  "title": "Unit 3: Plants",
+  "blurb": "How plants live: organs, nutrition, interaction, reproduction, and the four groups (mosses, ferns, gymnosperms, angiosperms)."
  }
 ]
