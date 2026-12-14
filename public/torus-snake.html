@@ -45,14 +45,15 @@ const mi=(d)=>{d=Math.abs(d)%TAU;return d>Math.PI?TAU-d:d};
 const D=(a,b)=>MAPSTRAIGHT?Math.hypot(mi(a[0]-b[0])*TR,mi(a[1]-b[1])*Tr):dist(P3(a[0],a[1]),P3(b[0],b[1]));
 
 /* ---------- teacup: the same (u,v) surface, re-embedded as a cup with a handle ----------
-   Cup frame: z is up, the handle points along +x. The torus is stood up in the xz-plane (TROT) so it can blend into the cup.
-   u in [-UH/2, UH/2] is the handle tube; the rest of u sweeps the cup body (a sphere with two holes where the handle joins).
-   The cup body is a surface of revolution; its sphere is charted as the complex plane w = tan(pi s/2) e^{i psi}, and
-   zeta = (w - wA)/(w - wB) turns "sphere minus the two joins" into a cylinder: log|zeta| runs along u, arg zeta around v. */
-const TROT=(p)=>[p[0],-p[2],p[1]],TINV=(q)=>[q[0],q[2],-q[1]];
+   The cup stands on the doughnut's own axis. Its far side (u = pi) swells into the cup body: the top of the doughnut there,
+   (pi, pi/2), becomes the floor inside the cup, and the bottom, (pi, -pi/2), becomes the base underneath. The near side (u = 0)
+   becomes the handle. The body is a sphere with two holes (where the handle joins); the doughnut's far side is a cylinder.
+   Cylinder (t, theta) -> a shear and a twist that move the two poles into place -> zeta = e^(t + i theta) -> a Moebius map
+   w(zeta) that sends the cylinder's ends to the two handle joins -> the cup's own coordinates s (up the profile) and psi (round the axis). */
+const TROT=(p)=>p,TINV=(q)=>q;
 const CUP=(()=>{
   // profile (r,z) from outer-bottom centre, up the outside, over the rim, down the inside, to inner-bottom centre
-  const z0=-0.62,z1=0.6,wt=0.075,bt=0.11,ro=(z)=>0.47+0.27*Math.pow((z-z0)/(z1-z0),1.4);
+  const z0=-0.62,z1=0.6,wt=0.075,bt=0.11,ro=(z)=>0.47+0.27*Math.pow((z-z0)/(z1-z0),1.4),XC=-0.72;
   let pr=[[0,z0],[0.3,z0],[ro(z0)-0.02,z0]];
   for(let i=0;i<=40;i++){const z=z0+0.02+(z1-z0-0.02)*i/40;pr.push([ro(z),z])}
   for(let i=1;i<12;i++){const a=Math.PI*i/12,c=ro(z1)-wt/2;pr.push([c+wt/2*Math.cos(a),z1+wt/2*Math.sin(a)])}
@@ -63,70 +64,86 @@ const CUP=(()=>{
   const cl=[0];for(let i=1;i<pr.length;i++)cl.push(cl[i-1]+Math.hypot(pr[i][0]-pr[i-1][0],pr[i][1]-pr[i-1][1]));
   const LEN=cl[cl.length-1];
   const prof=(s)=>{const L=Math.max(0,Math.min(1,s))*LEN;let lo=0,hi=cl.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cl[m]<L)lo=m;else hi=m}const f=(L-cl[lo])/((cl[hi]-cl[lo])||1);return[pr[lo][0]+(pr[hi][0]-pr[lo][0])*f,pr[lo][1]+(pr[hi][1]-pr[lo][1])*f]};
-  const sAt=(z)=>{let best=0,bd=1e9;for(let i=0;i<=2000;i++){const s=i/2000*0.45,p=prof(s);if(Math.abs(p[1]-z)<bd){bd=Math.abs(p[1]-z);best=s}}return best};
-  const zA=0.3,zB=-0.3,sA=sAt(zA),sB=sAt(zB),wA=Math.tan(Math.PI*sA/2),wB=Math.tan(Math.PI*sB/2);
-  const pA=prof(sA),pB=prof(sB),A3=[pA[0],0,pA[1]],B3=[pB[0],0,pB[1]];
-  const body=(t,th)=>{const e=Math.exp(t),zr=e*Math.cos(th),zi=e*Math.sin(th);
-    const nr=wA-zr*wB,ni=-zi*wB,dr=1-zr,di=-zi,dd=dr*dr+di*di||1e-12,wr=(nr*dr+ni*di)/dd,wi=(ni*dr-nr*di)/dd;
-    const s=2/Math.PI*Math.atan(Math.hypot(wr,wi)),ps=Math.atan2(wi,wr),p=prof(s);return[p[0]*Math.cos(ps),p[0]*Math.sin(ps),p[1]]};
-  const solveL=(sg,c3,target)=>{let lo=0.3,hi=9;for(let i=0;i<40;i++){const L=(lo+hi)/2;let m=0;for(let k=0;k<24;k++)m+=dist(body(sg*L,k/24*TAU),c3);m/=24;if(m>target)lo=L;else hi=L}return(lo+hi)/2};
+  const sFind=(z,lo,hi)=>{let best=lo,bd=1e9;for(let i=0;i<=3000;i++){const s=lo+(hi-lo)*i/3000,p=prof(s);if(Math.abs(p[1]-z)<bd){bd=Math.abs(p[1]-z);best=s}}return best};
+  let sRim=0.5;{let tz=-9;for(let i=0;i<=2000;i++){const s=0.3+0.4*i/2000,pz=prof(s)[1];if(pz>tz){tz=pz;sRim=s}}}
+  const sBo=sFind(z0+0.05,0,0.4),sBi=sFind(z0+bt+0.05,0.6,1);   // where the outer and inner bottoms meet the walls
+  const zA=0.3,zB=-0.3,sA=sFind(zA,0,0.45),sB=sFind(zB,0,0.45),wA=Math.tan(Math.PI*sA/2),wB=Math.tan(Math.PI*sB/2);
+  const pA=prof(sA),pB=prof(sB),A3=[pA[0]+XC,0,pA[1]],B3=[pB[0]+XC,0,pB[1]];
+  let CONJ=1;
+  const cpt=(s,ps)=>{const p=prof(s);return[p[0]*Math.cos(ps)+XC,p[0]*Math.sin(ps),p[1]]};
+  const c=Math.log(wA/wB)/2,k=-Math.exp(c),BW=0.55;
+  const bump=(t)=>Math.exp(-t*t/(2*BW*BW)),tw=(t)=>Math.PI/2*(t/c)*Math.exp((1-(t/c)*(t/c))/2);
+  const fwdC=(t,th)=>{const t1=t-c*Math.sin(th)*bump(t);return[t1,th+tw(t1)]};          // shear, then twist
+  const unC=(t1,th1)=>{const th=th1-tw(t1);let t=t1;for(let i=0;i<40;i++){const b=bump(t),g=t-c*Math.sin(th)*b-t1,dg=1+c*Math.sin(th)*b*t/(BW*BW);t-=g/dg}return[t,th]};
+  const toSP=(t1,th1)=>{const e=Math.exp(t1),zr=e*Math.cos(th1),zi=e*Math.sin(th1),nr=wA+wB*k*zr,ni=wB*k*zi,dr=1+k*zr,di=k*zi,dd=dr*dr+di*di;
+    if(dd<1e-16)return[1,0];const wr=(nr*dr+ni*di)/dd,wi=(ni*dr-nr*di)/dd;return[2/Math.PI*Math.atan(Math.hypot(wr,wi)),CONJ*Math.atan2(wi,wr)]};
+  const fromSP=(s,ps)=>{if(s>1-1e-9)return[-c,0];const rho=Math.tan(Math.PI*s/2),wr=rho*Math.cos(CONJ*ps),wi=rho*Math.sin(CONJ*ps),
+    nr=wA-wr,ni=-wi,dr=k*(wr-wB),di=k*wi,dd=dr*dr+di*di,zr=(nr*dr+ni*di)/dd,zi=(ni*dr-nr*di)/dd;return[Math.log(Math.hypot(zr,zi)),Math.atan2(zi,zr)]};
+  const bodySP=(t,th)=>{const f=fwdC(t,th);return toSP(f[0],f[1])};
+  const bodyPt=(t,th)=>{const sp=bodySP(t,th);return cpt(sp[0],sp[1])};
+  const solveL=(sg,c3,target)=>{let lo=0.3,hi=9;for(let i=0;i<40;i++){const L=(lo+hi)/2;let m=0;for(let q=0;q<24;q++)m+=dist(bodyPt(sg*L,q/24*TAU),c3);m/=24;if(m>target)lo=L;else hi=L}return(lo+hi)/2};
   const HT=0.085,LA=solveL(-1,A3,HT),LB=solveL(1,B3,HT);
-  const UH=TAU*0.3,AS=2.6,HO=0.44;
-  const rotY=(o,a)=>{const c=Math.cos(a),s=Math.sin(a);return[o[0]*c-o[2]*s,o[1],o[0]*s+o[2]*c]};
-  const point=(u,th)=>{let uu=wrap(u+Math.PI)-Math.PI;
-    if(Math.abs(uu)<=UH/2){const tau=0.5-uu/UH,b=tau*tau*(3-2*tau),P=Math.PI*tau,
-        g=[A3[0]+(B3[0]-A3[0])*tau+HO*Math.sin(P),0,(A3[2]+B3[2])/2+(A3[2]-B3[2])/2*Math.cos(P)],
+  const UH=TAU*0.3,AS=2.2,HO=0.44;
+  const sig2t=(sg)=>sg<0?-LA*Math.sinh(-AS*sg)/Math.sinh(AS):LB*Math.sinh(AS*sg)/Math.sinh(AS);
+  const t2sig=(t)=>t<0?-Math.asinh(-t/LA*Math.sinh(AS))/AS:Math.asinh(t/LB*Math.sinh(AS))/AS;
+  const rotY=(o,a)=>{const cc=Math.cos(a),ss=Math.sin(a);return[o[0]*cc-o[2]*ss,o[1],o[0]*ss+o[2]*cc]};
+  const handleCore=(tau)=>{const P=Math.PI*tau;return[A3[0]+(B3[0]-A3[0])*tau+HO*Math.sin(P),0,(A3[2]+B3[2])/2+(A3[2]-B3[2])/2*Math.cos(P)]};
+  const point=(ur,th)=>{let uu=wrap(ur+Math.PI)-Math.PI;
+    if(Math.abs(uu)<=UH/2){const tau=0.5-uu/UH,b=tau*tau*(3-2*tau),P=Math.PI*tau,g=handleCore(tau),
         al=Math.atan2(-(A3[2]-B3[2])/2*Math.PI*Math.sin(P),(B3[0]-A3[0])+HO*Math.PI*Math.cos(P)),
-        oa=body(-LA,th),ob=body(LB,th),o1=[oa[0]-A3[0],oa[1],oa[2]-A3[2]],o2=rotY([ob[0]-B3[0],ob[1],ob[2]-B3[2]],Math.PI),
+        oa=bodyPt(-LA,th),ob=bodyPt(LB,th),o1=[oa[0]-A3[0],oa[1],oa[2]-A3[2]],o2=rotY([ob[0]-B3[0],ob[1],ob[2]-B3[2]],Math.PI),
         o=rotY([o1[0]*(1-b)+o2[0]*b,o1[1]*(1-b)+o2[1]*b,o1[2]*(1-b)+o2[2]*b],al);
       return[g[0]+o[0],g[1]+o[1],g[2]+o[2]]}
-    if(uu<0)uu+=TAU;const sn=-1+2*(uu-UH/2)/(TAU-UH),t=sn<0?-LA*Math.sinh(-AS*sn)/Math.sinh(AS):LB*Math.sinh(AS*sn)/Math.sinh(AS);
-    return body(t,th)};
-  const NU=480,NV=120,XS=-0.2;
-  const build=(sg,ph)=>{const G=new Float32Array(NU*NV*3);for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const p=point(i/NU*TAU,sg*j/NV*TAU+ph),k=3*(i*NV+j);G[k]=p[0]+XS;G[k+1]=p[1];G[k+2]=p[2]}return G};
-  const normals=(G)=>{const N=new Float32Array(NU*NV*3),g=(i,j)=>{const k=3*(((i+NU)%NU)*NV+((j+NV)%NV));return[G[k],G[k+1],G[k+2]]};
-    for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=g(i+1,j),b=g(i-1,j),c=g(i,j+1),d=g(i,j-1),n=cross([a[0]-b[0],a[1]-b[1],a[2]-b[2]],[c[0]-d[0],c[1]-d[1],c[2]-d[2]]),l=Math.hypot(...n)||1,k=3*(i*NV+j);N[k]=n[0]/l;N[k+1]=n[1]/l;N[k+2]=n[2]/l}return N};
+    if(uu<0)uu+=TAU;return bodyPt(sig2t(-1+2*(uu-UH/2)/(TAU-UH)),th)};
   // orientation: at the middle of the handle the normal must point away from the handle's core, like the torus normal does
-  let sg=1;{const G=build(1,0),N=normals(G),j=NV/4,k=3*j,gc=[A3[0]+(B3[0]-A3[0])/2+HO+XS,0,(A3[2]+B3[2])/2];if((G[k]-gc[0])*N[k]+(G[k+1]-gc[1])*N[k+1]+(G[k+2]-gc[2])*N[k+2]<0)sg=-1}
-  // phase: pick the twist of v that moves points least between the stood-up torus and the cup, for a calmer morph
-  let ph=0,bestD=1e18;for(let q=0;q<16;q++){const p0=q/16*TAU;let d=0;for(let i=0;i<NU;i+=12)for(let j=0;j<NV;j+=6){const u=i/NU*TAU,vv=j/NV*TAU,a=point(u,sg*vv+p0),b=TROT(P3(u,vv));d+=(a[0]+XS-b[0]*0.8)**2+(a[1]-b[1]*0.8)**2+(a[2]-b[2]*0.8)**2}if(d<bestD){bestD=d;ph=p0}}
-  // even out the surface: rows of u get cup area in proportion to their size, and each loop's points are spread by arclength,
-  // so the snake (which still moves by the doughnut's rules) travels at a steady pace all over the cup
-  const RS=1440,RT=240,raw=new Float32Array(RS*RT*3);
-  for(let i=0;i<RS;i++)for(let j=0;j<RT;j++){const p=point(i/RS*TAU,sg*j/RT*TAU+ph),k=3*(i*RT+j);raw[k]=p[0]+XS;raw[k+1]=p[1];raw[k+2]=p[2]}
-  const rp=(i,j)=>{const k=3*(((i%RS)+RS)%RS*RT+((j%RT)+RT)%RT);return[raw[k],raw[k+1],raw[k+2]]};
-  const ar=new Float64Array(RS);let AT=0;for(let i=0;i<RS;i++){let a=0;for(let j=0;j<RT;j++){const p=rp(i,j);a+=dist(p,rp(i+1,j))*dist(p,rp(i,j+1))}ar[i]=a;AT+=a}
-  const cumA=new Float64Array(RS+1);for(let i=0;i<RS;i++)cumA[i+1]=cumA[i]+0.8*ar[i]/AT+0.2/RS;   // mostly by area, a little uniform so the thin handle isn't starved
-  const G=new Float32Array(NU*NV*3),row=new Array(RT);
-  for(let k=0;k<NU;k++){const target=k/NU*cumA[RS];let i=0;while(i<RS-1&&cumA[i+1]<target)i++;const f=(target-cumA[i])/((cumA[i+1]-cumA[i])||1);
-    for(let j=0;j<RT;j++){const a=rp(i,j),b=rp(i+1,j);row[j]=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
-    const cl=[0];for(let j=0;j<RT;j++)cl.push(cl[j]+dist(row[j],row[(j+1)%RT]));const tot=cl[RT];
-    let jj=0;for(let m=0;m<NV;m++){const tg=0.85*m/NV*tot+0.15*cl[Math.round(m/NV*RT)];while(jj<RT-1&&cl[jj+1]<tg)jj++;const g=(tg-cl[jj])/((cl[jj+1]-cl[jj])||1),a=row[jj],b=row[(jj+1)%RT],o=3*(k*NV+m);
-      G[o]=a[0]+(b[0]-a[0])*g;G[o+1]=a[1]+(b[1]-a[1])*g;G[o+2]=a[2]+(b[2]-a[2])*g}}
-  const N=normals(G);
+  {const e=1e-3,th=1.0,p=point(0,th),a=point(e,th),b=point(-e,th),cc=point(0,th+e),d=point(0,th-e),n=cross([a[0]-b[0],a[1]-b[1],a[2]-b[2]],[cc[0]-d[0],cc[1]-d[1],cc[2]-d[2]]),g=handleCore(0.5);
+   if(dot(n,[p[0]-g[0],p[1]-g[1],p[2]-g[2]])<0)CONJ=-1}
+  // even out the pace. Across the doughnut (u): rows get cup area in proportion to their size, separately on each half so u = pi stays
+  // the middle of the cup. Round the tube (v): points are spread by length along each loop, in four quarters, so v = 0, pi/2, pi and
+  // 3pi/2 stay put (and with them the two poles at u = pi).
+  const RS=960,RQ=48,RT=4*RQ,rowArea=new Float64Array(RS),QT=new Float32Array(RS*4*(RQ+1));
+  {const rowPts=(i)=>{const row=[];for(let j=0;j<RT;j++)row.push(point(i/RS*TAU,j/RT*TAU));return row};let prev=rowPts(0);
+   for(let i=0;i<RS;i++){const row=prev,next=rowPts(i+1);let a=0;for(let j=0;j<RT;j++)a+=dist(row[j],next[j])*dist(row[j],row[(j+1)%RT]);rowArea[i]=a;
+     for(let q=0;q<4;q++){const o=(i*4+q)*(RQ+1);let L=0;QT[o]=0;for(let k=0;k<RQ;k++){L+=dist(row[q*RQ+k],row[(q*RQ+k+1)%RT]);QT[o+k+1]=L}for(let k=0;k<=RQ;k++)QT[o+k]=0.8*QT[o+k]/(L||1)+0.2*k/RQ}
+     prev=next}}
+  const half=(i0)=>{const n=RS/2,cum=new Float64Array(n+1);let tot=0;for(let i=0;i<n;i++)tot+=rowArea[i0+i];for(let i=0;i<n;i++)cum[i+1]=cum[i]+0.8*rowArea[i0+i]/tot+0.2/n;return cum};
+  const H1=half(0),H2=half(RS/2);
+  const r2g=(ur)=>{ur=wrap(ur);const H=ur<Math.PI?H1:H2,base=ur<Math.PI?0:Math.PI,x=(ur-base)/Math.PI*(RS/2),i=Math.min(RS/2-1,Math.floor(x)),f=x-i;return base+(H[i]+(H[i+1]-H[i])*f)*Math.PI};
+  const g2r=(ug)=>{ug=wrap(ug);const H=ug<Math.PI?H1:H2,base=ug<Math.PI?0:Math.PI,tg=(ug-base)/Math.PI;let lo=0,hi=RS/2;while(hi-lo>1){const m=(lo+hi)>>1;if(H[m]<tg)lo=m;else hi=m}const f=(tg-H[lo])/((H[hi]-H[lo])||1);return base+(lo+f)/(RS/2)*Math.PI};
+  const qtab=(ur,q)=>{const x=wrap(ur)/TAU*RS,i=Math.floor(x)%RS,f=x-Math.floor(x),i1=(i+1)%RS,o0=(i*4+q)*(RQ+1),o1=(i1*4+q)*(RQ+1),t=new Float64Array(RQ+1);for(let k=0;k<=RQ;k++)t[k]=QT[o0+k]*(1-f)+QT[o1+k]*f;return t};
+  const rv2gv=(ur,vr)=>{vr=wrap(vr);const q=Math.min(3,Math.floor(vr/(Math.PI/2))),t=qtab(ur,q),x=(vr-q*Math.PI/2)/(Math.PI/2)*RQ,k=Math.min(RQ-1,Math.floor(x)),f=x-k;return q*Math.PI/2+(t[k]+(t[k+1]-t[k])*f)*Math.PI/2};
+  const gv2rv=(ur,vg)=>{vg=wrap(vg);const q=Math.min(3,Math.floor(vg/(Math.PI/2))),t=qtab(ur,q),tg=(vg-q*Math.PI/2)/(Math.PI/2);let lo=0,hi=RQ;while(hi-lo>1){const m=(lo+hi)>>1;if(t[m]<tg)lo=m;else hi=m}const f=(tg-t[lo])/((t[hi]-t[lo])||1);return q*Math.PI/2+(lo+f)/RQ*Math.PI/2};
+  const NU=480,NV=120,G=new Float32Array(NU*NV*3);
+  for(let i=0;i<NU;i++){const ur=g2r(i/NU*TAU);for(let j=0;j<NV;j++){const p=point(ur,gv2rv(ur,j/NV*TAU)),o=3*(i*NV+j);G[o]=p[0];G[o+1]=p[1];G[o+2]=p[2]}}
+  const N=new Float32Array(NU*NV*3);{const g=(i,j)=>{const o=3*(((i+NU)%NU)*NV+((j+NV)%NV));return[G[o],G[o+1],G[o+2]]};
+    for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=g(i+1,j),b=g(i-1,j),cc=g(i,j+1),d=g(i,j-1),n=cross([a[0]-b[0],a[1]-b[1],a[2]-b[2]],[cc[0]-d[0],cc[1]-d[1],cc[2]-d[2]]),l=Math.hypot(...n)||1,o=3*(i*NV+j);N[o]=n[0]/l;N[o+1]=n[1]/l;N[o+2]=n[2]/l}}
   const samp=(A,u,v)=>{const x=wrap(u)/TAU*NU,y=wrap(v)/TAU*NV,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,i0=i%NU,i1=(i+1)%NU,j0=j%NV,j1=(j+1)%NV,
     k00=3*(i0*NV+j0),k10=3*(i1*NV+j0),k01=3*(i0*NV+j1),k11=3*(i1*NV+j1),o=[0,0,0];
-    for(let c=0;c<3;c++)o[c]=(A[k00+c]*(1-fx)+A[k10+c]*fx)*(1-fy)+(A[k01+c]*(1-fx)+A[k11+c]*fx)*fy;return o};
-  // decorative glass rings on the true cup outline (horizontal circles on the outside, over the rim, inside), with normals for back-face dimming
-  const rings=[];const ring=(sv)=>{const p=prof(sv),q=prof(sv+0.002),dr=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dr,dz)||1,pts=[],nr=[];
-    for(let i=0;i<=128;i++){const a=i/128*TAU,c=Math.cos(a),s2=Math.sin(a);pts.push([p[0]*c+XS,p[0]*s2,p[1]]);nr.push([dz/l*c,dz/l*s2,-dr/l])}rings.push({pts,nr})};
-  const sZ=(z,lo,hi)=>{let best=lo,bd=1e9;for(let i=0;i<=1500;i++){const sv=lo+(hi-lo)*i/1500,pz=prof(sv)[1];if(Math.abs(pz-z)<bd){bd=Math.abs(pz-z);best=sv}}return best};
-  for(const z of[-0.6,-0.45,-0.15,0.15,0.45])ring(sZ(z,0.02,0.5));
-  {let top=0.3,tz=-9;for(let i=0;i<=1000;i++){const sv=0.3+0.4*i/1000,pz=prof(sv)[1];if(pz>tz){tz=pz;top=sv}}ring(top)}
-  for(const z of[0.3,-0.2])ring(sZ(z,0.55,0.98));
-  return{rings,P:(u,v)=>samp(G,u,v),N:(u,v)=>{const n=samp(N,u,v),l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]}};
+    for(let q=0;q<3;q++)o[q]=(A[k00+q]*(1-fx)+A[k10+q]*fx)*(1-fy)+(A[k01+q]*(1-fx)+A[k11+q]*fx)*fy;return o};
+  // from the cup's own coordinates back to the game's (u,v); points inside a handle join are pulled to its edge
+  const inv=(s,ps)=>{const z=fromSP(s,ps),tt=unC(z[0],z[1]);let sg=t2sig(tt[0]);sg=Math.max(-1,Math.min(1,sg));const ur=UH/2+(sg+1)*(TAU-UH)/2;return[r2g(ur),rv2gv(ur,tt[1])]};
+  // the cup's own grid: rings (s) and lines round the axis (psi) on the body, rings and stripes on the handle
+  const NSr=48,NPs=40,NHu=20,NHv=16,body=[],handle=[];
+  for(let i=0;i<=NSr;i++){const row=[];for(let j=0;j<=NPs;j++){const s=i/NSr,ps=j/NPs*TAU;row.push(inv(s,ps))}body.push(row)}
+  const bodyMid=[];for(let i=0;i<NSr;i++){const row=[];for(let j=0;j<NPs;j++)row.push(inv((i+0.5)/NSr,(j+0.5)/NPs*TAU));bodyMid.push(row)}
+  for(let i=0;i<=NHu;i++){const row=[],ur=-UH/2+UH*i/NHu;for(let j=0;j<=NHv;j++)row.push([r2g(ur),rv2gv(ur,j/NHv*TAU)]);handle.push(row)}
+  const where=(ug,vg)=>{const ur=g2r(ug),uu=wrap(ur+Math.PI)-Math.PI;if(Math.abs(uu)<=UH/2)return'handle';const sp=bodySP(sig2t(-1+2*((uu<0?uu+TAU:uu)-UH/2)/(TAU-UH)),gv2rv(ur,vg));return sp[0]>sRim?'inside':'outside'};
+  let mn=[9,9,9],mx=[-9,-9,-9];for(let q=0;q<G.length;q+=3)for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],G[q+a]);mx[a]=Math.max(mx[a],G[q+a])}
+  return{P:(u,v)=>samp(G,u,v),N:(u,v)=>{const n=samp(N,u,v),l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]},inv,where,
+    grid:{body,bodyMid,handle,NSr,NPs,NHu,NHv,sRim,sBo,sBi,sIce:(sBo+sRim)/2},centre:[(mn[0]+mx[0])/2,0,(mn[2]+mx[2])/2],axis:XC,
+    _dbg:{poleIn:inv(1,0),poleOut:inv(0,0),CONJ,LA,LB}};
 })();
 let Craw=0,Ct=0,C=0;                                        // teacup morph: 0 = torus, 1 = teacup
 const TS=0.8;                                               // torus is shrunk a little while it blends, to match the cup's size
-const E3=(a,b)=>{const t=TROT(P3(a,b)),c=CUP.P(a,b),k=1-C*(1-TS);return[t[0]*k*(1-C)+c[0]*C,t[1]*k*(1-C)+c[1]*C,t[2]*k*(1-C)+c[2]*C]};
-const EN=(a,b)=>{const t=TROT(NN(a,b)),c=CUP.N(a,b),n=[t[0]*(1-C)+c[0]*C,t[1]*(1-C)+c[1]*C,t[2]*(1-C)+c[2]*C],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
-/* cup camera: orbits the cup, turning to face the surface where the head is */
-let V2={az:-0.6,el:0.35,R:[0,1,0],U:[0,0,1],F:[1,0,0],sc:1};
+const E3=(a,b)=>{const t=P3(a,b),c=CUP.P(a,b),k=1-C*(1-TS);return[t[0]*k*(1-C)+c[0]*C,t[1]*k*(1-C)+c[1]*C,t[2]*k*(1-C)+c[2]*C]};
+const EN=(a,b)=>{const t=NN(a,b),c=CUP.N(a,b),n=[t[0]*(1-C)+c[0]*C,t[1]*(1-C)+c[1]*C,t[2]*(1-C)+c[2]*C],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
+/* cup camera: orbits the cup to the side the head is on; when the head is inside the cup it rises and looks down over the rim */
+let V2={az:-0.6,el:0.42,R:[0,1,0],U:[0,0,1],F:[1,0,0],sc:1,c:CUP.centre};
 function setV2(){const ca=Math.cos(V2.az),sa=Math.sin(V2.az),ce=Math.cos(V2.el),se=Math.sin(V2.el);V2.F=[ce*ca,ce*sa,se];V2.R=[-sa,ca,0];V2.U=cross(V2.F,V2.R);V2.sc=Math.min(W,H)*0.34}
-function aimV2(dt,snap){const p=CUP.P(u,v),h=Math.hypot(p[0]+0.2,p[1]),k=snap?1:Math.min(1,dt*0.6);   // drift round to the side the head is on
-  if(h>0.25){const az=Math.atan2(p[1],p[0]+0.2)-1.15;V2.az+=(((az-V2.az)%TAU+TAU*1.5)%TAU-Math.PI)*k}
-  V2.el=0.42;setV2()}
-const view2=(q)=>[dot(q,V2.R),dot(q,V2.U),dot(q,V2.F)];
+function aimV2(dt,snap){const p=CUP.P(u,v),wh=CUP.where(u,v),k=snap?1:Math.min(1,dt*0.8),ax=CUP.axis,hz=Math.atan2(p[1],p[0]-ax),h=Math.hypot(p[0]-ax,p[1]);
+  const n=CUP.N(u,v);let az=V2.az,el=0.42;if(wh==='inside'){el=1.0;if(h>0.12)az=hz+Math.PI-0.5}else{if(h>0.12)az=hz-1.1;if(n[2]<-0.5)el=-0.75}   // underneath: look up at the base
+  V2.az+=(((az-V2.az)%TAU+TAU*1.5)%TAU-Math.PI)*k;V2.el+=(el-V2.el)*k;setV2()}
+const view2=(q)=>{const d=[q[0]-V2.c[0],q[1]-V2.c[1],q[2]-V2.c[2]];return[dot(d,V2.R),dot(d,V2.U),dot(d,V2.F)]};
 const sx2=(w)=>W/2+w[0]*V2.sc,sy2=(w)=>H*0.53-w[1]*V2.sc;
 
 /* ---------- game state ---------- */
@@ -244,18 +261,45 @@ function donutScene(items,fp,pulse){ // tiles, snake segments and food all sorte
   for(const it of items)if(it.p.f)L.push({z:it.p.z+bias,f:()=>seg1(it,items,false,0,0)});
   if(fp.f)L.push({z:fp.z+bias,f:()=>foodAt(fp,false,pulse,0,0)});
   L.sort((a,b)=>a.z-b.z);for(const e of L)e.f()}
+/* ---------- glass cup: the cup's own grid (a bullseye on each bottom, rings and upright lines on the walls), tinted warm inside and cool outside ---------- */
+const sdu=(d)=>((d+Math.PI)%TAU+TAU)%TAU-Math.PI;
+function cupTile(c,inside,front,ring,mer,al){cx.beginPath();cx.moveTo(c[0].X,c[0].Y);for(let q=1;q<4;q++)cx.lineTo(c[q].X,c[q].Y);cx.closePath();
+  cx.fillStyle=inside?`rgba(255,176,96,${(front?0.2:0.07)*al})`:`rgba(96,200,224,${(front?0.15:0.05)*al})`;cx.fill();
+  if(ring||mer){cx.strokeStyle=inside?`rgba(255,210,160,${(front?0.85:0.22)*al})`:`rgba(165,232,246,${(front?0.8:0.2)*al})`;cx.lineWidth=front?1.3:0.9;cx.beginPath();
+    if(ring){cx.moveTo(c[0].X,c[0].Y);cx.lineTo(c[3].X,c[3].Y)}if(mer){cx.moveTo(c[0].X,c[0].Y);cx.lineTo(c[1].X,c[1].Y)}cx.stroke()}}
+const SPR=['#ff4d6d','#ffd23f','#3bceac','#5aa9ff','#ffffff','#ff9f1c','#b388ff'];
+function mugTile(c,n,iced,h){const d=Math.max(0,dot(n,LIT)),sh=0.42+0.58*d,hv=[LIT[0],LIT[1],LIT[2]+1],hl=Math.hypot(...hv),sp=Math.pow(Math.max(0,dot(n,hv.map((x)=>x/hl))),iced?40:14)*(iced?0.55:0.18),
+    base=iced?[246,150,196]:[214,150,86],col=`rgb(${base.map((x)=>Math.round(Math.min(255,x*sh+255*sp)))})`;
+  cx.beginPath();cx.moveTo(c[0].X,c[0].Y);for(let q=1;q<4;q++)cx.lineTo(c[q].X,c[q].Y);cx.closePath();cx.fillStyle=col;cx.fill();cx.strokeStyle=col;cx.lineWidth=0.9;cx.stroke();
+  if(iced&&h<0.4){const a=0.3+h,b=a+0.3,P=(t,k)=>[c[0].X+(c[2].X-c[0].X)*t*k+(c[1].X-c[0].X)*t*(1-k),c[0].Y+(c[2].Y-c[0].Y)*t*k+(c[1].Y-c[0].Y)*t*(1-k)],k=h*2.5,p0=P(a,k),p1=P(b,1-k);
+    cx.strokeStyle=SPR[Math.floor(h*70)%SPR.length];cx.lineCap='round';cx.lineWidth=Math.max(1.4,scl()*0.02);cx.beginPath();cx.moveTo(p0[0],p0[1]);cx.lineTo(p1[0],p1[1]);cx.stroke()}}
+function cupScene(items,fp,pulse,mug){const g=CUP.grid,L=[],al=Math.min(1,0.25+C);
+  const PB=g.body.map((r)=>r.map((q)=>proj(q[0],q[1]))),PH=g.handle.map((r)=>r.map((q)=>proj(q[0],q[1]))),far=(c)=>c.some((p)=>Math.abs(p.X-c[0].X)+Math.abs(p.Y-c[0].Y)>W*0.45);
+  for(let i=0;i<g.NSr;i++)for(let j=0;j<g.NPs;j++){const c=[PB[i][j],PB[i+1][j],PB[i+1][j+1],PB[i][j+1]];if(far(c))continue;const m=g.bodyMid[i][j],front=nView(m[0],m[1])[2]>0,s0=i/g.NSr;
+    if(mug){const n=nView(m[0],m[1]);if(n[2]<=0.02)continue;const sm=s0+0.5/g.NSr,ps=(j+0.5)/g.NPs*TAU,iced=sm<=g.sRim+0.02&&sm>g.sIce+0.025*Math.sin(7*ps)+0.012*Math.sin(17*ps+1),h=((i*7919+j*104729)%1000)/1000;
+      L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>mugTile(c,n,iced,h)});continue}
+    L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>cupTile(c,s0+0.5/g.NSr>g.sRim,front,i>0&&i%2===0,j%2===0&&s0>=g.sBo&&s0+1/g.NSr<=g.sBi+1e-9,al)})}
+  for(let i=0;i<g.NHu;i++)for(let j=0;j<g.NHv;j++){const c=[PH[i][j],PH[i+1][j],PH[i+1][j+1],PH[i][j+1]];if(far(c))continue;const a=g.handle[i][j],b=g.handle[i+1][j+1],mu=a[0]+sdu(b[0]-a[0])/2,mv=a[1]+sdu(b[1]-a[1])/2,nh=nView(mu,mv),front=nh[2]>0;
+    if(mug){if(nh[2]<=0.02)continue;L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>mugTile(c,nh,false,1)});continue}
+    L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>cupTile(c,false,front,i%2===0,j%2===0,al)})}
+  for(const it of items){if(mug&&!it.p.f)continue;L.push({z:it.p.z+0.03,f:()=>seg1(it,items,mug?false:isBack(it.p),0,0)})}
+  if(!mug||fp.f)L.push({z:fp.z+0.03,f:()=>foodAt(fp,mug?false:isBack(fp),pulse,0,0)});
+  L.sort((a,b)=>a.z-b.z);for(const e of L)e.f()}
+function cupLabel(){if(C<0.6||M>0.5)return;const wh=CUP.where(u,v),t=wh==='inside'?'☕ inside the cup':wh==='handle'?'on the handle':'outside the cup',a=Math.min(1,(C-0.6)/0.3)*(1-2*M);
+  cx.font='800 14px system-ui,sans-serif';cx.textAlign='center';const w=cx.measureText(t).width+28,x=W/2,y=H-34;cx.globalAlpha=a;
+  cx.fillStyle=wh==='inside'?'#3a2412':'#0b1a2c';cx.strokeStyle=wh==='inside'?'#ffb060':'#4fd1d9';cx.lineWidth=2;cx.beginPath();cx.roundRect(x-w/2,y-17,w,30,15);cx.fill();cx.stroke();
+  cx.fillStyle=wh==='inside'?'#ffd2a0':'#a5e8f6';cx.fillText(t,x,y+3);cx.globalAlpha=1}
 function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setView();setFlat();
   const gl=gridLines(),pulse=1+0.18*Math.sin(now/180),S=segs(),items=S.map((q,i)=>({i,p:proj(q[0],q[1]),S}));items.byIndex=items.slice();items.sort((a,b)=>a.p.z-b.p.z);
   const fp=proj(food[0],food[1]);
   const tiles=M>0.98?[-1,0,1]:[0];
-  if(DONUT&&M<0.98){donutScene(items,fp,pulse);if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}return}
+  if(!DONUT&&C>0.001&&M<0.98){const fade=(1-C)*(1-C);   // glass cup (or part-way there): the doughnut's grid fades as the cup's own grid takes over
+    if(fade>0.01){cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*fade})`;cx.stroke(gl.back);cx.lineWidth=1.2;cx.strokeStyle=`rgba(140,220,235,${0.42*fade})`;cx.stroke(gl.front)}
+    cupScene(items,fp,pulse);cupLabel();if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}return}
+  if(DONUT&&M<0.98){if(C>0.35)cupScene(items,fp,pulse,true);else donutScene(items,fp,pulse);cupLabel();if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}return}
   if(DONUT)for(const t of donutTiles())drawTile(t);
   cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)+0.0})`;cx.stroke(gl.back);
   cx.lineWidth=1.2;cx.strokeStyle=`rgba(140,220,235,${(0.42-0.22*M)*(1-0.35*C)})`;cx.stroke(gl.front);
-  if(C>0.6&&M<0.5){const al=(C-0.6)/0.4*(1-2*M),fr=new Path2D(),bk=new Path2D();
-    for(const rg of CUP.rings){let prev=null,pf=false;for(let i=0;i<rg.pts.length;i++){const q=rg.pts[i],w=view(TINV(q)),w2=view2(q),X=sx(w)*(1-C)+sx2(w2)*C,Y=sy(w)*(1-C)+sy2(w2)*C,f=dot(rg.nr[i],V2.F)>0;
-      if(prev){const pth=(f&&pf)?fr:bk;pth.moveTo(prev[0],prev[1]);pth.lineTo(X,Y)}prev=[X,Y];pf=f}}
-    cx.lineWidth=1;cx.strokeStyle=`rgba(200,240,255,${0.18*al})`;cx.stroke(bk);cx.lineWidth=2.2;cx.strokeStyle=`rgba(200,240,255,${0.6*al})`;cx.stroke(fr)}
   if(M>0.01){cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.strokeRect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fillRect(W/2-FW/2,H*0.5-FH/2,FW,FH)}
   cx.save();if(M>0.98){cx.beginPath();cx.rect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.clip()}
   for(const tx of tiles)for(const ty of tiles){const ox=tx*FW,oy=ty*FH;
@@ -308,8 +352,11 @@ function drawMini(r,now){const X=(a)=>r.x+wrap(a)/TAU*r.w,Y=(b)=>r.y+(1-wrap(b)/
   const arrow=(x,y,ang,n,col)=>{cx.save();cx.translate(x,y);cx.rotate(ang);cx.fillStyle=col;for(let k=0;k<n;k++){cx.beginPath();const o=(k-(n-1)/2)*9;cx.moveTo(o+5,0);cx.lineTo(o-4,-5);cx.lineTo(o-4,5);cx.closePath();cx.fill()}cx.restore()};
   arrow(r.x+r.w/2,r.y,0,1,'#ffd166');arrow(r.x+r.w/2,r.y+r.h,0,1,'#ffd166');arrow(r.x,r.y+r.h/2,-Math.PI/2,2,'#ff7eb6');arrow(r.x+r.w,r.y+r.h/2,-Math.PI/2,2,'#ff7eb6');
   cx.fillStyle='rgba(232,238,251,0.85)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText(r.w<480?'cut open: matching arrows are glued':'the same surface, cut open: edges with matching arrows are glued',r.x+r.w/2,r.y+r.h+18)}
+// on the cup, keep the head's speed steady: slow the clock where the cup stretches the doughnut in the direction of travel, speed it up where it squeezes
+function cupRate(){if(C<0.01)return 1;const e=0.004,k=TR+Tr*Math.cos(v),du=e*Math.cos(th)/(MAPSTRAIGHT?TR:k),dv=e*Math.sin(th)/Tr,p=CUP.P(u,v),q=CUP.P(u+du,v+dv),st=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])/e;
+  return 1/((1-C)+C*Math.max(0.25,Math.min(4,st/0.75)))}
 function frame(now){requestAnimationFrame(frame);
-  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/(speed*(1-0.4*C));while(acc>=per&&state==='running'){acc-=per;advance()}}
+  if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/(speed*(1-0.4*C)*cupRate());while(acc>=per&&state==='running'){acc-=per;advance()}}
   const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Craw+=Math.sign(Ct-Craw)*Math.min(Math.abs(Ct-Craw),dt/2.2);C=ease(Craw);if(C>0)aimV2(dt,false);
   render(now)}
 reset();requestAnimationFrame(frame);
