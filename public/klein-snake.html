@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Klein Snake</title>
+<style>
+html,body{margin:0;height:100%;background:#070b17;color:#e8eefb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 18px 0;font-weight:800;font-size:18px;pointer-events:none;letter-spacing:.04em}
+.hud span{opacity:.85}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:#070b17cc;padding:20px}
+#msg.hide{display:none}
+#msg h1{margin:0;font-size:clamp(2rem,8vw,3.4rem);letter-spacing:.02em}
+#msg p{margin:0;color:#9db0cf;max-width:38ch;line-height:1.45;justify-self:center}
+#msg b{display:inline-block;margin-top:8px;padding:12px 26px;border-radius:99px;background:#4fd1d9;color:#052a30;font-size:1.1rem;justify-self:center}
+.pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
+.pad i{width:84px;height:84px;border-radius:50%;border:2px solid #4fd1d966;background:#4fd1d91a;display:grid;place-content:center;font-style:normal;font-size:34px;color:#4fd1d9;opacity:.7}
+.pad i.on{background:#4fd1d955}
+#btns{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;max-width:70vw}
+#btns button{padding:9px 16px;border-radius:99px;border:2px solid #4fd1d9;background:#0b1a2c;color:#4fd1d9;font:800 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+@media (max-width:520px){#btns{max-width:96vw;gap:6px}#btns button{padding:6px 10px;font-size:12.5px}}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="sc">0</span><span id="bs"></span></div>
+<div id="btns"><button id="view"></button></div>
+<div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
+<div id="msg"><h1>Klein Snake</h1>
+<p>A snake on a Klein bottle: a doughnut-like surface where one pair of edges is glued with a flip. On the map, the top and bottom edges join as usual, but go off the right edge and you come back on the left, upside down.</p>
+<p>Watch the stripe down the snake's left side. After one trip across the flipped edge it's on the right: your snake has come back as its own mirror image. In 3D the bottle has to pass through itself to join up, because it can't be built in our space without crossing itself.</p>
+<p>← → or A D to steer · touch: hold left or right side · V switches between bottle, map or both · Space to pause</p><b>Tap or press Space to start</b></div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
+addEventListener('resize',resize);resize();
+const TAU=Math.PI*2,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const disc=(p,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],Math.max(0.5,r),0,7);cx.fill()};
+
+/* ---------- the square and its gluing ----------
+   The game lives on the unit square, with (x, 0) glued to (x, 1) as on a torus, but (0, y) glued to (1, 1 - y): the flip.
+   The snake is kept in one continuous copy of the square's unrolled plane; whenever its head leaves the square, the whole snake
+   is moved by one of the gluing moves (a: x+1 with y -> 1-y, or b: y+1) so the head is back inside. Move a is a reflection,
+   so it also mirrors the snake: that's what flips its stripe. */
+const A=(p,k)=>{let [x,y]=p;for(let i=0;i<Math.abs(k);i++){x+=Math.sign(k);y=1-y}return[x,y]};
+const reduce=(p)=>{let [x,y]=p;while(x>=1){x-=1;y=1-y}while(x<0){x+=1;y=1-y}y-=Math.floor(y);return[x,y]};
+function kd(p,q){p=reduce(p);q=reduce(q);let best=9;for(const k of[-1,0,1])for(const n of[-1,0,1]){const r=A(q,k);best=Math.min(best,Math.hypot(r[0]-p[0],r[1]+n-p[1]))}return best}
+
+/* ---------- the bottle: the classic Klein bottle shape (with its self-crossing), from the square ----------
+   u = pi x runs along the bottle, v = 2 pi y - pi/2 round the tube; K(pi, v) = K(0, pi - v), which is exactly the flipped gluing */
+function Kraw(u,v){const cu=Math.cos(u),su=Math.sin(u),cv2=Math.cos(v),sv=Math.sin(v),c2=cu*cu,c4=c2*c2,c6=c4*c2;
+  const x=-2/15*cu*(3*cv2-30*su+90*c4*su-60*c6*su+5*cu*cv2*su),
+        y=-1/15*su*(3*cv2-3*c2*cv2-48*c4*cv2+48*c6*cv2-60*su+5*cu*cv2*su-5*c2*cu*cv2*su-80*c4*cu*cv2*su+80*c6*cu*cv2*su),
+        z=2/15*(3+5*cu*su)*sv;
+  return[x,z,y-2.1]}                                   // stand it up: the bottle's long axis is vertical
+// spread the square evenly along the bottle's length, so the snake doesn't race through the long parts and crawl through the short ones
+const XG=(()=>{const n=512,cum=new Float64Array(n+1),e=1e-3;for(let i=0;i<n;i++){const u=Math.PI*(i+0.5)/n;let m=0;for(let j=0;j<24;j++){const v=TAU*j/24,a=Kraw(u+e,v),b=Kraw(u-e,v);m+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/(2*e)}cum[i+1]=cum[i]+m/24}
+  for(let i=0;i<=n;i++)cum[i]=0.85*cum[i]/cum[n]+0.15*i/n;
+  return(x)=>{let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<x)lo=m;else hi=m}return(lo+(x-cum[lo])/((cum[hi]-cum[lo])||1))/n}})();
+const KP=(p)=>{const r=reduce(p);return Kraw(Math.PI*XG(r[0]),TAU*r[1]-Math.PI/2)};
+const KN=(p)=>{const r=reduce(p),e=1e-4,u=Math.PI*XG(r[0]),v=TAU*r[1]-Math.PI/2,a=Kraw(u+e,v),b=Kraw(u-e,v),c=Kraw(u,v+e),d=Kraw(u,v-e),
+  n=cross([a[0]-b[0],a[1]-b[1],a[2]-b[2]],[c[0]-d[0],c[1]-d[1],c[2]-d[2]]),l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
+
+/* ---------- camera for the bottle: orbits round the upright bottle, turning towards the side the head is on ---------- */
+let CAM={az:-Math.PI/2+0.45,el:0.18,R:[1,0,0],U:[0,0,1],F:[0,-1,0]};
+function setCam(){const ca=Math.cos(CAM.az),sa=Math.sin(CAM.az),ce=Math.cos(CAM.el),se=Math.sin(CAM.el);CAM.F=[ce*ca,ce*sa,se];CAM.R=[-sa,ca,0];CAM.U=cross(CAM.F,CAM.R)}
+// mostly side-on, where the bottle's shape (and the neck passing through its side) shows best; sway a little towards whichever face the head is on
+function aimCam(dt){const p=KP(head()),side=p[1]>=0?1:-1,t=-Math.PI/2+0.45*side+0.25*Math.max(-1,Math.min(1,(p[0]-0.15)/1.5)),k=Math.min(1,dt*0.8);CAM.az+=(((t-CAM.az)%TAU+TAU*1.5)%TAU-Math.PI)*k;setCam()}
+setCam();
+let BV={x:0,y:0,w:1,h:1,sc:1},MP={x:0,y:0,s:1};           // where the bottle and the map are drawn
+const toB=(q)=>{const d=[q[0]-0.15,q[1],q[2]];return[BV.x+BV.w/2+dot(d,CAM.R)*BV.sc,BV.y+BV.h/2-dot(d,CAM.U)*BV.sc,dot(d,CAM.F)]};
+
+/* ---------- game state ---------- */
+const STEP=0.005,TURN=0.065,SEGK=6,BODY=0.017;
+let trail,th,len,food,score,best=+(localStorage.getItem('klein.best')||0),sps,state='ready',keyL=0,keyR=0,touchL=0,touchR=0,acc=0,last=0,flash=0,PAR=1,flips=0,flipNote=0,VIEW=localStorage.getItem('klein.view')||'both';
+const head=()=>trail[trail.length-1];
+function reset(){th=0.35;trail=[];for(let i=0;i<SEGK*8;i++)trail.push([0.25+i*STEP*Math.cos(th),0.3+i*STEP*Math.sin(th)]);len=8;score=0;sps=48;PAR=1;flips=0;flipNote=0;placeFood();
+  $('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
+function placeFood(){for(let t=0;t<200;t++){const f=[0.06+Math.random()*0.88,0.06+Math.random()*0.88];if(!trail.some((p,i)=>i%4===0&&kd(p,f)<0.08)){food=f;return}}food=[Math.random(),Math.random()]}
+function move(all,fn){for(let i=0;i<all.length;i++)all[i]=fn(all[i])}
+function stepOnce(s){th+=s*TURN;const h=head();let n=[h[0]+STEP*Math.cos(th),h[1]+STEP*Math.sin(th)];trail.push(n);
+  if(n[0]>=1||n[0]<0){const k=n[0]>=1?-1:1;move(trail,(p)=>A(p,k));th=-th;PAR=-PAR;flips++;flipNote=1.6}   // across the flipped edge: mirror everything
+  if(head()[1]>=1)move(trail,(p)=>[p[0],p[1]-1]);else if(head()[1]<0)move(trail,(p)=>[p[0],p[1]+1]);
+  const keep=len*SEGK+2;if(trail.length>keep)trail.splice(0,trail.length-keep);
+  if(kd(head(),food)<BODY+0.022){score++;len+=3;sps=Math.min(80,sps+1.2);flash=1;placeFood();$('sc').textContent=score}
+  for(let i=0;i<trail.length-SEGK*4;i+=2)if(kd(trail[i],head())<BODY*1.5){die();return}}
+function die(){state='dead';if(score>best){best=score;localStorage.setItem('klein.best',best)}$('bs').textContent=best?'best '+best:'';
+  $('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Game over · '+score;const ps=$('msg').querySelectorAll('p');ps[0].textContent=score>=best&&score>0?'New best!':'Best: '+best;
+  ps[1].textContent=flips?`Your snake crossed the flipped edge ${flips} time${flips>1?'s':''}${PAR<0?', and finished as its own mirror image.':', and finished the right way round.'}`:'';ps[2].textContent='';$('msg').querySelector('b').textContent='Tap or press Space to play again'}
+function start(){if(state==='running')return;if(state!=='paused')reset();state='running';$('msg').classList.add('hide');last=performance.now();acc=0}
+
+/* ---------- drawing ---------- */
+function bodyPts(){const T=trail,out=[];for(let i=T.length-1;i>=0;i-=SEGK)out.push(i);return out.slice(0,len+1)}
+function leftN(i){const T=trail,a=T[Math.max(0,i-1)],b=T[Math.min(T.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l*PAR,dx/l*PAR]}   // the stripe side: left, or right once mirrored
+function drawMap(r){const s=r.s,X=(p)=>r.x+p[0]*s,Y=(p)=>r.y+(1-p[1])*s,idx=bodyPts(),rad=BODY*s;
+  cx.save();cx.beginPath();cx.rect(r.x,r.y,s,s);cx.clip();cx.fillStyle='#0b1a2c';cx.fillRect(r.x,r.y,s,s);
+  cx.strokeStyle='rgba(120,200,215,0.2)';cx.lineWidth=1;cx.beginPath();for(let i=1;i<16;i++){const t=i/16;cx.moveTo(r.x+t*s,r.y);cx.lineTo(r.x+t*s,r.y+s);cx.moveTo(r.x,r.y+t*s);cx.lineTo(r.x+s,r.y+t*s)}cx.stroke();
+  const pulse=1+0.18*Math.sin(performance.now()/180);
+  for(const k of[-1,0,1])for(const n of[-1,0,1]){const g=(p)=>{const q=A(p,k);return[q[0],q[1]+n]};
+    const f=g(reduce(food));disc([X(f),Y(f)],rad*1.5*pulse,'#ffd16655');disc([X(f),Y(f)],rad*0.9*pulse,'#ffd166');
+    const C=idx.map((i)=>g(trail[i])),S=idx.map((i)=>{const ln=leftN(i),p=trail[i];return g([p[0]+ln[0]*BODY*0.55,p[1]+ln[1]*BODY*0.55])});
+    for(let j=C.length-1;j>=0;j--){const t=j/C.length;
+      if(j<C.length-1){cx.strokeStyle=`hsl(${150-60*t} 70% 42%)`;cx.lineWidth=rad*1.7;cx.lineCap='round';cx.beginPath();cx.moveTo(X(C[j]),Y(C[j]));cx.lineTo(X(C[j+1]),Y(C[j+1]));cx.stroke()}
+      disc([X(C[j]),Y(C[j])],rad*(j===0?1.25:1),`hsl(${150-60*t} 70% ${j%2?48:42}%)`)}
+    cx.strokeStyle='#ff4d8d';cx.lineWidth=Math.max(1.5,rad*0.45);cx.lineCap='round';cx.beginPath();S.forEach((p,j)=>{j?cx.lineTo(X(p),Y(p)):cx.moveTo(X(p),Y(p))});cx.stroke();
+    // eyes
+    const h0=C[0],h1=C[1]||C[0],dx=X(h0)-X(h1),dy=Y(h0)-Y(h1),dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl;
+    for(const sg of[-1,1]){const ex=X(h0)+ux*rad*0.45-uy*rad*0.55*sg,ey=Y(h0)+uy*rad*0.45+ux*rad*0.55*sg;disc([ex,ey],rad*0.42,'#fff');disc([ex+ux*rad*0.12,ey+uy*rad*0.12],rad*0.21,'#0a1c36')}}
+  cx.restore();
+  // frame with the gluing arrows: top and bottom match (single arrows), left and right point opposite ways (double arrows): the flip
+  cx.strokeStyle='#4fd1d9';cx.lineWidth=2;cx.strokeRect(r.x,r.y,s,s);
+  const arrow=(x,y,ang,n,col)=>{cx.save();cx.translate(x,y);cx.rotate(ang);cx.fillStyle=col;for(let k=0;k<n;k++){const o=(k-(n-1)/2)*10;cx.beginPath();cx.moveTo(o+6,0);cx.lineTo(o-5,-6);cx.lineTo(o-5,6);cx.closePath();cx.fill()}cx.restore()};
+  arrow(r.x+s/2,r.y,0,1,'#ffd166');arrow(r.x+s/2,r.y+s,0,1,'#ffd166');arrow(r.x,r.y+s/2,-Math.PI/2,2,'#ff7eb6');arrow(r.x+s,r.y+s/2,Math.PI/2,2,'#ff7eb6');
+  cx.fillStyle='rgba(232,238,251,0.85)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';
+  cx.fillText(s<360?'pink edges are glued with a flip':'top and bottom glue straight; the pink edges glue with a flip',r.x+s/2,r.y+s+20);
+  if(flipNote>0){cx.globalAlpha=Math.min(1,flipNote);cx.font='800 16px system-ui,sans-serif';cx.fillStyle='#ff7eb6';cx.fillText('flipped!',X(reduce(head())),Y(reduce(head()))-rad*3);cx.globalAlpha=1}}
+function drawBottle(){const nU=26,nV=16,segU=60,segV=96,fr=new Path2D(),bk=new Path2D();
+  const line=(pts)=>{let prev=null,pf=false;for(const p of pts){const q=toB(KP(p)),f=dot(KN(p),CAM.F)>0;if(prev){const P=(f&&pf)?fr:bk;P.moveTo(prev[0],prev[1]);P.lineTo(q[0],q[1])}prev=q;pf=f}};
+  for(let i=0;i<nU;i++){const x=i/nU,pts=[];for(let k=0;k<=segU;k++)pts.push([x,k/segU]);line(pts)}
+  for(let j=0;j<nV;j++){const y=j/nV,pts=[];for(let k=0;k<=segV;k++)pts.push([k/segV,y]);line(pts)}
+  cx.lineWidth=1;cx.strokeStyle='rgba(120,200,215,0.16)';cx.stroke(bk);
+  const idx=bodyPts(),items=idx.map((i,j)=>{const p=trail[i],q=toB(KP(p));return{j,q,f:dot(KN(p),CAM.F)>0}}),rad=BODY*BV.sc*3.3,pulse=1+0.18*Math.sin(performance.now()/180);
+  const fq=toB(KP(food)),ff=dot(KN(food),CAM.F)>0;
+  const drawItems=(front)=>{if(ff===front){cx.globalAlpha=front?1:0.45;disc(fq,rad*1.6*pulse,'#ffd16655');disc(fq,rad*0.95*pulse,'#ffd166');cx.globalAlpha=1}
+    for(let j=items.length-1;j>=0;j--){const it=items[j];if(it.f!==front)continue;const t=j/items.length;cx.globalAlpha=front?1:0.45;
+      const nb=items[j+1];if(nb&&Math.hypot(nb.q[0]-it.q[0],nb.q[1]-it.q[1])<rad*6){cx.strokeStyle=`hsl(${150-60*t} 70% 42%)`;cx.lineWidth=rad*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(it.q[0],it.q[1]);cx.lineTo(nb.q[0],nb.q[1]);cx.stroke()}
+      disc(it.q,rad*(j===0?1.3:1),`hsl(${150-60*t} 70% ${j%2?48:42}%)`);if(j===0){disc([it.q[0]-rad*0.4,it.q[1]-rad*0.35],rad*0.33,'#fff');disc([it.q[0]+rad*0.4,it.q[1]-rad*0.35],rad*0.33,'#fff')}cx.globalAlpha=1}};
+  drawItems(false);cx.lineWidth=1.2;cx.strokeStyle='rgba(140,220,235,0.5)';cx.stroke(fr);drawItems(true);
+  if(BV.label){cx.fillStyle='rgba(232,238,251,0.75)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText('the bottle passes through its own side to join up',BV.x+BV.w/2,BV.y+BV.h-6)}}
+function layout(){const land=W>=H*1.05,top=70,bot=(matchMedia('(hover:hover) and (pointer:fine)').matches?30:120);
+  if(VIEW==='bottle'){BV={x:0,y:top,w:W,h:H-top-bot,label:true};MP=null}
+  else if(VIEW==='map'){const s=Math.min(W*0.86,H-top-bot-30);MP={x:(W-s)/2,y:top+(H-top-bot-30-s)/2,s};BV=null}
+  else if(land){BV={x:0,y:top,w:W*0.52,h:H-top-bot,label:true};const s=Math.min(W*0.4,H-top-bot-40);MP={x:W*0.55+(W*0.42-s)/2,y:top+(H-top-bot-40-s)/2,s}}
+  else{BV={x:0,y:top,w:W,h:(H-top-bot)*0.55,label:false};const s=Math.min(W*0.8,(H-top-bot)*0.45-34);MP={x:(W-s)/2,y:top+(H-top-bot)*0.55+4,s}}
+  if(BV)BV.sc=Math.min(BV.w*0.27,BV.h*0.205)}
+function draw(){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);layout();
+  if(BV)drawBottle();if(MP)drawMap(MP);
+  if(PAR<0){const t='🪞 mirror-image snake',x=W/2,y=H-(matchMedia('(hover:hover) and (pointer:fine)').matches?22:118);cx.font='800 14px system-ui,sans-serif';cx.textAlign='center';const w=cx.measureText(t).width+28;
+    cx.fillStyle='#2a1020';cx.strokeStyle='#ff7eb6';cx.lineWidth=2;cx.beginPath();cx.roundRect(x-w/2,y-17,w,30,15);cx.fill();cx.stroke();cx.fillStyle='#ffc2dc';cx.fillText(t,x,y+3)}
+  if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.1})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-(last||now))/1000);last=now;
+  if(state==='running'){acc+=dt*sps;const s=(keyL||touchL?1:0)-(keyR||touchR?1:0);while(acc>=1&&state==='running'){acc-=1;stepOnce(s)}}
+  flipNote=Math.max(0,flipNote-dt);aimCam(dt);draw()}
+function labelView(){$('view').textContent={both:'View: bottle + map',bottle:'View: bottle',map:'View: map'}[VIEW]}
+function toggleView(){VIEW={both:'bottle',bottle:'map',map:'both'}[VIEW];localStorage.setItem('klein.view',VIEW);labelView()}
+labelView();reset();requestAnimationFrame(frame);
+/* ---------- input ---------- */
+addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';
+    const ps=$('msg').querySelectorAll('p');ps[0].textContent='';ps[1].textContent='';ps[2].textContent='';$('msg').querySelector('b').textContent='Press Space to carry on'}else start();return}
+  if((e.key==='v'||e.key==='V')&&!e.repeat){toggleView();return}
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1});
+addEventListener('keyup',(e)=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=0;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=0});
+$('view').addEventListener('click',(e)=>{toggleView();e.target.blur()});
+$('msg').addEventListener('click',()=>start());
+function touch(e){if(e.target.id==='view'){if(e.type==='touchstart')toggleView();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(t.target.id==='view')continue;if(t.clientX<innerWidth/2)l=1;else r=1}
+  if(e.type==='touchstart'&&state!=='running'){start();e.preventDefault();return}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);e.preventDefault()}
+for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
+window.__dbg={get:()=>({trail,th,PAR,flips,state,score}),step:(n,s)=>{for(let i=0;i<n;i++)stepOnce(s||0)},view:(x)=>{VIEW=x;labelView()},setFood:(f)=>{food=f}};
+</script></body></html>
