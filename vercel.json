@@ -24,7 +24,7 @@
           "value": "ouroboros-xoyso.vercel.app"
         }
       ],
-      "destination": "/ouroboros",
+      "destination": "/culebra",
       "permanent": false
     },
     {
@@ -35,8 +35,13 @@
           "value": "culebra.vercel.app"
         }
       ],
-      "destination": "/ouroboros",
+      "destination": "/culebra",
       "permanent": false
+    },
+    {
+      "source": "/ouroboros",
+      "destination": "/culebra",
+      "permanent": true
     }
   ]
 }
