@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Projective Snake</title>
+<style>
+html,body{margin:0;height:100%;background:#070b17;color:#e8eefb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 18px 0;font-weight:800;font-size:18px;pointer-events:none;letter-spacing:.04em}
+.hud span{opacity:.85}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:#070b17cc;padding:20px}
+#msg.hide{display:none}
+#msg h1{margin:0;font-size:clamp(2rem,8vw,3.4rem);letter-spacing:.02em}
+#msg p{margin:0;color:#9db0cf;max-width:40ch;line-height:1.45;justify-self:center}
+#msg b{display:inline-block;margin-top:8px;padding:12px 26px;border-radius:99px;background:#4fd1d9;color:#052a30;font-size:1.1rem;justify-self:center}
+.pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
+.pad i{width:84px;height:84px;border-radius:50%;border:2px solid #4fd1d966;background:#4fd1d91a;display:grid;place-content:center;font-style:normal;font-size:34px;color:#4fd1d9;opacity:.7}
+.pad i.on{background:#4fd1d955}
+#btns{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;max-width:70vw}
+#btns button{padding:9px 16px;border-radius:99px;border:2px solid #4fd1d9;background:#0b1a2c;color:#4fd1d9;font:800 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+@media (max-width:520px){#btns{max-width:96vw;gap:6px}#btns button{padding:6px 10px;font-size:12.5px}}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="sc">0</span><span id="bs"></span></div>
+<div id="btns"><button id="shape"></button><button id="view"></button></div>
+<div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
+<div id="msg"><h1>Projective Snake</h1>
+<p>A snake on the projective plane: a globe where every point is the same place as the point directly opposite it.</p>
+<p>On the disc map, opposite points on the rim are glued: crawl off the edge and you come back from the other side, as your own mirror image (watch the pink stripe). On the globe you'll see your twin, always on the exact opposite side. It's you, so don't run into it! In 3D, the projective plane is Boy's surface, which has to pass through itself.</p>
+<p>← → or A D to steer · touch: hold left or right side · B switches Boy's surface / globe · V switches the layout · Space to pause</p><b>Tap or press Space to start</b></div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
+addEventListener('resize',resize);resize();
+const TAU=Math.PI*2,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=(a)=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},neg=(a)=>[-a[0],-a[1],-a[2]];
+const disc=(p,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],Math.max(0.5,r),0,7);cx.fill()};
+
+/* ---------- the projective plane = the sphere with each point glued to its opposite point ----------
+   The game runs on an ordinary unit sphere (head p, heading h, moving along great circles). The projective plane only cares
+   about pairs {q, -q}: distances, food and collisions all use the nearer of q and -q. The representative of a pair is the one
+   in the northern hemisphere (z >= 0): that's the disc map, with opposite points of its rim (the equator) glued. */
+const rep=(q)=>q[2]>=0?q:neg(q);
+const pdist=(a,b)=>Math.acos(Math.min(1,Math.abs(dot(a,b))));
+
+/* ---------- Boy's surface (Bryant-Kusner): from the disc w, |w| <= 1, with opposite rim points landing on the same spot ---------- */
+function boyRaw(wr,wi){const c=(a,b)=>[a,b],mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],
+    div=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]},sc=(a,s)=>[a[0]*s,a[1]*s];
+  const w=c(wr,wi),w2=mul(w,w),w3=mul(w2,w),w4=mul(w2,w2),w6=mul(w3,w3),one=[1,0],den=sub(add(w6,sc(w3,Math.sqrt(5))),one);
+  const g1=-1.5*div(mul(w,sub(one,w4)),den)[1],g2=-1.5*div(mul(w,add(one,w4)),den)[0],g3=div(add(one,w6),den)[1]-0.5,g=g1*g1+g2*g2+g3*g3;
+  return[g1/g,g2/g,g3/g+0.78]}                                     // centred on its middle
+const BOY=(q)=>{const r=rep(q),s=1+r[2];return boyRaw(r[0]/s,r[1]/s)};      // stereographic: northern hemisphere -> unit disc
+
+/* ---------- cameras ---------- */
+let CAM={az:0.5,el:0.45,R:[1,0,0],U:[0,0,1],F:[0,-1,0]},AUTO=0;
+function setCam(){const ca=Math.cos(CAM.az),sa=Math.sin(CAM.az),ce=Math.cos(CAM.el),se=Math.sin(CAM.el);CAM.F=[ce*ca,ce*sa,se];CAM.R=[-sa,ca,0];CAM.U=cross(CAM.F,CAM.R)}
+function aimCam(dt){if(SHAPE==='boy'){CAM.az+=dt*0.12;CAM.el=1.2+0.12*Math.sin(performance.now()/7000)}else{const t=Math.atan2(head()[1],head()[0])-0.6,k=Math.min(1,dt*0.8);CAM.az+=(((t-CAM.az)%TAU+TAU*1.5)%TAU-Math.PI)*k;CAM.el=0.35+0.4*head()[2]}setCam()}
+setCam();
+let TV=null,MP=null;
+const to3=(q)=>[TV.x+TV.w/2+dot(q,CAM.R)*TV.sc,TV.y+TV.h/2-dot(q,CAM.U)*TV.sc,dot(q,CAM.F)];
+
+/* ---------- game state ---------- */
+const STEP=0.012,TURN=0.07,SEGK=5,BODY=0.045;
+let trail,hd,len,food,score,best=+(localStorage.getItem('proj.best')||0),sps,state='ready',keyL=0,keyR=0,touchL=0,touchR=0,last=0,acc=0,flash=0,crossings=0,note=0,
+  SHAPE=localStorage.getItem('proj.shape')||'boy',VIEW=localStorage.getItem('proj.view')||'both';
+const head=()=>trail[trail.length-1];
+function reset(){let p=norm([0.35,-0.25,0.9]),h=norm(cross(cross(p,[0,0.3,1]),p));trail=[];hd=h;
+  for(let i=SEGK*8;i>0;i--){const a=-i*STEP;trail.push(norm([p[0]*Math.cos(a)+h[0]*Math.sin(a),p[1]*Math.cos(a)+h[1]*Math.sin(a),p[2]*Math.cos(a)+h[2]*Math.sin(a)]))}trail.push(p);
+  len=8;score=0;sps=46;crossings=0;note=0;placeFood();$('sc').textContent='0';$('bs').textContent=best?'best '+best:''}
+function placeFood(){for(let t=0;t<300;t++){const f=norm([Math.random()*2-1,Math.random()*2-1,Math.random()*2-1]);if(Math.abs(f[2])<0.08)continue;if(!trail.some((q,i)=>i%4===0&&pdist(q,f)<0.35)){food=f;return}}food=norm([0.5,0.5,0.7])}
+function stepOnce(s){let p=head(),h=hd;
+  // steer as seen on the disc map: when the head is shown by its opposite point (southern half), the map shows it mirrored, so flip the steering
+  const sg=p[2]>=0?1:-1,a=s*TURN*sg,l=cross(p,h);h=norm([h[0]*Math.cos(a)+l[0]*Math.sin(a),h[1]*Math.cos(a)+l[1]*Math.sin(a),h[2]*Math.cos(a)+l[2]*Math.sin(a)]);
+  const c=Math.cos(STEP),sn=Math.sin(STEP),np=norm([p[0]*c+h[0]*sn,p[1]*c+h[1]*sn,p[2]*c+h[2]*sn]);hd=norm([h[0]*c-p[0]*sn,h[1]*c-p[1]*sn,h[2]*c-p[2]*sn]);
+  if((p[2]>=0)!==(np[2]>=0)){crossings++;note=1.6}
+  trail.push(np);const keep=len*SEGK+2;if(trail.length>keep)trail.splice(0,trail.length-keep);
+  if(pdist(np,food)<BODY+0.05){score++;len+=3;sps=Math.min(78,sps+1.2);flash=1;placeFood();$('sc').textContent=score}
+  for(let i=0;i<trail.length-SEGK*4;i+=2)if(pdist(trail[i],np)<BODY*1.4){die(dot(trail[i],np)<0?1:0);return}}   // the twin is you too
+function die(twin){state='dead';if(score>best){best=score;localStorage.setItem('proj.best',best)}$('bs').textContent=best?'best '+best:'';
+  $('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Game over · '+score;const ps=$('msg').querySelectorAll('p');ps[0].textContent=score>=best&&score>0?'New best!':'Best: '+best;
+  ps[1].textContent=(twin?'You ran into your twin, which is really you: on the projective plane, opposite points are the same place. ':'')+(crossings?`You crossed the rim of the map ${crossings} time${crossings>1?'s':''}.`:'');ps[2].textContent='';$('msg').querySelector('b').textContent='Tap or press Space to play again'}
+function start(){if(state==='running')return;if(state!=='paused')reset();state='running';$('msg').classList.add('hide');last=performance.now();acc=0}
+
+/* ---------- drawing ---------- */
+const bodyIdx=()=>{const o=[];for(let i=trail.length-1;i>=0&&o.length<=len;i-=SEGK)o.push(i);return o};
+const stripeOff=(i)=>{const T=trail,a=T[Math.max(0,i-1)],b=T[Math.min(T.length-1,i+1)],q=T[i],d=norm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),l=cross(q,d),k=BODY*0.55;return norm([q[0]+l[0]*k,q[1]+l[1]*k,q[2]+l[2]*k])};
+const hue=(t)=>`hsl(${150-60*t} 70% 44%)`;
+function drawMap(r){const R=r.s/2,cxm=r.x+R,cym=r.y+R,M=(q)=>{const p=rep(q),th=Math.acos(Math.min(1,p[2]))/(Math.PI/2),ph=Math.atan2(p[1],p[0]);return[cxm+th*R*Math.cos(ph),cym-th*R*Math.sin(ph)]};
+  cx.fillStyle='#0b1a2c';cx.beginPath();cx.arc(cxm,cym,R,0,7);cx.fill();
+  cx.strokeStyle='rgba(120,200,215,0.2)';cx.lineWidth=1;cx.beginPath();for(let k=1;k<6;k++){cx.moveTo(cxm+R*k/6,cym);cx.arc(cxm,cym,R*k/6,0,TAU)}for(let k=0;k<12;k++){const a=k*Math.PI/6;cx.moveTo(cxm,cym);cx.lineTo(cxm+R*Math.cos(a),cym+R*Math.sin(a))}cx.stroke();
+  // rim: matching coloured arrows at opposite points show which points are glued
+  cx.strokeStyle='#4fd1d9';cx.lineWidth=2;cx.beginPath();cx.arc(cxm,cym,R,0,7);cx.stroke();
+  const cols=['#ffd166','#ff7eb6','#7be0a0'];for(let k=0;k<3;k++)for(const o of[0,Math.PI]){const a=k*Math.PI/3+0.5+o,x=cxm+R*Math.cos(a),y=cym-R*Math.sin(a);cx.save();cx.translate(x,y);cx.rotate(-a-Math.PI/2);cx.fillStyle=cols[k];
+    for(let n=0;n<=k;n++){const off=(n-k/2)*10;cx.beginPath();cx.moveTo(off-6,0);cx.lineTo(off+5,-6);cx.lineTo(off+5,6);cx.closePath();cx.fill()}cx.restore()}
+  const rad=BODY/(Math.PI/2)*R,pulse=1+0.18*Math.sin(performance.now()/180),f=M(food);disc(f,rad*1.6*pulse,'#ffd16655');disc(f,rad*0.95*pulse,'#ffd166');
+  const idx=bodyIdx(),C=idx.map((i)=>M(trail[i])),S=idx.map((i)=>M(stripeOff(i))),far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])>R*0.5;
+  for(let j=C.length-1;j>=0;j--){const t=j/C.length;if(j<C.length-1&&!far(C[j],C[j+1])){cx.strokeStyle=hue(t);cx.lineWidth=rad*1.7;cx.lineCap='round';cx.beginPath();cx.moveTo(...C[j]);cx.lineTo(...C[j+1]);cx.stroke()}
+    disc(C[j],rad*(j===0?1.25:1),`hsl(${150-60*t} 70% ${j%2?48:42}%)`)}
+  cx.strokeStyle='#ff4d8d';cx.lineWidth=Math.max(1.5,rad*0.45);cx.lineCap='round';cx.beginPath();S.forEach((p,j)=>{if(j&&!far(p,S[j-1]))cx.lineTo(...p);else cx.moveTo(...p)});cx.stroke();
+  const h0=C[0],h1=M(trail[Math.max(0,trail.length-3)]);let ux=h0[0]-h1[0],uy=h0[1]-h1[1];const dl=Math.hypot(ux,uy);if(dl>1e-6&&dl<R*0.5){ux/=dl;uy/=dl}else{ux=0;uy=-1}
+  for(const sg of[-1,1]){const ex=h0[0]+ux*rad*0.45-uy*rad*0.55*sg,ey=h0[1]+uy*rad*0.45+ux*rad*0.55*sg;disc([ex,ey],rad*0.42,'#fff');disc([ex+ux*rad*0.12,ey+uy*rad*0.12],rad*0.21,'#0a1c36')}
+  cx.fillStyle='rgba(232,238,251,0.85)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText(r.s<340?'opposite rim points are glued':'the disc map: opposite points on the rim are the same point',cxm,r.y+r.s+20);
+  if(note>0){cx.globalAlpha=Math.min(1,note);cx.font='800 16px system-ui,sans-serif';cx.fillStyle='#ff7eb6';cx.fillText('through the rim: mirrored!',cxm,r.y+r.s*0.12);cx.globalAlpha=1}}
+function drawGlobe(){const R=TV.sc,c=[TV.x+TV.w/2,TV.y+TV.h/2];
+  const g=cx.createRadialGradient(c[0]-R*0.3,c[1]-R*0.35,R*0.1,c[0],c[1],R);g.addColorStop(0,'#123a5c');g.addColorStop(1,'#0a1c36');cx.fillStyle=g;cx.beginPath();cx.arc(c[0],c[1],R,0,7);cx.fill();
+  const fr=new Path2D(),bk=new Path2D(),line=(f)=>{let prev=null,pf=false;for(let k=0;k<=96;k++){const q=f(k/96),s=to3(q),fa=s[2]>0;if(prev){const P=fa&&pf?fr:bk;P.moveTo(prev[0],prev[1]);P.lineTo(s[0],s[1])}prev=s;pf=fa}};
+  for(let k=1;k<12;k++){const la=-Math.PI/2+k*Math.PI/12;line((t)=>[Math.cos(la)*Math.cos(t*TAU),Math.cos(la)*Math.sin(t*TAU),Math.sin(la)])}
+  for(let k=0;k<12;k++){const lo=k*Math.PI/6;line((t)=>{const la=-Math.PI/2+t*Math.PI;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]})}
+  cx.lineWidth=1;cx.strokeStyle='rgba(120,200,215,0.14)';cx.stroke(bk);
+  // the equator is the rim of the disc map
+  cx.setLineDash([5,5]);line((t)=>[Math.cos(t*TAU),Math.sin(t*TAU),0]);cx.setLineDash([]);
+  const idx=bodyIdx(),rad=BODY*R*1.05,pulse=1+0.18*Math.sin(performance.now()/180);
+  const drawSnake=(sgn,front)=>{const pts=idx.map((i)=>{const q=sgn>0?trail[i]:neg(trail[i]);return to3(q)});
+    for(let j=pts.length-1;j>=0;j--){const P=pts[j];if((P[2]>0)!==front)continue;const t=j/pts.length;cx.globalAlpha=(front?1:0.45)*(sgn>0?1:0.75);
+      const nb=pts[j+1];if(nb&&(nb[2]>0)===front){cx.strokeStyle=sgn>0?hue(t):`hsl(${320-20*t} 70% 62%)`;cx.lineWidth=rad*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(P[0],P[1]);cx.lineTo(nb[0],nb[1]);cx.stroke()}
+      disc(P,rad*(j===0?1.3:1),sgn>0?`hsl(${150-60*t} 70% ${j%2?48:42}%)`:`hsl(${320-20*t} 70% ${j%2?66:58}%)`);cx.globalAlpha=1}};
+  const foods=[food,neg(food)].map(to3);
+  for(const front of[false,true]){if(front){const veil=cx.createRadialGradient(c[0]-R*.3,c[1]-R*.35,R*.1,c[0],c[1],R);veil.addColorStop(0,'rgba(36,90,140,.3)');veil.addColorStop(1,'rgba(10,28,54,.4)');cx.fillStyle=veil;cx.beginPath();cx.arc(c[0],c[1],R,0,7);cx.fill();cx.lineWidth=1;cx.strokeStyle='rgba(120,200,215,0.32)';cx.stroke(fr)}
+    for(const f of foods)if((f[2]>0)===front){cx.globalAlpha=front?1:0.45;disc(f,rad*1.6*pulse,'#ffd16655');disc(f,rad*0.95*pulse,'#ffd166');cx.globalAlpha=1}
+    drawSnake(-1,front);drawSnake(1,front)}
+  cx.strokeStyle='#4fd1d966';cx.lineWidth=1.5;cx.beginPath();cx.arc(c[0],c[1],R,0,7);cx.stroke();
+  cx.fillStyle='rgba(232,238,251,0.75)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText('pink: your twin, on the opposite side. It is you.',c[0],TV.y+TV.h-6)}
+function drawBoy(){const segs=[],add=(f,n)=>{let prev=null;for(let k=0;k<=n;k++){const s=to3(BOY(f(k/n)));if(prev)segs.push([prev,s]);prev=s}};
+  for(let k=1;k<=6;k++){const th=k/6*Math.PI/2;add((t)=>[Math.sin(th)*Math.cos(t*TAU),Math.sin(th)*Math.sin(t*TAU),Math.cos(th)],k===6?180:120)}
+  for(let k=0;k<6;k++){const ph=k*Math.PI/6;add((t)=>{const th=t*Math.PI/2;return[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)]},48);add((t)=>{const th=t*Math.PI/2;return[Math.sin(th)*Math.cos(ph+Math.PI),Math.sin(th)*Math.sin(ph+Math.PI),Math.cos(th)]},48)}
+  let zmin=9,zmax=-9;for(const s of segs){zmin=Math.min(zmin,s[0][2]);zmax=Math.max(zmax,s[0][2])}
+  const bins=[0,1,2,3,4].map(()=>new Path2D());for(const [a,b] of segs){const k=Math.min(4,Math.floor(((a[2]+b[2])/2-zmin)/((zmax-zmin)||1)*5));bins[k].moveTo(a[0],a[1]);bins[k].lineTo(b[0],b[1])}
+  const depthA=(z)=>0.35+0.65*(z-zmin)/((zmax-zmin)||1),idx=bodyIdx(),pts=idx.map((i)=>to3(BOY(trail[i]))),rad=BODY*TV.sc*1.25,pulse=1+0.18*Math.sin(performance.now()/180),fq=to3(BOY(food));
+  bins.forEach((P,k)=>{cx.lineWidth=k>2?1.2:0.9;cx.strokeStyle=`rgba(150,225,240,${0.05+0.07*k})`;cx.stroke(P)});
+  const NR=18,NS=72,G=[];for(let i=0;i<=NR;i++){const th=i/NR*Math.PI/2,row=[];for(let j=0;j<=NS;j++){const ph=j/NS*TAU,q=[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)];row.push({s:to3(BOY(q)),w:BOY(q)})}G.push(row)}
+  const L=[0.35,0.55,0.76];const tiles=[];for(let i=0;i<NR;i++)for(let j=0;j<NS;j++){const a=G[i][j],b=G[i+1][j],c=G[i+1][j+1],d=G[i][j+1];
+    const n=norm(cross([c.w[0]-a.w[0],c.w[1]-a.w[1],c.w[2]-a.w[2]],[d.w[0]-b.w[0],d.w[1]-b.w[1],d.w[2]-b.w[2]])),lit=Math.abs(dot(n,norm([dot(L,CAM.R)*0+L[0],L[1],L[2]])));
+    tiles.push({z:(a.s[2]+b.s[2]+c.s[2]+d.s[2])/4,f:()=>{cx.beginPath();cx.moveTo(a.s[0],a.s[1]);cx.lineTo(b.s[0],b.s[1]);cx.lineTo(c.s[0],c.s[1]);cx.lineTo(d.s[0],d.s[1]);cx.closePath();cx.fillStyle=`rgba(${Math.round(50+140*lit)},${Math.round(140+95*lit)},${Math.round(185+60*lit)},${0.09+0.16*lit})`;cx.fill()}})}
+  const items=tiles.concat(pts.map((P,j)=>({z:P[2],f:()=>{const t=j/pts.length;cx.globalAlpha=depthA(P[2]);const nb=pts[j+1];
+      if(nb&&Math.hypot(nb[0]-P[0],nb[1]-P[1])<rad*6){cx.strokeStyle=hue(t);cx.lineWidth=rad*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(P[0],P[1]);cx.lineTo(nb[0],nb[1]);cx.stroke()}
+      disc(P,rad*(j===0?1.3:1),`hsl(${150-60*t} 70% ${j%2?48:42}%)`);if(j===0){disc([P[0]-rad*0.4,P[1]-rad*0.35],rad*0.33,'#fff');disc([P[0]+rad*0.4,P[1]-rad*0.35],rad*0.33,'#fff')}cx.globalAlpha=1}})));
+  items.push({z:fq[2],f:()=>{cx.globalAlpha=depthA(fq[2]);disc(fq,rad*1.6*pulse,'#ffd16655');disc(fq,rad*0.95*pulse,'#ffd166');cx.globalAlpha=1}});
+  items.sort((a,b)=>a.z-b.z);for(const it of items)it.f();
+  cx.fillStyle='rgba(232,238,251,0.75)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText("Boy's surface: the projective plane in 3D, passing through itself",TV.x+TV.w/2,TV.y+TV.h-6)}
+function layout(){const land=W>=H*1.05,top=74,bot=(matchMedia('(hover:hover) and (pointer:fine)').matches?34:120);TV=null;MP=null;
+  if(VIEW==='3d')TV={x:0,y:top,w:W,h:H-top-bot};
+  else if(VIEW==='map'){const s=Math.min(W*0.86,H-top-bot-40);MP={x:(W-s)/2,y:top+(H-top-bot-40-s)/2+12,s}}
+  else if(land){TV={x:0,y:top,w:W*0.52,h:H-top-bot};const s=Math.min(W*0.38,H-top-bot-50);MP={x:W*0.55+(W*0.42-s)/2,y:top+(H-top-bot-50-s)/2+14,s}}
+  else{TV={x:0,y:top,w:W,h:(H-top-bot)*0.52};const s=Math.min(W*0.78,(H-top-bot)*0.48-56);MP={x:(W-s)/2,y:top+(H-top-bot)*0.52+16,s}}
+  if(TV)TV.sc=SHAPE==='boy'?Math.min(TV.w,TV.h)*0.3:Math.min(TV.w,TV.h)*0.4}
+function draw(){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);layout();
+  if(TV){if(SHAPE==='boy')drawBoy();else drawGlobe()}if(MP)drawMap(MP);
+  if(head()[2]<0){const t='🪞 mirror-image snake',x=W/2,y=MP&&W<H*1.05?Math.min(H-20,MP.y+MP.s+46):H-(matchMedia('(hover:hover) and (pointer:fine)').matches?22:118);cx.font='800 14px system-ui,sans-serif';cx.textAlign='center';const w=cx.measureText(t).width+28;
+    cx.fillStyle='#2a1020';cx.strokeStyle='#ff7eb6';cx.lineWidth=2;cx.beginPath();cx.roundRect(x-w/2,y-17,w,30,15);cx.fill();cx.stroke();cx.fillStyle='#ffc2dc';cx.fillText(t,x,y+3)}
+  if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.1})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-(last||now))/1000);last=now;
+  if(state==='running'){acc+=dt*sps;const s=(keyL||touchL?1:0)-(keyR||touchR?1:0);while(acc>=1&&state==='running'){acc-=1;stepOnce(s)}}
+  note=Math.max(0,note-dt);aimCam(dt);draw()}
+function labels(){$('shape').textContent=SHAPE==='boy'?"3D: Boy's surface":'3D: globe + twin';$('view').textContent={both:'View: 3D + map','3d':'View: 3D',map:'View: map'}[VIEW]}
+function toggleShape(){SHAPE=SHAPE==='boy'?'globe':'boy';localStorage.setItem('proj.shape',SHAPE);labels()}
+function toggleView(){VIEW={both:'3d','3d':'map',map:'both'}[VIEW];localStorage.setItem('proj.view',VIEW);labels()}
+labels();reset();requestAnimationFrame(frame);
+/* ---------- input ---------- */
+addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';
+    const ps=$('msg').querySelectorAll('p');ps[0].textContent='';ps[1].textContent='';ps[2].textContent='';$('msg').querySelector('b').textContent='Press Space to carry on'}else start();return}
+  if((e.key==='b'||e.key==='B')&&!e.repeat){toggleShape();return}if((e.key==='v'||e.key==='V')&&!e.repeat){toggleView();return}
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1});
+addEventListener('keyup',(e)=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=0;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=0});
+const BTN={shape:toggleShape,view:toggleView};for(const id in BTN)$(id).addEventListener('click',(e)=>{BTN[id]();e.target.blur()});
+$('msg').addEventListener('click',()=>start());
+function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(BTN[t.target.id])continue;if(t.clientX<innerWidth/2)l=1;else r=1}
+  if(e.type==='touchstart'&&state!=='running'){start();e.preventDefault();return}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);e.preventDefault()}
+for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
+window.__dbg={get:()=>({trail,hd,state,score,crossings}),step:(n,s)=>{for(let i=0;i<n;i++)stepOnce(s||0)},shape:(x)=>{SHAPE=x;labels()},view:(x)=>{VIEW=x;labels()}};
+</script></body></html>
