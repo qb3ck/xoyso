@@ -133,23 +133,26 @@ const CUP=(()=>{
     grid:{body,bodyMid,handle,NSr,NPs,NHu,NHv,sRim,sBo,sBi,sIce:(sBo+sRim)/2},centre:[(mn[0]+mx[0])/2,0,(mn[2]+mx[2])/2],axis:XC,
     _dbg:{poleIn:inv(1,0),poleOut:inv(0,0),CONJ,LA,LB}};
 })();
-/* ---------- straw: the doughnut stretched into a tall tube ----------
-   Same surface of revolution as the torus, but the round cross-section (v) becomes a long thin loop: up the outside wall,
-   over the top rim, down the inside wall (the bore, which is the doughnut's hole) and back under the bottom rim. v is measured
-   by length round that loop, starting from the middle of the outside wall, so v = pi/2 is the top rim and v = pi the inside. */
+/* ---------- straw: the doughnut stretched into a tube lying on its side (axis along x) ----------
+   Going along the doughnut (u, left-right on the flat map) becomes going along the straw: u = 0 is the middle of the right-hand
+   rim, u = pi/2 the middle of the outside wall, u = pi the left rim and 3pi/2 the middle of the inside wall (the bore), measured by
+   length. Going round the doughnut's tube (v, up-down on the map) becomes going round the straw. */
 const STRAW=(()=>{const RM=0.3,T=0.065,L=1.45,PER=4*L+2*Math.PI*T;
-  const prof=(v)=>{let s=((v/TAU)%1+1)%1*PER;
-    if(s<L)return[RM+T,s,0,1,'outside'];s-=L;
-    if(s<Math.PI*T){const a=s/T;return[RM+T*Math.cos(a),L+T*Math.sin(a),-Math.sin(a),Math.cos(a),'rim']}s-=Math.PI*T;
-    if(s<2*L)return[RM-T,L-s,0,-1,'inside'];s-=2*L;
-    if(s<Math.PI*T){const a=Math.PI+s/T;return[RM+T*Math.cos(a),-L+T*Math.sin(a),-Math.sin(a),Math.cos(a),'rim']}s-=Math.PI*T;
-    return[RM+T,-L+s,0,1,'outside']};
-  // lying on its side: the axis runs along x (a quarter turn about y of the upright straw)
-  return{P:(u,v)=>{const p=prof(v);return[p[1],p[0]*Math.sin(u),-p[0]*Math.cos(u)]},N:(u,v)=>{const p=prof(v);return[-p[2],p[3]*Math.sin(u),-p[3]*Math.cos(u)]},where:(u,v)=>prof(v)[4],centre:[0,0,0]}})();
+  // the loop in the (x, r) plane: [x, r, dx, dr, where]
+  const prof=(u)=>{let s=((u/TAU)%1+1)%1*PER;
+    if(s<Math.PI*T/2){const a=s/T;return[L+T*Math.cos(a),RM+T*Math.sin(a),-Math.sin(a),Math.cos(a),'rim']}s-=Math.PI*T/2;
+    if(s<2*L)return[L-s,RM+T,-1,0,'outside'];s-=2*L;
+    if(s<Math.PI*T){const a=Math.PI/2+s/T;return[-L+T*Math.cos(a),RM+T*Math.sin(a),-Math.sin(a),Math.cos(a),'rim']}s-=Math.PI*T;
+    if(s<2*L)return[-L+s,RM-T,1,0,'inside'];s-=2*L;
+    const a=-Math.PI/2+s/T;return[L+T*Math.cos(a),RM+T*Math.sin(a),-Math.sin(a),Math.cos(a),'rim']};
+  let SG=1;const P=(u,v)=>{const p=prof(u),w=SG*v;return[p[0],p[1]*Math.cos(w),p[1]*Math.sin(w)]},N=(u,v)=>{const p=prof(u),w=SG*v;return[p[3],-p[2]*Math.cos(w),-p[2]*Math.sin(w)]};
+  // orientation: the cross product of the two directions must point the same way as the outward normal, as on the torus
+  {const e=1e-3,u0=Math.PI/2,v0=0.3,a=P(u0+e,v0),b=P(u0-e,v0),c=P(u0,v0+e),d=P(u0,v0-e),n=cross([a[0]-b[0],a[1]-b[1],a[2]-b[2]],[c[0]-d[0],c[1]-d[1],c[2]-d[2]]);if(dot(n,N(u0,v0))<0)SG=-1}
+  return{P,N,where:(u,v)=>prof(u)[4],centre:[0,0,0]}})();
 let TGT='cup',TGTNEXT=null;const SH=()=>TGT==='straw'?STRAW:CUP;   // which shape the doughnut morphs into
 let Craw=0,Ct=0,C=0;                                        // teacup morph: 0 = torus, 1 = teacup
 const TS=0.8;                                               // torus is shrunk a little while it blends, to match the cup's size
-const tip=(q)=>{if(TGT!=='straw')return q;const a=C*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);return[q[0]*ca+q[2]*sa,q[1],-q[0]*sa+q[2]*ca]};
+const tip=(q)=>q;
 const E3=(a,b)=>{const t=tip(P3(a,b)),c=SH().P(a,b),k=1-C*(1-TS);return[t[0]*k*(1-C)+c[0]*C,t[1]*k*(1-C)+c[1]*C,t[2]*k*(1-C)+c[2]*C]};
 const EN=(a,b)=>{const t=tip(NN(a,b)),c=SH().N(a,b),n=[t[0]*(1-C)+c[0]*C,t[1]*(1-C)+c[1]*C,t[2]*(1-C)+c[2]*C],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
 /* cup camera: orbits the cup to the side the head is on; when the head is inside the cup it rises and looks down over the rim */
