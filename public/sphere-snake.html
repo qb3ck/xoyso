@@ -59,7 +59,6 @@ const D=(a,b)=>{if(PATH!=='plain')return ang(a,b);const A=ll(a),B2=ll(b);return 
 function placeFood(){const S=segs();for(let t=0;t<300;t++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),f=[r*Math.cos(a),r*Math.sin(a),u];if(S.every((s)=>D(s,f)>0.25)&&D(p,f)>0.5){food=f;return}}food=norm([Math.random()-.5,Math.random()-.5,Math.random()-.5])}
 function mapStep(dir){mth+=dir*CURV*STEP;
   if(PATH==='rhumb'){const CAP=1.45;mlam+=STEP*Math.cos(mth)/Math.max(Math.cos(mphi),0.05);mphi+=STEP*Math.sin(mth);
-    if(mphi>CAP){mphi=2*CAP-mphi;mth=-mth}else if(mphi<-CAP){mphi=-2*CAP-mphi;mth=-mth}
     mlam=((mlam+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p=sph(mlam,mphi);const {E,N}=EN(mlam,mphi);h=norm(add([E[0]*Math.cos(mth),E[1]*Math.cos(mth),E[2]*Math.cos(mth)],N,Math.sin(mth)));return}
   mlam+=STEP*Math.cos(mth);mphi+=STEP*Math.sin(mth);
   if(mphi>Math.PI/2){mphi=Math.PI-mphi;mlam+=Math.PI;mth=-mth}else if(mphi<-Math.PI/2){mphi=-Math.PI-mphi;mlam+=Math.PI;mth=-mth}
@@ -67,13 +66,16 @@ function mapStep(dir){mth+=dir*CURV*STEP;
   p=sph(mlam,mphi);const {E,N}=EN(mlam,mphi);h=norm(add([E[0]*Math.cos(mth)*Math.cos(mphi),E[1]*Math.cos(mth)*Math.cos(mphi),E[2]*Math.cos(mth)*Math.cos(mphi)],N,Math.sin(mth)))}
 function advance(){ // one STEP along heading, with steering
   const dir=(keyR||touchR?-1:0)+(keyL||touchL?1:0);
-  if(PATH!=='gc'){mapStep(dir);trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();}else{
+  // a constant bearing never reaches a pole (it spirals in for ever), so inside the polar caps the snake goes straight across on a
+  // great circle and picks up a constant bearing again on the far side, instead of bouncing back into itself
+  const polar=PATH==='rhumb'&&Math.abs(p[2])>Math.sin(1.45);
+  if(PATH!=='gc'&&!polar){mapStep(dir);trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();}else{
   if(dir){const phi=dir*CURV*STEP*(speed/0.85>1?1:1),c=Math.cos(phi),s=Math.sin(phi),side=cross(p,h);h=norm(add([h[0]*c,h[1]*c,h[2]*c],side,s))}
   const c=Math.cos(STEP*speed/0.85),s=Math.sin(STEP*speed/0.85);
   // distance travelled per sample is always STEP so the tail spacing stays constant; speed only changes how many steps per second
   const a=STEP,ca=Math.cos(a),sa=Math.sin(a);
   const np=norm(add([p[0]*ca,p[1]*ca,p[2]*ca],h,sa)),nh=norm(add([h[0]*ca,h[1]*ca,h[2]*ca],p,-sa));
-  p=np;h=norm(add(nh,p,-dot(nh,p)));trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();}
+  p=np;h=norm(add(nh,p,-dot(nh,p)));trail.push(p);if(trail.length>(len+2)*K+4)trail.shift();if(PATH==='rhumb')syncMap();}
   if(D(p,food)<0.075){len+=3;score++;speed=Math.min(1.5,speed+0.025);flash=1;$('sc').textContent=score;placeFood()}
   const S=segs();for(let i=7;i<S.length;i++){if(D(p,S[i])<BODY_R*1.55){die();return}}
 }
