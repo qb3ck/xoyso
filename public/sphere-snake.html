@@ -16,17 +16,18 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 .pad i.on{background:#4fd1d955}
 #btns{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;max-width:92vw}
 #btns button{padding:9px 16px;border-radius:99px;border:2px solid #4fd1d9;background:#0b1a2c;color:#4fd1d9;font:800 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+@media (max-width:520px){#btns{max-width:96vw;gap:6px}#btns button{padding:6px 10px;font-size:12.5px}}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <script src="vendor/d3-array.min.js"></script><script src="vendor/d3-geo.min.js"></script><script src="world-land.js"></script>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
-<div id="btns"><button id="world"></button><button id="cube"></button><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button></div>
+<div id="btns"><button id="split"></button><button id="world"></button><button id="cube"></button><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
-<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>Press ◻ to push the globe out onto a cube: the game is the same, only the shape changes.</p><p>← → or A D to steer · touch: hold left or right side · W paints the world map on · C squares the globe into a cube · T flattens the globe into a wrapping map · G cycles what “straight” means · M cycles the map projection · space pauses</p><b id="go">Press any key or tap to start</b></div>
+<div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>Press ◻ to push the globe out onto a cube: the game is the same, only the shape changes.</p><p>← → or A D to steer · touch: hold left or right side · S shows the globe and its flat map side by side · W paints the world map on · C squares the globe into a cube · T flattens the globe into a wrapping map · G cycles what “straight” means · M cycles the map projection · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
-let W,H,R,DPR;
+let W,H,R,DPR,OX0=0,OY0=0;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;R=Math.min(W*0.46,H*0.40);}
 addEventListener('resize',resize);resize();
 
@@ -183,7 +184,7 @@ function landPieces(alpha){const key=PI_+'|'+W+'|'+H+'|'+FW+'|'+DPR;   // the fl
       g.save();g.clip(clip);const P=new Path2D();d3.geoPath(pc.d3(),sink(P,(x,y)=>{const n=pc.toN(x,y);return[W/2+n[0]*FW/2,H*0.5-n[1]*FH/2]}))(LANDGEO);
       g.fillStyle=LANDC;g.fill(P,'evenodd');g.strokeStyle=LANDE;g.lineWidth=1;g.stroke(P);g.restore()}
     LANDCACHE={key,img:c}}
-  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=alpha;cx.drawImage(LANDCACHE.img,0,0);cx.restore();cx.globalAlpha=1}
+  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=alpha;cx.drawImage(LANDCACHE.img,DPR*OX0,DPR*OY0);cx.restore();cx.globalAlpha=1}
 function landFlat(alpha){if(PROJ[PI_].pieces){if(M>0.9)landPieces(alpha*(M-0.9)/0.1);return}const P=new Path2D();for(const sh of[-2*Math.PI,0,2*Math.PI])for(const poly of LANDFLAT)for(const r of poly){r.forEach((pt,i)=>{const l=pt[0]+sh,pp=projLL(sph(l,pt[1]),l,pt[1]);i?P.lineTo(pp.X,pp.Y):P.moveTo(pp.X,pp.Y)});P.closePath()}
   cx.globalAlpha=alpha;cx.fillStyle=LANDC;cx.fill(P,'nonzero');cx.strokeStyle=LANDE;cx.lineWidth=1;cx.stroke(P);cx.globalAlpha=1}
 function proj(q){const [l,f]=ll(q);return projLL(q,l,f)}
@@ -212,7 +213,7 @@ function bodyItems(items,back,k){
     if(nb){let nx=nb.pp.X+ox,best=Math.hypot(nx-X,nb.pp.Y-Y);if(M>0.98)for(const c of[pp.ww,-pp.ww]){const d=Math.hypot(nb.pp.X+ox+c-X,nb.pp.Y-Y);if(d<best){best=d;nx=nb.pp.X+ox+c}}
       if(best<r*7&&(M<0.5||pp.pc===nb.pp.pc)){cx.strokeStyle=col;cx.lineWidth=r*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(X,Y);cx.lineTo(nx,nb.pp.Y);cx.stroke()}}
     disc([X,Y],r,col);if(i===0&&!back)head(X,Y,r);cx.globalAlpha=1}}
-function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setFlat();
+function draw(now){cx.setTransform(DPR,0,0,DPR,DPR*OX0,DPR*OY0);cx.clearRect(0,0,W,H);setFlat();
   const C0=view([0,0,0]),OX=sx(C0),cy=sy(C0),sa=1-M,dA=sa*(1-Q),cA=sa*Q;
   if(WORLD){if(dA>0.01){cx.globalAlpha=dA;cx.beginPath();cx.arc(OX,cy,R,0,7);cx.fillStyle=OCEAN;cx.fill();cx.globalAlpha=1}
     if(cA>0.01){cx.globalAlpha=cA;cx.fillStyle=OCEAN;for(const F of FACES)if(faceFront(F))cx.fill(facePath(F));cx.globalAlpha=1}}
@@ -246,7 +247,7 @@ function riemannMarks(al,items,fp){ // unit circle, 0 at the centre, a note abou
     cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle=col;cx.beginPath();cx.moveTo(12,0);cx.lineTo(-8,-9);cx.lineTo(-8,9);cx.closePath();cx.fill();cx.restore();
     cx.fillStyle=col;cx.font='700 12px system-ui,sans-serif';cx.fillText(label,x-Math.cos(a)*24,y-Math.sin(a)*20+4)};
   edge(items.byIndex[0].pp,'snake','#7be0a0');edge(fp,'food','#ffd166');cx.globalAlpha=1}
-function labelPath(){$('path').textContent=Qt?'Path: straight on cube':PNAME[PATH];$('path').style.opacity=Qt?0.6:1;$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
+function labelPath(){$('split').textContent=SPLIT?'◻ Single':'◫ Split';$('path').textContent=Qt?'Path: straight on cube':PNAME[PATH];$('path').style.opacity=Qt?0.6:1;$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 let SAVEDPATH=null; // the path mode to go back to when leaving the cube
 function togglePath(){if(Qt)return;PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
 function toggleProj(){PI_=(PI_+1)%PROJ.length;localStorage.setItem('sphere.proj',PI_);labelPath()}
@@ -254,22 +255,31 @@ function toggleMorph(){Mt=Mt?0:1;if(Mt&&Qt)toggleCube();labelPath()}
 function toggleCube(){Qt=Qt?0:1;if(Qt){Mt=0;SAVEDPATH=PATH;PATH='gc'}else if(SAVEDPATH){PATH=SAVEDPATH;SAVEDPATH=null;if(PATH!=='gc')syncMap()}labelPath()}
 // on the cube, keep the snake's speed across the faces steady: slow the clock where the push onto the cube stretches the surface (towards edges and corners)
 function cubeRate(){if(Q<1e-3)return 1;const e=0.01,a=morph(p),b=morph(norm(add(p,h,e))),st=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/e;return((1-Q)+Q*CA)/Math.max(st,1e-3)}
+function toggleSplit(){SPLIT=!SPLIT;localStorage.setItem('sphere.split',SPLIT?'1':'0');if(SPLIT&&Mt){Mt=0}labelPath()}
 function toggleWorld(){WORLD=!WORLD;localStorage.setItem('sphere.world',WORLD?'1':'0');labelPath()}
+/* ---------- split view: the globe (or cube) and its flat map side by side, with the same snake on both ---------- */
+let SPLIT=localStorage.getItem('sphere.split')==='1';
+function region(x,y,w,h,m,now){const W0=W,H0=H,R0=R,M0=M;cx.save();cx.setTransform(DPR,0,0,DPR,0,0);cx.beginPath();cx.rect(x,y,w,h);cx.clip();
+  W=w;H=h;R=Math.min(W*0.46,H*0.40)*(1-0.32*Q);OX0=x;OY0=y;M=m;draw(now);W=W0;H=H0;R=R0;M=M0;OX0=0;OY0=0;cx.restore()}
+function render(now){if(!SPLIT||M>0.02){draw(now);return}
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);const land=W>=H*1.05,top=land?0:Math.min(140,$('btns').getBoundingClientRect().bottom+6);
+  if(land){region(0,30,W*0.47,H-30,0,now);region(W*0.47,30,W*0.53,H-30,1,now)}
+  else{region(0,top,W,(H-top)*0.55,0,now);region(0,top+(H-top)*0.55,W,(H-top)*0.45,1,now)}}
 function frame(now){requestAnimationFrame(frame);
   if(state==='running'){acc+=Math.min(0.05,(now-last)/1000);last=now;const per=STEP/(speed*cubeRate());while(acc>=per&&state==='running'){acc-=per;advance()}}
   const dt=Math.min(0.05,(now-(frame.t||now))/1000);frame.t=now;Mraw+=Math.sign(Mt-Mraw)*Math.min(Math.abs(Mt-Mraw),dt/1.1);M=ease(Mraw);Qraw+=Math.sign(Qt-Qraw)*Math.min(Math.abs(Qt-Qraw),dt/1.6);Q=ease(Qraw);updCam(dt);
-  draw(now)}
+  render(now)}
 labelPath();reset();requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}if((e.key==='m'||e.key==='M')&&!e.repeat){toggleProj();return}if((e.key==='w'||e.key==='W')&&!e.repeat){toggleWorld();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCube();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='s'||e.key==='S')&&!e.repeat){toggleSplit();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}if((e.key==='m'||e.key==='M')&&!e.repeat){toggleProj();return}if((e.key==='w'||e.key==='W')&&!e.repeat){toggleWorld();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCube();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),proj:()=>toggleProj(),world:()=>toggleWorld(),cube:()=>toggleCube()};
+const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),proj:()=>toggleProj(),world:()=>toggleWorld(),cube:()=>toggleCube(),split:()=>toggleSplit()};
 function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(BTN[t.target.id])continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});$('world').addEventListener('click',(e)=>{toggleWorld();e.target.blur()});$('cube').addEventListener('click',(e)=>{toggleCube();e.target.blur()});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('split').addEventListener('click',(e)=>{toggleSplit();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});$('world').addEventListener('click',(e)=>{toggleWorld();e.target.blur()});$('cube').addEventListener('click',(e)=>{toggleCube();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{if(!!x!==!!Qt)toggleCube();Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={split:(x)=>{SPLIT=x;labelPath()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{if(!!x!==!!Qt)toggleCube();Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
