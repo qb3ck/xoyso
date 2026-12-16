@@ -144,17 +144,21 @@ const STRAW=(()=>{const RM=0.3,T=0.065,L=1.45,PER=4*L+2*Math.PI*T;
     if(s<2*L)return[RM-T,L-s,0,-1,'inside'];s-=2*L;
     if(s<Math.PI*T){const a=Math.PI+s/T;return[RM+T*Math.cos(a),-L+T*Math.sin(a),-Math.sin(a),Math.cos(a),'rim']}s-=Math.PI*T;
     return[RM+T,-L+s,0,1,'outside']};
-  return{P:(u,v)=>{const p=prof(v);return[p[0]*Math.cos(u),p[0]*Math.sin(u),p[1]]},N:(u,v)=>{const p=prof(v);return[p[3]*Math.cos(u),p[3]*Math.sin(u),-p[2]]},where:(u,v)=>prof(v)[4],centre:[0,0,0]}})();
+  // lying on its side: the axis runs along x (a quarter turn about y of the upright straw)
+  return{P:(u,v)=>{const p=prof(v);return[p[1],p[0]*Math.sin(u),-p[0]*Math.cos(u)]},N:(u,v)=>{const p=prof(v);return[-p[2],p[3]*Math.sin(u),-p[3]*Math.cos(u)]},where:(u,v)=>prof(v)[4],centre:[0,0,0]}})();
 let TGT='cup',TGTNEXT=null;const SH=()=>TGT==='straw'?STRAW:CUP;   // which shape the doughnut morphs into
 let Craw=0,Ct=0,C=0;                                        // teacup morph: 0 = torus, 1 = teacup
 const TS=0.8;                                               // torus is shrunk a little while it blends, to match the cup's size
-const E3=(a,b)=>{const t=P3(a,b),c=SH().P(a,b),k=1-C*(1-TS);return[t[0]*k*(1-C)+c[0]*C,t[1]*k*(1-C)+c[1]*C,t[2]*k*(1-C)+c[2]*C]};
-const EN=(a,b)=>{const t=NN(a,b),c=SH().N(a,b),n=[t[0]*(1-C)+c[0]*C,t[1]*(1-C)+c[1]*C,t[2]*(1-C)+c[2]*C],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
+const tip=(q)=>{if(TGT!=='straw')return q;const a=C*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);return[q[0]*ca+q[2]*sa,q[1],-q[0]*sa+q[2]*ca]};
+const E3=(a,b)=>{const t=tip(P3(a,b)),c=SH().P(a,b),k=1-C*(1-TS);return[t[0]*k*(1-C)+c[0]*C,t[1]*k*(1-C)+c[1]*C,t[2]*k*(1-C)+c[2]*C]};
+const EN=(a,b)=>{const t=tip(NN(a,b)),c=SH().N(a,b),n=[t[0]*(1-C)+c[0]*C,t[1]*(1-C)+c[1]*C,t[2]*(1-C)+c[2]*C],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
 /* cup camera: orbits the cup to the side the head is on; when the head is inside the cup it rises and looks down over the rim */
 let V2={az:-0.6,el:0.42,R:[0,1,0],U:[0,0,1],F:[1,0,0],sc:1,c:CUP.centre};
-function setV2(){const ca=Math.cos(V2.az),sa=Math.sin(V2.az),ce=Math.cos(V2.el),se=Math.sin(V2.el);V2.F=[ce*ca,ce*sa,se];V2.R=[-sa,ca,0];V2.U=cross(V2.F,V2.R);V2.sc=Math.min(W,H)*(TGT==='straw'?0.215:0.34)}
-function aimV2(dt,snap){if(TGT==='straw'){const p=STRAW.P(u,v),wh=STRAW.where(u,v),k=snap?1:Math.min(1,dt*0.8),hz=Math.atan2(p[1],p[0]);   // look at the wall the head is on, through the glass if it's inside
-    V2.c=[0,0,0];const az=wh==='inside'?hz+Math.PI-0.35:hz-0.35;V2.az+=(((az-V2.az)%TAU+TAU*1.5)%TAU-Math.PI)*k;V2.el+=(0.28-V2.el)*k;setV2();return}
+function setV2(){if(TGT==='straw'&&V2.phi!==undefined){strawCam();return}const ca=Math.cos(V2.az),sa=Math.sin(V2.az),ce=Math.cos(V2.el),se=Math.sin(V2.el);V2.F=[ce*ca,ce*sa,se];V2.R=[-sa,ca,0];V2.U=cross(V2.F,V2.R);V2.sc=Math.min(W,H)*(TGT==='straw'?0.215:0.34)}
+const nrm=(a)=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+function strawCam(){const F=nrm([0.3,Math.cos(V2.phi),Math.sin(V2.phi)]),x=[1,0,0],d=dot(x,F),R=nrm([x[0]-F[0]*d,x[1]-F[1]*d,x[2]-F[2]*d]);V2.F=F;V2.R=R;V2.U=cross(F,R);V2.sc=Math.min(W*0.27,H*0.6)}
+function aimV2(dt,snap){if(TGT==='straw'){const p=STRAW.P(u,v),wh=STRAW.where(u,v),k=snap?1:Math.min(1,dt*0.8),hz=Math.atan2(p[2],p[1]);   // turn round the straw to face the wall the head is on, through the glass if it's inside
+    V2.c=[0,0,0];if(V2.phi===undefined)V2.phi=-Math.PI/2;const ph=wh==='inside'?hz+Math.PI:hz;V2.phi+=(((ph-V2.phi)%TAU+TAU*1.5)%TAU-Math.PI)*k;strawCam();return}
   V2.c=CUP.centre;const p=CUP.P(u,v),wh=CUP.where(u,v),k=snap?1:Math.min(1,dt*0.8),ax=CUP.axis,hz=Math.atan2(p[1],p[0]-ax),h=Math.hypot(p[0]-ax,p[1]);
   const n=CUP.N(u,v);let az=V2.az,el=0.42;if(wh==='inside'){el=1.0;if(h>0.12)az=hz+Math.PI-0.5}else{if(h>0.12)az=hz-1.1;if(n[2]<-0.5)el=-0.75}   // underneath: look up at the base
   V2.az+=(((az-V2.az)%TAU+TAU*1.5)%TAU-Math.PI)*k;V2.el+=(el-V2.el)*k;setV2()}
