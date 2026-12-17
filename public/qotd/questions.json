@@ -460,6 +460,81 @@
      "Lena gives away 12, so 48 − 12 = 36 left.",
      "Check: she keeps three quarters, 3 × 12 = 36. ✓"
     ]
+   },
+   {
+    "d": 1,
+    "q": "A baker puts 7 buns in each box. She fills 6 boxes and has 4 buns left over. How many buns did she bake?",
+    "a": "46",
+    "work": [
+     "6 full boxes with 7 buns in each is 6 × 7 = 42 buns.",
+     "Add the 4 buns left over: 42 + 4 = 46.",
+     "Check: 46 ÷ 7 = 6 remainder 4. ✓"
+    ]
+   },
+   {
+    "d": 1,
+    "q": "Sam has 54 stickers. He gives 18 to his brother and 15 to his friend. How many stickers does Sam have left?",
+    "a": "21",
+    "work": [
+     "Sam gives away 18 + 15 = 33 stickers altogether.",
+     "54 − 33 = 21 stickers left.",
+     "Check: 21 + 33 = 54. ✓"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A bus has 48 seats. It starts its journey with 20 people on board. At the first stop 17 people get on. At the second stop 9 people get off and 12 get on. How many seats are empty now?",
+    "a": "8",
+    "work": [
+     "Start: 20 people.",
+     "First stop: 20 + 17 = 37 people.",
+     "Second stop: 37 − 9 = 28, then 28 + 12 = 40 people.",
+     "Empty seats: 48 − 40 = 8."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "Ali is 4 years older than Beth. Their ages add up to 26. How old is Ali?",
+    "a": "15",
+    "work": [
+     "Take away the 4 extra years: 26 − 4 = 22. Now both ages are the same.",
+     "Share 22 equally: 22 ÷ 2 = 11, so Beth is 11.",
+     "Ali is 11 + 4 = 15.",
+     "Check: 15 + 11 = 26 and 15 − 11 = 4. ✓"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "I am thinking of a 2-digit number. It is in the 6 times table, it is bigger than 50, and its tens digit is twice its ones digit. What is my number?",
+    "a": "84",
+    "work": [
+     "Numbers where the tens digit is twice the ones digit: 21, 42, 63, 84.",
+     "Which are bigger than 50? 63 and 84.",
+     "Which are in the 6 times table? 63 ÷ 6 = 10.5, no. 84 = 6 × 14, yes.",
+     "My number is 84."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "A farmer has chickens and cows. Together they have 20 heads and 56 legs. How many cows are there?",
+    "a": "8",
+    "work": [
+     "Pretend all 20 animals are chickens: 20 × 2 = 40 legs.",
+     "But there are 56 legs, so 56 − 40 = 16 legs too few.",
+     "Each cow instead of a chicken adds 2 legs, so there are 16 ÷ 2 = 8 cows.",
+     "Check: 8 cows and 12 chickens have 8 × 4 + 12 × 2 = 32 + 24 = 56 legs. ✓"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "5 friends meet. Each friend shakes hands once with every other friend. How many handshakes are there altogether?",
+    "a": "10",
+    "work": [
+     "The first friend shakes 4 hands.",
+     "The second has already shaken with the first, so has 3 new handshakes.",
+     "Then 2, then 1, then 0.",
+     "4 + 3 + 2 + 1 = 10 handshakes."
+    ]
    }
   ],
   "1eso": [
@@ -944,6 +1019,79 @@
      "(Faster: the highest common factor of 84 and 126 is 42, and 84 ÷ 42 = 2, 126 ÷ 42 = 3.)",
      "Nothing divides both 2 and 3, so 2/3 is in its simplest form."
     ]
+   },
+   {
+    "d": 1,
+    "q": "Calculate (−3)² − 2 × (−4) + 5.",
+    "a": "22",
+    "work": [
+     "(−3)² = 9.",
+     "2 × (−4) = −8, so −(−8) = +8.",
+     "9 + 8 + 5 = 22."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "Share £72 in the ratio 5 : 4. How many pounds is the larger share?",
+    "a": "£40",
+    "work": [
+     "5 + 4 = 9 parts.",
+     "72 ÷ 9 = 8, so each part is £8.",
+     "Larger share: 5 × 8 = £40. (The other is 4 × 8 = £32, and 40 + 32 = 72. ✓)"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "Solve 3(x − 2) = 2x + 7.",
+    "a": "13",
+    "work": [
+     "Expand: 3x − 6 = 2x + 7.",
+     "Subtract 2x: x − 6 = 7.",
+     "Add 6: x = 13.",
+     "Check: 3 × 11 = 33 and 2 × 13 + 7 = 33. ✓"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "The angles of a triangle are in the ratio 2 : 3 : 4. What is the largest angle in degrees?",
+    "a": "80",
+    "work": [
+     "Angles in a triangle add up to 180°.",
+     "2 + 3 + 4 = 9 parts, so one part is 180 ÷ 9 = 20°.",
+     "Largest angle: 4 × 20 = 80°.",
+     "(The angles are 40°, 60°, 80°, which add to 180°. ✓)"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "The digits 1, 2, 3 and 4 are each used once to make a 4-digit number. How many of the possible numbers are divisible by 4?",
+    "a": "6",
+    "work": [
+     "A number is divisible by 4 if its last two digits make a multiple of 4.",
+     "Using two different digits from 1, 2, 3, 4: 12, 24 and 32 are multiples of 4.",
+     "For each ending, the other two digits can go in 2 orders: 2 × 3 = 6.",
+     "The six numbers are 3412, 4312 (ending 12), 1324, 3124 (ending 24) and 1432, 4132 (ending 32)."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "What is the sum of all the whole numbers from 1 to 100 that are NOT multiples of 5?",
+    "a": "4000",
+    "work": [
+     "The sum of 1 to 100 is 100 × 101 ÷ 2 = 5050.",
+     "The multiples of 5 are 5, 10, …, 100, which is 5 × (1 + 2 + … + 20) = 5 × 210 = 1050.",
+     "5050 − 1050 = 4000."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "What is the last digit of 7^2026? (That is 7 multiplied by itself 2026 times.)",
+    "a": "9",
+    "work": [
+     "Last digits of the powers of 7: 7, 9, 3, 1, then 7, 9, 3, 1 … a cycle of length 4.",
+     "2026 ÷ 4 = 506 remainder 2.",
+     "The 2nd in the cycle is 9, so the last digit is 9."
+    ]
    }
   ],
   "5primaria": [
@@ -1396,6 +1544,80 @@
      "Three quarters of 80: 80 ÷ 4 = 20, and 20 × 3 = 60.",
      "Two fifths of 50: 50 ÷ 5 = 10, and 10 × 2 = 20.",
      "60 + 20 = 80."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "How much bigger is three quarters of 60 than two thirds of 66?",
+    "a": "1",
+    "work": [
+     "Three quarters of 60: 60 ÷ 4 = 15, then 15 × 3 = 45.",
+     "Two thirds of 66: 66 ÷ 3 = 22, then 22 × 2 = 44.",
+     "45 − 44 = 1."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "A bike costs £240. In a sale the price is reduced by 15%. What is the sale price in pounds?",
+    "a": "£204",
+    "work": [
+     "10% of £240 is £24, and 5% is half of that, £12.",
+     "15% is £24 + £12 = £36.",
+     "£240 − £36 = £204.",
+     "Check: 85% of 240 = 0.85 × 240 = 204. ✓"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "The sum of five consecutive whole numbers is 135. What is the largest of the five numbers?",
+    "a": "29",
+    "work": [
+     "The middle number is the mean: 135 ÷ 5 = 27.",
+     "The five numbers are 25, 26, 27, 28, 29.",
+     "Check: 25 + 26 + 27 + 28 + 29 = 135. ✓",
+     "The largest is 29."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A tank holds 120 litres. It is 3/8 full. How many more litres are needed to make it 7/8 full?",
+    "a": "60",
+    "work": [
+     "7/8 − 3/8 = 4/8 of the tank, which is 1/2.",
+     "Half of 120 litres is 60 litres.",
+     "Check: 3/8 of 120 = 45 and 7/8 of 120 = 105, and 105 − 45 = 60. ✓"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "How many 2-digit numbers have a tens digit that is bigger than the ones digit? (For example 52 and 30 count, but 23 and 44 do not.)",
+    "a": "45",
+    "work": [
+     "Tens digit 1: only 10, so 1 number.",
+     "Tens digit 2: ones digit 0 or 1, so 2 numbers.",
+     "Tens digit 3: 3 numbers, and so on up to tens digit 9: 9 numbers.",
+     "1 + 2 + 3 + … + 9 = 45."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "The product of two consecutive whole numbers is 342. What is the sum of the two numbers?",
+    "a": "37",
+    "work": [
+     "Consecutive numbers are close together, so each is close to the square root of 342.",
+     "18 × 18 = 324 and 19 × 19 = 361, so try 18 × 19 = 342. ✓",
+     "The sum is 18 + 19 = 37."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "How many rectangles of any size (squares count too) can you find in a grid that is 2 squares tall and 4 squares wide?",
+    "a": "30",
+    "work": [
+     "A rectangle is chosen by picking 2 of the 3 horizontal lines and 2 of the 5 vertical lines.",
+     "Pairs of the 3 horizontal lines: 3 (1-2, 1-3, 2-3).",
+     "Pairs of the 5 vertical lines: 4 + 3 + 2 + 1 = 10.",
+     "3 × 10 = 30 rectangles."
     ]
    }
   ]
