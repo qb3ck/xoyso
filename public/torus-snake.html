@@ -286,8 +286,8 @@ function donutScene(items,fp,pulse){ // tiles, snake segments and food all sorte
 /* ---------- glass cup: the cup's own grid (a bullseye on each bottom, rings and upright lines on the walls), tinted warm inside and cool outside ---------- */
 const sdu=(d)=>((d+Math.PI)%TAU+TAU)%TAU-Math.PI;
 function cupTile(c,inside,front,ring,mer,al){cx.beginPath();cx.moveTo(c[0].X,c[0].Y);for(let q=1;q<4;q++)cx.lineTo(c[q].X,c[q].Y);cx.closePath();
-  cx.fillStyle=inside?`rgba(255,176,96,${(front?0.2:0.07)*al})`:`rgba(96,200,224,${(front?0.15:0.05)*al})`;cx.fill();
-  if(ring||mer){cx.strokeStyle=inside?`rgba(255,210,160,${(front?0.85:0.22)*al})`:`rgba(165,232,246,${(front?0.8:0.2)*al})`;cx.lineWidth=front?1.3:0.9;cx.beginPath();
+  const hd=inside==='h';cx.fillStyle=hd?`rgba(255,110,170,${(front?0.2:0.07)*al})`:inside?`rgba(255,176,96,${(front?0.2:0.07)*al})`:`rgba(96,200,224,${(front?0.15:0.05)*al})`;cx.fill();
+  if(ring||mer){cx.strokeStyle=hd?`rgba(255,160,205,${(front?0.9:0.25)*al})`:inside?`rgba(255,210,160,${(front?0.85:0.22)*al})`:`rgba(165,232,246,${(front?0.8:0.2)*al})`;cx.lineWidth=front?1.3:0.9;cx.beginPath();
     if(ring){cx.moveTo(c[0].X,c[0].Y);cx.lineTo(c[3].X,c[3].Y)}if(mer){cx.moveTo(c[0].X,c[0].Y);cx.lineTo(c[1].X,c[1].Y)}cx.stroke()}}
 const SPR=['#ff4d6d','#ffd23f','#3bceac','#5aa9ff','#ffffff','#ff9f1c','#b388ff'];
 function mugTile(c,n,iced,h){const d=Math.max(0,dot(n,LIT)),sh=0.42+0.58*d,hv=[LIT[0],LIT[1],LIT[2]+1],hl=Math.hypot(...hv),sp=Math.pow(Math.max(0,dot(n,hv.map((x)=>x/hl))),iced?40:14)*(iced?0.55:0.18),
@@ -303,7 +303,7 @@ function cupScene(items,fp,pulse,mug){const g=CUP.grid,L=[],al=Math.min(1,0.25+C
     L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>cupTile(c,s0+0.5/g.NSr>g.sRim,front,i>0&&i%2===0,j%2===0&&s0>=g.sBo&&s0+1/g.NSr<=g.sBi+1e-9,al)})}
   for(let i=0;i<g.NHu;i++)for(let j=0;j<g.NHv;j++){const c=[PH[i][j],PH[i+1][j],PH[i+1][j+1],PH[i][j+1]];if(far(c))continue;const a=g.handle[i][j],b=g.handle[i+1][j+1],mu=a[0]+sdu(b[0]-a[0])/2,mv=a[1]+sdu(b[1]-a[1])/2,nh=nView(mu,mv),front=nh[2]>0;
     if(mug){if(nh[2]<=0.02)continue;L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>mugTile(c,nh,false,1)});continue}
-    L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>cupTile(c,false,front,i%2===0,j%2===0,al)})}
+    L.push({z:(c[0].z+c[1].z+c[2].z+c[3].z)/4,f:()=>cupTile(c,'h',front,i%2===0,j%2===0,al)})}
   for(const it of items){if(mug&&!it.p.f)continue;L.push({z:it.p.z+0.03,f:()=>seg1(it,items,mug?false:isBack(it.p),0,0)})}
   if(!mug||fp.f)L.push({z:fp.z+0.03,f:()=>foodAt(fp,mug?false:isBack(fp),pulse,0,0)});
   L.sort((a,b)=>a.z-b.z);for(const e of L)e.f()}
@@ -320,6 +320,7 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);setVie
     cupScene(items,fp,pulse);cupLabel();if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}return}
   if(DONUT&&M<0.98){if(C>0.35&&TGT==='cup')cupScene(items,fp,pulse,true);else donutScene(items,fp,pulse);cupLabel();if(flash>0){cx.fillStyle=`rgba(255,209,102,${flash*0.12})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.05)}return}
   if(DONUT)for(const t of donutTiles())drawTile(t);
+  else if(M>0.5&&regionAlpha()>0.01){cx.globalAlpha=regionAlpha()*(M-0.5)*2*0.85;cx.imageSmoothingEnabled=false;cx.drawImage(regionTexture(),W/2-FW/2,H*0.5-FH/2,FW,FH);cx.globalAlpha=1;cx.imageSmoothingEnabled=true}
   cx.lineWidth=1;cx.strokeStyle=`rgba(120,200,215,${0.14*(1-M)+0.0})`;cx.stroke(gl.back);
   cx.lineWidth=1.2;cx.strokeStyle=`rgba(140,220,235,${(0.42-0.22*M)*(1-0.35*C)})`;cx.stroke(gl.front);
   if(M>0.01){cx.strokeStyle=`rgba(79,209,217,${0.7*M})`;cx.lineWidth=2;cx.strokeRect(W/2-FW/2,H*0.5-FH/2,FW,FH);cx.fillStyle=`rgba(79,209,217,${0.06*M})`;cx.fillRect(W/2-FW/2,H*0.5-FH/2,FW,FH)}
@@ -337,7 +338,7 @@ labelPath();labels();
 function labels(){$('split').textContent=SPLIT?'◻ Single':'◫ Split';$('donut').textContent=DONUT?'◇ Glass':'🍩 Icing';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten';$('cup').textContent=Ct&&TGT==='cup'?'◯ Doughnut':'☕ Teacup';$('straw').textContent=Ct&&TGT==='straw'?'◯ Doughnut':'🥤 Straw'}
 function toggleSplit(){SPLIT=!SPLIT;localStorage.setItem('torus.split',SPLIT?'1':'0');labels()}
 function toggleDonut(){DONUT=!DONUT;localStorage.setItem('torus.donut',DONUT?'1':'0');labels()}
-function toggleMorph(){Mt=Mt?0:1;if(Mt)Ct=0;labels()}
+function toggleMorph(){Mt=Mt?0:1;if(Mt){FROMCUP=Ct&&TGT==='cup'?1:0;Ct=0}else FROMCUP=0;labels()}
 function morphTo(t){if(Ct&&TGT===t)Ct=0;else if(Craw>0.001&&TGT!==t){Ct=0;TGTNEXT=t}else{TGT=t;Ct=1;Mt=0;if(Craw<0.01)aimV2(0,true)}labels()}   // switching shape goes back through the doughnut
 function toggleCup(){morphTo('cup')}
 function toggleStraw(){morphTo('straw')}
@@ -348,7 +349,12 @@ function render(now){if(!SPLIT||M>0.98){draw(now);return}
   W=land?W0*0.55:W0;H=land?H0:H0*0.6;draw(now);W=W0;H=H0;    // the 3D view gets the left (or top) part of the screen
   let mw=land?W0*0.41:W0*0.9,mh=mw*Tr/TR;const lim=land?H0*0.7:H0*0.34;if(mh>lim){mh=lim;mw=mh*TR/Tr}
   drawMini({x:land?W0*0.565+(W0*0.41-mw)/2:(W0-mw)/2,y:land?(H0-mh)/2+10:H0*0.6+(H0*0.4-mh)/2,w:mw,h:mh},now)}
-let MINITEX=null;
+let MINITEX=null,REGTEX=null,FROMCUP=0;
+// the flat map coloured by where each point ends up on the teacup: orange inside the cup, blue outside, pink on the handle
+function regionTexture(){if(REGTEX)return REGTEX;const c=document.createElement('canvas'),nx=320,ny=136;c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny),col={inside:[255,150,40],outside:[40,110,200],handle:[240,80,160]};
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=col[CUP.where((i+0.5)/nx*TAU,(1-(j+0.5)/ny)*TAU)],o=4*(j*nx+i);im.data[o]=k[0];im.data[o+1]=k[1];im.data[o+2]=k[2];im.data[o+3]=255}
+  g.putImageData(im,0,0);return REGTEX=c}
+const regionAlpha=()=>TGT==='cup'?Math.max(C,FROMCUP*M):0;
 function miniTexture(){if(MINITEX)return MINITEX;const c=document.createElement('canvas'),nx=256,ny=108;c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=(i+0.5)/nx*TAU,b=(1-(j+0.5)/ny)*TAU,ice=icing(a,b),sh=0.85+0.15*Math.sin(b),o=4*(j*nx+i),col=ice?[246,150,196]:[214*sh,150*sh,86*sh];im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=255}
   g.putImageData(im,0,0);
@@ -357,6 +363,8 @@ function miniTexture(){if(MINITEX)return MINITEX;const c=document.createElement(
 function drawMini(r,now){const X=(a)=>r.x+wrap(a)/TAU*r.w,Y=(b)=>r.y+(1-wrap(b)/TAU)*r.h;
   cx.save();cx.beginPath();cx.rect(r.x,r.y,r.w,r.h);cx.clip();
   if(DONUT){cx.imageSmoothingEnabled=true;cx.drawImage(miniTexture(),r.x,r.y,r.w,r.h)}
+  else if(regionAlpha()>0.01){cx.fillStyle='#0b1a2c';cx.fillRect(r.x,r.y,r.w,r.h);cx.globalAlpha=regionAlpha()*0.85;cx.imageSmoothingEnabled=false;cx.drawImage(regionTexture(),r.x,r.y,r.w,r.h);cx.imageSmoothingEnabled=true;cx.globalAlpha=1;
+    cx.strokeStyle='rgba(232,238,251,0.18)';cx.lineWidth=1;cx.beginPath();for(let i=1;i<24;i++){const x=r.x+i/24*r.w;cx.moveTo(x,r.y);cx.lineTo(x,r.y+r.h)}for(let j=1;j<16;j++){const y=r.y+j/16*r.h;cx.moveTo(r.x,y);cx.lineTo(r.x+r.w,y)}cx.stroke()}
   else{cx.fillStyle='#0b1a2c';cx.fillRect(r.x,r.y,r.w,r.h);cx.strokeStyle='rgba(120,200,215,0.22)';cx.lineWidth=1;cx.beginPath();
     for(let i=1;i<24;i++){const x=r.x+i/24*r.w;cx.moveTo(x,r.y);cx.lineTo(x,r.y+r.h)}for(let j=1;j<16;j++){const y=r.y+j/16*r.h;cx.moveTo(r.x,y);cx.lineTo(r.x+r.w,y)}cx.stroke()}
   // snake: unwrap the body so it's continuous, then draw it at the nine neighbouring copies so it slides smoothly across the glued edges
