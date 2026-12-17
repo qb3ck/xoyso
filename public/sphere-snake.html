@@ -22,7 +22,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 <canvas id="c"></canvas>
 <script src="vendor/d3-array.min.js"></script><script src="vendor/d3-geo.min.js"></script><script src="world-land.js"></script>
 <div class="hud"><span id="sc">0</span><span id="bs"></span></div>
-<div id="btns"><button id="split"></button><button id="world"></button><button id="cube"></button><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button></div>
+<div id="btns"><button id="split"></button><button id="world"></button><button id="cube"></button><button id="morph">▭ Flatten</button><button id="path"></button><button id="proj"></button><button id="lens"></button></div>
 <div class="pad"><i id="bl">◀</i><i id="br">▶</i></div>
 <div id="msg"><h1>Sphere Snake</h1><p>Your snake's head stays still while the glass globe turns beneath it. You can see right through to the far side, so spot the food and steer round to it.</p><p>Press ◻ to push the globe out onto a cube: the game is the same, only the shape changes.</p><p>← → or A D to steer · touch: hold left or right side · S shows the globe and its flat map side by side · W paints the world map on · C squares the globe into a cube · T flattens the globe into a wrapping map · G cycles what “straight” means · M cycles the map projection · space pauses</p><b id="go">Press any key or tap to start</b></div>
 <script>
@@ -131,17 +131,33 @@ const ICOSA=(()=>{const at=Math.atan(0.5),V=[[0,0,1]],U=[],Lw=[];for(let i=0;i<5
   const pcq=(q)=>{let b=0,bd=-9;for(let i=0;i<F.length;i++){const d=dot(q,F[i].c);if(d>bd){bd=d;b=i}}return b};
   const pieces=F.map((f)=>({ring:f.t.map((t)=>NX(t[0],t[1])),d3:()=>d3.geoGnomonic().rotate([-f.lon*180/Math.PI,-f.lat*180/Math.PI]).scale(1).translate([0,0]).clipAngle(42).precision(0.002),toN:(x,y)=>toNet(f,x,-y)}));
   return{n:'Icosahedron (20 triangles)',asp:5.5/(3*s3),nowrap:true,pieces,pc:(l,f)=>pcq(sph(l,f)),xy:(l,f)=>{const q=sph(l,f),fc=F[pcq(q)],d=dot(q,fc.c);return toNet(fc,dot(q,fc.e)/d,dot(q,fc.nn)/d)}}})();
+/* ---------- magnifying lens: a fisheye centred on one place (or on the snake) ----------
+   Every point is placed by its direction and its distance (angle) from the centre, like a map looking straight down on that place
+   (azimuthal equidistant, the whole world in a disc with the opposite point of the globe round the rim), then the distances are
+   squeezed: x -> (1+k)x/(1+kx), so the middle is shown (1+k) times bigger and the far side is crushed round the edge. */
+const LENSES=[['London',51.5,-0.1],['Lagos',6.5,3.4],['Delhi',28.6,77.2],['Beijing',39.9,116.4],['Sydney',-33.9,151.2],['São Paulo',-23.5,-46.6],['New York',40.7,-74.0],['the snake',null,null]];
+let LENS=+(localStorage.getItem('sphere.lens')||0);const LK=4;
+const lensLL=()=>{const L=LENSES[LENS]||LENSES[0];if(L[1]===null){const q=ll(p);return[q[0],q[1]]}return[L[2]*Math.PI/180,L[1]*Math.PI/180]};
+const squeeze=(x)=>(1+LK)*x/(1+LK*x);
+const LENSMAP={n:'Magnifying lens',asp:1,nowrap:true,disc:true,pc:()=>0,key:()=>lensLL().map((x)=>x.toFixed(4)).join(','),
+  xy:(l,f)=>{const [cl,cf]=lensLL(),c=sph(cl,cf),{E,N}=EN(cl,cf),q=sph(l,f),rho=Math.acos(Math.max(-1,Math.min(1,dot(q,c)))),dE=dot(q,E),dN=dot(q,N),h=Math.hypot(dE,dN)||1e-9,rr=squeeze(rho/Math.PI);return[rr*dE/h,rr*dN/h]},
+  pieces:[{ring:Array.from({length:97},(_,i)=>[Math.cos(i/96*2*Math.PI),Math.sin(i/96*2*Math.PI)]),
+    d3:()=>{const [cl,cf]=lensLL();return d3.geoAzimuthalEquidistant().rotate([-cl*180/Math.PI,-cf*180/Math.PI]).scale(1).translate([0,0]).clipAngle(179.5).precision(0.002)},
+    toN:(x,y)=>{const r=Math.hypot(x,y)||1e-9,rr=squeeze(Math.min(1,r/Math.PI));return[x/r*rr,-y/r*rr]}}],
+  cap:()=>`Lens on ${(LENSES[LENS]||LENSES[0])[0]}: the middle is shown ${1+LK}× bigger and the rest of the world is squeezed round the edge.`};
 const PROJ=[
  {n:'Equirectangular',asp:2,xy:(l,f)=>[l/Math.PI,f/(Math.PI/2)]},
- {n:'Mercator',asp:1,xy:(l,f)=>{const g=Math.max(-MAXLAT,Math.min(MAXLAT,f));return[l/Math.PI,Math.log(Math.tan(Math.PI/4+g/2))/MERC]}},
+ {n:'Mercator',asp:1,cap:()=>'Mercator: shapes right, sizes wrong. Lands grow towards the poles: Greenland looks as big as Africa, which is really 14 times bigger.',xy:(l,f)=>{const g=Math.max(-MAXLAT,Math.min(MAXLAT,f));return[l/Math.PI,Math.log(Math.tan(Math.PI/4+g/2))/MERC]}},
+ // Gall-Peters: cylindrical equal-area, true scale at 45 degrees north and south
+ {n:'Gall–Peters (equal area)',asp:Math.PI/2,cap:()=>'Gall–Peters: every country at its true size. Shapes get stretched up and down near the equator and squashed near the poles.',xy:(l,f)=>[l/Math.PI,Math.sin(f)]},
  {n:'Sinusoidal',asp:2,xy:(l,f)=>[l*Math.cos(f)/Math.PI,f/(Math.PI/2)]},
  {n:'Mollweide',asp:2,xy:(l,f)=>{const t=moll(f);return[l*Math.cos(t)/Math.PI,Math.sin(t)]}},
  // Riemann sphere: stereographic projection from the North Pole onto the plane of the equator. South Pole -> 0, equator -> unit circle, North Pole -> infinity
- GORES,ICOSA,
+ GORES,ICOSA,LENSMAP,
  {n:'Riemann sphere',asp:1,rie:true,xy:(l,f)=>{const r=RS*Math.min(80,Math.cos(f)/Math.max(1e-9,1-Math.sin(f)));return[r*Math.cos(l),-r*Math.sin(l)]}}]; // seen from outside the globe (below the South Pole), so left stays left and the continents aren't mirrored
 const RIE=()=>!!PROJ[PI_].rie;
 let PI_=Math.max(0,+(localStorage.getItem('sphere.proj')||0))%PROJ.length;
-function setFlat(){const P=PROJ[PI_];FW=P.rie?Math.min(W,H)*0.94:Math.min(W*0.94,H*0.64*P.asp);FH=FW/P.asp;PX=FW/(2*Math.PI)*(P.asp===1?1:1)}
+function setFlat(){const P=PROJ[PI_];FW=P.rie?Math.min(W,H)*0.94:P.disc?Math.min(W*0.9,H*0.8):Math.min(W*0.94,H*0.64*P.asp);FH=FW/P.asp;PX=FW/(2*Math.PI)*(P.asp===1?1:1)}
 const flatXY=(l,f)=>{const [x,y]=PROJ[PI_].xy(l,f);return[W/2+x*FW/2,H*0.5-y*FH/2]};
 const NOWRAP=()=>RIE()||!!PROJ[PI_].nowrap,pcOf=(l,f)=>PROJ[PI_].pc?PROJ[PI_].pc(l,f):0;
 const widthAt=(f)=>NOWRAP()?0:PROJ[PI_].xy(Math.PI,f)[0]*FW; // pixel width of the map at this latitude (for wrapping copies)
@@ -180,8 +196,11 @@ function landCube(alpha){ // the cube: each face shows the land seen straight ou
     const P=new Path2D(),geo=landIn((q)=>[Math.atan2(dot(q,b),dot(q,a))*DEG,Math.asin(Math.max(-1,Math.min(1,dot(q,c))))*DEG]);
     d3.geoPath(GNOM,sink(P,(x,y)=>toScreen(norm([a[0]+b[0]*x-c[0]*y,a[1]+b[1]*x-c[1]*y,a[2]+b[2]*x-c[2]*y]))))(geo);paintLand(P,alpha)}}
 let LANDCACHE={key:'',img:null};const LANDGEO={type:'MultiPolygon',coordinates:LAND.map((poly)=>poly.map((r)=>r.map((pt)=>[pt.l*180/Math.PI,pt.f*180/Math.PI])))};
-function landPieces(alpha){const key=PI_+'|'+W+'|'+H+'|'+FW+'|'+DPR;   // the flat map doesn't move, so the land is drawn once into an image and reused
-  if(LANDCACHE.key!==key){const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+function landPieces(alpha){
+  if(PROJ[PI_]===LENSMAP&&LENSES[LENS][1]===null){   // lens following the snake: the land moves every frame, so draw it straight to the screen
+    const pc=LENSMAP.pieces[0],P=new Path2D();d3.geoPath(pc.d3().precision(0.01),sink(P,(x,y)=>{const n=pc.toN(x,y);return[W/2+n[0]*FW/2,H*0.5-n[1]*FH/2]}))(LANDGEO);paintLand(P,alpha);return}
+  const key=PI_+'|'+W+'|'+H+'|'+FW+'|'+DPR+'|'+(PROJ[PI_].key?PROJ[PI_].key():'');   // the flat map doesn't move, so the land is drawn once into an image and reused
+  if(LANDCACHE.key!==key){const c=LANDCACHE.img&&LANDCACHE.img.width===W*DPR&&LANDCACHE.img.height===H*DPR?LANDCACHE.img:document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
     for(const pc of PROJ[PI_].pieces){const clip=new Path2D();pc.ring.forEach(([x,y],i)=>{const X=W/2+x*FW/2,Y=H*0.5-y*FH/2;i?clip.lineTo(X,Y):clip.moveTo(X,Y)});clip.closePath();
       g.save();g.clip(clip);const P=new Path2D();d3.geoPath(pc.d3(),sink(P,(x,y)=>{const n=pc.toN(x,y);return[W/2+n[0]*FW/2,H*0.5-n[1]*FH/2]}))(LANDGEO);
       g.fillStyle=LANDC;g.fill(P,'evenodd');g.strokeStyle=LANDE;g.lineWidth=1;g.stroke(P);g.restore()}
@@ -237,6 +256,9 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,DPR*OX0,DPR*OY0);cx.clearRect(0,0
   cx.restore();
   if(cA>0.01){for(const F of FACES){const fr=faceFront(F);if(WORLD&&!fr)continue;cx.strokeStyle=fr?`rgba(79,209,217,${0.75*cA})`:`rgba(79,209,217,${0.22*cA})`;cx.lineWidth=fr?2:1;cx.stroke(facePath(F))}}
   if(RIE()&&M>0.5)riemannMarks((M-0.5)*2,items,fp);
+  if(PROJ[PI_].cap&&M>0.5){const t=PROJ[PI_].cap();cx.globalAlpha=(M-0.5)*2;cx.fillStyle='rgba(232,238,251,0.9)';cx.font=`600 ${W<600?12:14}px system-ui,sans-serif`;cx.textAlign='center';
+    const words=t.split(' '),maxw=Math.min(W*0.9,720),lines=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(cx.measureText(tr).width>maxw){lines.push(cur);cur=w}else cur=tr}lines.push(cur);
+    lines.forEach((ln,i)=>cx.fillText(ln,W/2,H-14-(lines.length-1-i)*(W<600?16:19)-(matchMedia('(hover:hover) and (pointer:fine)').matches?0:100)));cx.globalAlpha=1}
   if(flash>0){cx.strokeStyle=`rgba(255,209,102,${flash*0.6*sa})`;cx.lineWidth=4;cx.beginPath();cx.arc(OX,cy,R+2,0,7);cx.stroke();flash=Math.max(0,flash-0.05)}
 }
 function riemannMarks(al,items,fp){ // unit circle, 0 at the centre, a note about infinity, and arrows to the snake or food when they're off towards infinity
@@ -249,7 +271,7 @@ function riemannMarks(al,items,fp){ // unit circle, 0 at the centre, a note abou
     cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle=col;cx.beginPath();cx.moveTo(12,0);cx.lineTo(-8,-9);cx.lineTo(-8,9);cx.closePath();cx.fill();cx.restore();
     cx.fillStyle=col;cx.font='700 12px system-ui,sans-serif';cx.fillText(label,x-Math.cos(a)*24,y-Math.sin(a)*20+4)};
   edge(items.byIndex[0].pp,'snake','#7be0a0');edge(fp,'food','#ffd166');cx.globalAlpha=1}
-function labelPath(){$('split').textContent=SPLIT?'◻ Single':'◫ Split';$('path').textContent=Qt?'Path: straight on cube':PNAME[PATH];$('path').style.opacity=Qt?0.6:1;$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
+function labelPath(){$('lens').textContent='📍 Lens on: '+(LENSES[LENS]||LENSES[0])[0];$('lens').style.display=PROJ[PI_]===LENSMAP?'':'none';$('split').textContent=SPLIT?'◻ Single':'◫ Split';$('path').textContent=Qt?'Path: straight on cube':PNAME[PATH];$('path').style.opacity=Qt?0.6:1;$('proj').textContent='Map: '+PROJ[PI_].n;$('world').textContent=WORLD?'🌐 Glass':'🌍 World';$('cube').textContent=Qt?'◯ Globe':'◻ Cube';$('morph').textContent=Mt?'◯ Roll up':'▭ Flatten'}
 let SAVEDPATH=null; // the path mode to go back to when leaving the cube
 function togglePath(){if(Qt)return;PATH=PATHS[(PATHS.indexOf(PATH)+1)%PATHS.length];if(PATH!=='gc')syncMap();localStorage.setItem('sphere.path',PATH);labelPath()}
 function toggleProj(){PI_=(PI_+1)%PROJ.length;localStorage.setItem('sphere.proj',PI_);labelPath()}
@@ -258,6 +280,7 @@ function toggleCube(){Qt=Qt?0:1;if(Qt){Mt=0;SAVEDPATH=PATH;PATH='gc'}else if(SAV
 // on the cube, keep the snake's speed across the faces steady: slow the clock where the push onto the cube stretches the surface (towards edges and corners)
 function cubeRate(){if(Q<1e-3)return 1;const e=0.01,a=morph(p),b=morph(norm(add(p,h,e))),st=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/e;return((1-Q)+Q*CA)/Math.max(st,1e-3)}
 function toggleSplit(){SPLIT=!SPLIT;localStorage.setItem('sphere.split',SPLIT?'1':'0');if(SPLIT&&Mt){Mt=0}labelPath()}
+function toggleLens(){LENS=(LENS+1)%LENSES.length;localStorage.setItem('sphere.lens',LENS);labelPath()}
 function toggleWorld(){WORLD=!WORLD;localStorage.setItem('sphere.world',WORLD?'1':'0');labelPath()}
 /* ---------- split view: the globe (or cube) and its flat map side by side, with the same snake on both ---------- */
 let SPLIT=localStorage.getItem('sphere.split')==='1';
@@ -276,12 +299,12 @@ labelPath();reset();requestAnimationFrame(frame);
 /* ---------- input ---------- */
 const map={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();if(state==='running'){state='paused';$('msg').classList.remove('hide');$('msg').querySelector('h1').textContent='Paused';$('go').textContent='Press any key to continue'}else start();return}
-  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='s'||e.key==='S')&&!e.repeat){toggleSplit();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}if((e.key==='m'||e.key==='M')&&!e.repeat){toggleProj();return}if((e.key==='w'||e.key==='W')&&!e.repeat){toggleWorld();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCube();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
+  if((e.key==='t'||e.key==='T')&&!e.repeat){toggleMorph();return}if((e.key==='s'||e.key==='S')&&!e.repeat){toggleSplit();return}if((e.key==='l'||e.key==='L')&&!e.repeat&&PROJ[PI_]===LENSMAP){toggleLens();return}if((e.key==='g'||e.key==='G')&&!e.repeat){togglePath();return}if((e.key==='m'||e.key==='M')&&!e.repeat){toggleProj();return}if((e.key==='w'||e.key==='W')&&!e.repeat){toggleWorld();return}if((e.key==='c'||e.key==='C')&&!e.repeat){toggleCube();return}const m=map[e.key];if(m==='L')keyL=1;if(m==='R')keyR=1;if(state!=='running')start();if(m)e.preventDefault()});
 addEventListener('keyup',(e)=>{const m=map[e.key];if(m==='L')keyL=0;if(m==='R')keyR=0});
-const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),proj:()=>toggleProj(),world:()=>toggleWorld(),cube:()=>toggleCube(),split:()=>toggleSplit()};
+const BTN={morph:()=>toggleMorph(),path:()=>togglePath(),proj:()=>toggleProj(),world:()=>toggleWorld(),cube:()=>toggleCube(),split:()=>toggleSplit(),lens:()=>toggleLens()};
 function touch(e){if(BTN[e.target.id]){if(e.type==='touchstart')BTN[e.target.id]();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(BTN[t.target.id])continue;if(t.clientX<innerWidth/2)l=1;else r=1}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);if(e.touches.length&&state!=='running')start();e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('split').addEventListener('click',(e)=>{toggleSplit();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});$('world').addEventListener('click',(e)=>{toggleWorld();e.target.blur()});$('cube').addEventListener('click',(e)=>{toggleCube();e.target.blur()});
+$('morph').addEventListener('click',(e)=>{toggleMorph();e.target.blur()});$('split').addEventListener('click',(e)=>{toggleSplit();e.target.blur()});$('lens').addEventListener('click',(e)=>{toggleLens();e.target.blur()});$('path').addEventListener('click',(e)=>{togglePath();e.target.blur()});$('proj').addEventListener('click',(e)=>{toggleProj();e.target.blur()});$('world').addEventListener('click',(e)=>{toggleWorld();e.target.blur()});$('cube').addEventListener('click',(e)=>{toggleCube();e.target.blur()});
 $('msg').addEventListener('mousedown',()=>{if(state!=='running')start()});
-window.__dbg={split:(x)=>{SPLIT=x;labelPath()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{if(!!x!==!!Qt)toggleCube();Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
+window.__dbg={lens:(i)=>{LENS=i;labelPath()},split:(x)=>{SPLIT=x;labelPath()},morph:(x)=>{Mt=x;Mraw=x;M=ease(x)},cube:(x)=>{if(!!x!==!!Qt)toggleCube();Qt=x;Qraw=x;Q=ease(x)},world:(x)=>{WORLD=x},setPath:(x)=>{PATH=x;if(x!=='gc')syncMap();labelPath()},setProj:(i)=>{PI_=i},get:()=>({p,h,len,score,state,food}),setFood:(f)=>{food=f},step:(n,L,Rr)=>{keyL=L;keyR=Rr;for(let i=0;i<n;i++)advance();keyL=keyR=0}};
 </script></body></html>
