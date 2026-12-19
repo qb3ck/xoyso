@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The real Tube map</title>
+<style>
+html,body{margin:0;height:100%;background:#f7f4ec;color:#1c2333;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:grab}
+canvas.drag{cursor:grabbing}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:linear-gradient(#f7f4ecf2,#f7f4ecd0 80%,#f7f4ec00);pointer-events:none}
+#top>*{pointer-events:auto}
+h1{margin:0;font-size:20px;letter-spacing:.01em}
+h1 small{font-weight:500;color:#5a6478;font-size:13px;margin-left:6px}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid #d6d0c2;border-radius:99px;padding:6px 12px}
+.ctl input[type=range]{width:150px;accent-color:#003688}
+button{font:700 13px system-ui,sans-serif;border:1.5px solid #d6d0c2;background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;color:#1c2333}
+button.on{background:#003688;color:#fff;border-color:#003688}
+#legend{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:3px;background:#ffffffe8;border:1.5px solid #d6d0c2;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;max-height:60vh;overflow:auto}
+#legend label{display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+#legend i{display:inline-block;width:22px;height:6px;border-radius:3px}
+#legend label.off{opacity:.35}
+#info{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:min(360px,60vw);background:#fffffff0;border:1.5px solid #d6d0c2;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4}
+#info b{font-size:15px}
+#info .hint{color:#5a6478}
+#credit{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 64px);font-size:10.5px;color:#7a8296;max-width:260px;text-align:right;pointer-events:none}
+@media (max-width:640px){h1 small{display:none}.ctl input[type=range]{width:110px}#legend{font-size:11px;padding:6px 8px;max-height:38vh}#info{max-width:56vw;font-size:12.5px}#credit{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="top"><h1>The real Tube map<small>every station where it really is</small></h1>
+  <div class="ctl">Tube-map lens <input id="lens" type="range" min="0" max="100" value="0"><span id="lensv">off</span></div>
+  <button id="straight">Straight lines</button><button id="names">Names</button><button id="reset">Reset view</button></div>
+<div id="legend"></div>
+<div id="info"><b>Tap a station</b><br><span class="hint">Then tap another to see how far apart they really are. Drag to move, pinch or scroll to zoom.</span></div>
+<div id="credit">Station positions and track: © OpenStreetMap contributors (ODbL), via Oliver O'Brien's TfL network data. Line colours: TfL.</div>
+<script src="tube-data.js"></script>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
+let W,H,DPR;function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;fit();draw()}
+const COL={'Bakerloo':'#B36305','Central':'#E32017','Circle':'#FFD300','District':'#00782A','Hammersmith & City':'#F3A9BB','Jubilee':'#A0A5A9','Metropolitan':'#9B0056','Northern':'#000000','Piccadilly':'#003688','Victoria':'#0098D4','Waterloo & City':'#95CDBA'};
+// lines that share track are drawn wide-to-narrow so every colour on a shared stretch stays visible
+const WID={'Metropolitan':9,'District':9,'Circle':6.5,'Hammersmith & City':3.6,'Piccadilly':5,'Central':5,'Northern':5,'Jubilee':5,'Bakerloo':5,'Victoria':5,'Waterloo & City':5};
+const ORDER=['Metropolitan','District','Circle','Hammersmith & City','Piccadilly','Central','Northern','Jubilee','Bakerloo','Victoria','Waterloo & City'];
+const S=TUBE.stations,ON={};for(const l of ORDER)ON[l]=true;
+let K=0,STRAIGHT=false,NAMES=false,sel=[],view={s:1,x:0,y:0};
+
+/* ---------- the lens: a fisheye centred on Charing Cross ----------
+   Each point keeps its direction from the centre, but its distance r (km) becomes D(1+k)(r/D)/(1+k r/D): the middle is shown
+   (1+k) times bigger and the outskirts are squeezed in. k = 0 is true geography. This is the trick the real Tube map uses. */
+const D=34,lensK=()=>K/100*9;
+function lensP(p){const k=lensK();if(k<1e-6)return p;const r=Math.hypot(p[0],p[1]);if(r<1e-9)return p;const x=r/D,rr=D*(1+k)*x/(1+k*x);return[p[0]/r*rr,p[1]/r*rr]}
+let FIT={b:1,cx:0,cy:0};
+function fit(){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const s of S){const q=lensP(s.p);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  const top=W<640?120:84,bot=24;FIT={b:Math.min((W-40)/(x1-x0),(H-top-bot)/(y1-y0)),cx:(x0+x1)/2,cy:(y0+y1)/2,oy:(top-bot)/2}}
+function toS(p){const q=lensP(p),b=FIT.b*view.s;return[W/2+view.x+(q[0]-FIT.cx)*b,H/2+FIT.oy+view.y-(q[1]-FIT.cy)*b]}
+
+function draw(){if(!W)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#f7f4ec';cx.fillRect(0,0,W,H);
+  // faint rings every 5 km round Charing Cross, so the lens's squeeze shows
+  cx.strokeStyle='rgba(28,35,51,0.08)';cx.lineWidth=1;cx.font='600 10px system-ui,sans-serif';cx.fillStyle='rgba(28,35,51,0.35)';cx.textAlign='left';
+  for(let r=5;r<=35;r+=5){cx.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,q=toS([r*Math.cos(a),r*Math.sin(a)]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();const t=toS([r*0.707,r*0.707]);cx.fillText(r+' km',t[0]+3,t[1])}
+  const sc=Math.max(0.6,Math.min(1.6,Math.sqrt(view.s)));
+  cx.lineCap='round';cx.lineJoin='round';
+  for(const l of ORDER){if(!ON[l])continue;cx.strokeStyle=COL[l];cx.lineWidth=WID[l]*sc*0.6;cx.beginPath();
+    if(STRAIGHT){for(const [a,b] of TUBE.edges[l]){const p=toS(S[a].p),q=toS(S[b].p);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}}
+    else for(const pc of TUBE.track[l]){for(let i=0;i<pc.length;i+=2){const q=toS([pc[i],pc[i+1]]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}}
+    cx.stroke()}
+  // stations: interchanges as white rings, others as small ticks of colour
+  const show=(s)=>s.l.some((l)=>ON[l]);
+  for(const s of S){if(!show(s))continue;const q=toS(s.p),big=s.l.length>1;cx.beginPath();cx.arc(q[0],q[1],(big?4.2:2.8)*sc,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=(big?2:1.5)*sc;cx.strokeStyle=big?'#1c2333':COL[s.l[0]];cx.stroke()}
+  // names: always for picked stations, and for all when asked (sparser when zoomed out)
+  cx.font=`600 ${Math.round(10.5*Math.min(1.3,sc))}px system-ui,sans-serif`;cx.textAlign='left';
+  if(NAMES){const placed=[];for(const s of S){if(!show(s))continue;const q=toS(s.p),w=cx.measureText(s.n).width,box=[q[0]+5,q[1]-12,w,14];if(box[0]>W||box[1]>H||box[0]+w<0||box[1]<0)continue;
+      if(placed.some((b)=>b[0]<box[0]+box[2]&&box[0]<b[0]+b[2]&&b[1]<box[1]+box[3]&&box[1]<b[1]+b[3]))continue;placed.push(box);label(s.n,q[0]+6,q[1]-3,false)}}
+  // the distance tool
+  if(sel.length){const P=sel.map((i)=>toS(S[i].p));if(P.length===2){cx.setLineDash([6,5]);cx.strokeStyle='#1c2333';cx.lineWidth=2;cx.beginPath();cx.moveTo(P[0][0],P[0][1]);cx.lineTo(P[1][0],P[1][1]);cx.stroke();cx.setLineDash([])}
+    sel.forEach((i,j)=>{const q=P[j];cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.strokeStyle='#E32017';cx.lineWidth=3;cx.stroke();label(S[i].n,q[0]+11,q[1]-6,true)})}
+  if(K===0){const b=FIT.b*view.s,km=b<25?5:b<80?2:1,x=W/2-km*b/2;cx.fillStyle='#1c2333';cx.fillRect(x,H-20,km*b,4);cx.font='700 11px system-ui,sans-serif';cx.textAlign='center';cx.fillText(km+' km',W/2,H-26)}}
+function label(t,x,y,strong){cx.lineWidth=4;cx.strokeStyle='#f7f4ec';cx.strokeText(t,x,y);cx.fillStyle=strong?'#E32017':'#1c2333';cx.fillText(t,x,y)}
+
+/* ---------- picking stations and measuring ---------- */
+function nearest(px,py){let b=-1,bd=1e9;S.forEach((s,i)=>{if(!s.l.some((l)=>ON[l]))return;const q=toS(s.p),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;b=i}});return bd<22?b:-1}
+function pick(i){if(i<0)return;if(sel.length===2)sel=[];if(sel[0]!==i)sel.push(i);
+  const a=S[sel[0]];let h=`<b>${a.n}</b><br><span class="hint">${a.l.join(', ')} · zone ${a.z||'?'}</span>`;
+  if(sel.length===2){const b=S[sel[1]],km=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1]),m=km*1000,walk=Math.round(km/5*60);
+    h=`<b>${a.n} → ${b.n}</b><br>${km<1?Math.round(m/10)*10+' m':km.toFixed(1)+' km'} apart as the crow flies, about ${walk<1?'1':walk} min on foot.<br><span class="hint">On the real Tube map the gap looks quite different. Try the lens slider and watch it change.</span>`}
+  else h+=`<br><span class="hint">Now tap a second station.</span>`;$('info').innerHTML=h;draw()}
+
+/* ---------- pan and zoom ---------- */
+const ptrs=new Map();let moved=0,pinch0=null;
+cv.addEventListener('pointerdown',(e)=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;cv.classList.add('drag');if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,x:view.x,y:view.y,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}});
+cv.addEventListener('pointermove',(e)=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoomAt(pinch0.m[0],pinch0.m[1],pinch0.s*d/pinch0.d,pinch0);view.x+=m[0]-pinch0.m[0];view.y+=m[1]-pinch0.m[1]}
+  else if(ptrs.size===1){view.x+=dx;view.y+=dy}draw()});
+const up=(e)=>{if(ptrs.size===1&&moved<8)pick(nearest(e.clientX,e.clientY));ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;if(!ptrs.size)cv.classList.remove('drag')};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',(e)=>{ptrs.delete(e.pointerId);pinch0=null});
+function zoomAt(mx,my,s,from){s=Math.max(0.6,Math.min(30,s));const f=from||view,ox=mx-W/2-f.x,oy=my-H/2-FIT.oy-f.y,r=s/f.s;view.x=f.x+ox-ox*r;view.y=f.y+oy-oy*r;view.s=s}
+cv.addEventListener('wheel',(e)=>{e.preventDefault();zoomAt(e.clientX,e.clientY,view.s*Math.exp(-e.deltaY*0.0015));draw()},{passive:false});
+
+/* ---------- controls ---------- */
+$('lens').addEventListener('input',(e)=>{K=+e.target.value;fit();$('lensv').textContent=K?'centre ×'+(1+lensK()).toFixed(1):'off';draw()});
+$('straight').addEventListener('click',(e)=>{STRAIGHT=!STRAIGHT;e.target.classList.toggle('on',STRAIGHT);draw()});
+$('names').addEventListener('click',(e)=>{NAMES=!NAMES;e.target.classList.toggle('on',NAMES);draw()});
+$('reset').addEventListener('click',()=>{view={s:1,x:0,y:0};draw()});
+for(const l of ORDER){const lb=document.createElement('label');lb.innerHTML=`<i style="background:${COL[l]}"></i>${l}`;lb.addEventListener('click',()=>{ON[l]=!ON[l];lb.classList.toggle('off',!ON[l]);draw()});$('legend').appendChild(lb)}
+addEventListener('resize',resize);resize();
+window.__dbg={pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
+</script></body></html>
