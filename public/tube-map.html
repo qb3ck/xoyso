@@ -11,6 +11,7 @@ h1{margin:0;font-size:20px;letter-spacing:.01em}
 h1 small{font-weight:500;color:#5a6478;font-size:13px;margin-left:6px}
 .ctl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid #d6d0c2;border-radius:99px;padding:6px 12px}
 .ctl input[type=range]{width:150px;accent-color:#003688}
+.ctl button{padding:3px 9px;font-size:12px}
 button{font:700 13px system-ui,sans-serif;border:1.5px solid #d6d0c2;background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;color:#1c2333}
 button.on{background:#003688;color:#fff;border-color:#003688}
 #legend{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:3px;background:#ffffffe8;border:1.5px solid #d6d0c2;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;max-height:60vh;overflow:auto}
@@ -21,15 +22,16 @@ button.on{background:#003688;color:#fff;border-color:#003688}
 #info b{font-size:15px}
 #info .hint{color:#5a6478}
 #credit{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 64px);font-size:10.5px;color:#7a8296;max-width:260px;text-align:right;pointer-events:none}
-@media (max-width:640px){h1 small{display:none}.ctl input[type=range]{width:110px}#legend{font-size:11px;padding:6px 8px;max-height:38vh}#info{max-width:56vw;font-size:12.5px}#credit{display:none}}
+@media (max-width:640px){h1 small{display:none}.ctl input[type=range]{width:90px}.ctl{padding:5px 10px}#legend{font-size:11px;padding:6px 8px;max-height:38vh}#info{max-width:56vw;font-size:12.5px}#credit{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top"><h1>The real Tube map<small>every station where it really is</small></h1>
-  <div class="ctl">Tube-map lens <input id="lens" type="range" min="0" max="100" value="0"><span id="lensv">off</span></div>
+  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> Diagram <button id="play" title="Play the morph">▶</button></div>
+  <div class="ctl">Lens <input id="lens" type="range" min="0" max="100" value="0"><span id="lensv">off</span></div>
   <button id="straight">Straight lines</button><button id="names">Names</button><button id="reset">Reset view</button></div>
 <div id="legend"></div>
 <div id="info"><b>Tap a station</b><br><span class="hint">Then tap another to see how far apart they really are. Drag to move, pinch or scroll to zoom.</span></div>
-<div id="credit">Station positions and track: © OpenStreetMap contributors (ODbL), via Oliver O'Brien's TfL network data. Line colours: TfL.</div>
+<div id="credit">Station positions and track: © OpenStreetMap contributors (ODbL), via Oliver O'Brien's TfL network data. Line colours: TfL. Thames: Natural Earth (public domain), with the central stretch drawn through the bridges. The diagram is our own, computed from the real positions.</div>
 <script src="tube-data.js"></script>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=(i)=>document.getElementById(i);
@@ -39,7 +41,38 @@ const COL={'Bakerloo':'#B36305','Central':'#E32017','Circle':'#FFD300','District
 const WID={'Metropolitan':9,'District':9,'Circle':6.5,'Hammersmith & City':3.6,'Piccadilly':5,'Central':5,'Northern':5,'Jubilee':5,'Bakerloo':5,'Victoria':5,'Waterloo & City':5};
 const ORDER=['Metropolitan','District','Circle','Hammersmith & City','Piccadilly','Central','Northern','Jubilee','Bakerloo','Victoria','Waterloo & City'];
 const S=TUBE.stations,ON={};for(const l of ORDER)ON[l]=true;
-let K=0,STRAIGHT=false,NAMES=false,sel=[],view={s:1,x:0,y:0};
+let K=0,M=0,STRAIGHT=false,NAMES=false,sel=[],view={s:1,x:0,y:0};
+
+/* ---------- the diagram and the morph ----------
+   TUBE.schem is a diagram we computed from the real positions with Harry Beck's rules: every link at 0°, 45° or 90°,
+   stations evenly spaced, lines as straight as possible, the busy middle made big, and no crossings the real network doesn't have.
+   The morph slides every station in a straight line from where it really is (G) to where it sits on the diagram.
+   Track and river points have no diagram position of their own, so each one moves by a weighted average of how its
+   nearest stations moved: the map bends like a rubber sheet. */
+const SCH=TUBE.schem,n=S.length,G=S.map(()=>[0,0]),SW=S.map(()=>[0,0]),DSP=S.map(()=>[0,0]);
+const ease=(t)=>t*t*(3-2*t),ramp=(a,b,t)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
+function weights(pt,cand,k){const best=[];for(const i of cand){const d=Math.hypot(S[i].p[0]-pt[0],S[i].p[1]-pt[1]);best.push([d,i])}best.sort((a,b)=>a[0]-b[0]);
+  const b=best.slice(0,k),w=b.map(([d])=>1/(d*d+0.01)),sw=w.reduce((a,c)=>a+c,0);return b.map(([,i],j)=>[i,w[j]/sw])}
+const onLine={};for(const l of ORDER)onLine[l]=S.map((s,i)=>s.l.includes(l)?i:-1).filter((i)=>i>=0);
+const TW={};for(const l of ORDER)TW[l]=TUBE.track[l].map((pc)=>{const r=[];for(let i=0;i<pc.length;i+=2)r.push(weights([pc[i],pc[i+1]],onLine[l],2));return r});
+const ALL=S.map((s,i)=>i),RW=TUBE.thames.map((pc)=>{const r=[];for(let i=0;i<pc.length;i+=2)r.push(weights([pc[i],pc[i+1]],ALL,5));return r});
+// Pin the river to the Tube: find every station-to-station link that crosses the Thames, and remember where along the river
+// (arclength) and where along the link it crosses. In the diagram the river is nudged so it crosses each link at the same
+// fraction of the way along, so every station stays on its own bank.
+const RA=TUBE.thames.map((pc)=>{const L=[0];for(let i=2;i<pc.length;i+=2)L.push(L[L.length-1]+Math.hypot(pc[i]-pc[i-2],pc[i+1]-pc[i-1]));
+  const EU=new Set(),an=[];for(const l of ORDER)for(const [a,b] of TUBE.edges[l]){const k=a<b?a+','+b:b+','+a;if(EU.has(k))continue;EU.add(k);
+    const A=S[a].p,B=S[b].p;for(let i=0;i+3<pc.length;i+=2){const P=[pc[i],pc[i+1]],Q=[pc[i+2],pc[i+3]],r=[B[0]-A[0],B[1]-A[1]],q=[Q[0]-P[0],Q[1]-P[1]],den=r[0]*q[1]-r[1]*q[0];if(Math.abs(den)<1e-12)continue;
+      const u=((P[0]-A[0])*q[1]-(P[1]-A[1])*q[0])/den,v=((P[0]-A[0])*r[1]-(P[1]-A[1])*r[0])/den;if(u>=0&&u<=1&&v>=0&&v<=1){an.push({s:L[i/2]+v*(L[i/2+1]-L[i/2]),a,b,u,x:P[0]+v*q[0],y:P[1]+v*q[1]})}}}
+  an.sort((x,y)=>x.s-y.s);return{L,an}});
+function riverPts(j){const pc=TUBE.thames[j],{L,an}=RA[j],e=ease(M),P=[];for(let i=0;i<pc.length;i+=2)P.push(warp(pc[i],pc[i+1],RW[j][i/2]));
+  if(!an.length||e===0)return P;
+  const C=an.map((c)=>{const w=warp(c.x,c.y,weights([c.x,c.y],ALL,5)),t=[SW[c.a][0]+(SW[c.b][0]-SW[c.a][0])*c.u,SW[c.a][1]+(SW[c.b][1]-SW[c.a][1])*c.u];return[(t[0]-w[0])*e,(t[1]-w[1])*e]});
+  return P.map((q,i)=>{const s=L[i];let k=0;while(k<an.length&&an[k].s<s)k++;let c;
+    if(k===0)c=C[0].map((v)=>v*Math.max(0,1-(an[0].s-s)/4));else if(k===an.length)c=C[k-1].map((v)=>v*Math.max(0,1-(s-an[k-1].s)/4));
+    else{const f=(s-an[k-1].s)/Math.max(1e-9,an[k].s-an[k-1].s);c=[C[k-1][0]+(C[k][0]-C[k-1][0])*f,C[k-1][1]+(C[k][1]-C[k-1][1])*f]}
+    return[q[0]+c[0],q[1]+c[1]]})}
+function updateW(){const e=ease(M);for(let i=0;i<n;i++){const g=lensP(S[i].p);G[i]=g;SW[i]=[g[0]+(SCH[i][0]-g[0])*e,g[1]+(SCH[i][1]-g[1])*e];DSP[i]=[SW[i][0]-g[0],SW[i][1]-g[1]]}}
+function warp(x,y,w){const g=lensP([x,y]);let dx=0,dy=0;for(const [i,k] of w){dx+=DSP[i][0]*k;dy+=DSP[i][1]*k}return[g[0]+dx,g[1]+dy]}
 
 /* ---------- the lens: a fisheye centred on Charing Cross ----------
    Each point keeps its direction from the centre, but its distance r (km) becomes D(1+k)(r/D)/(1+k r/D): the middle is shown
@@ -47,39 +80,46 @@ let K=0,STRAIGHT=false,NAMES=false,sel=[],view={s:1,x:0,y:0};
 const D=34,lensK=()=>K/100*9;
 function lensP(p){const k=lensK();if(k<1e-6)return p;const r=Math.hypot(p[0],p[1]);if(r<1e-9)return p;const x=r/D,rr=D*(1+k)*x/(1+k*x);return[p[0]/r*rr,p[1]/r*rr]}
 let FIT={b:1,cx:0,cy:0};
-function fit(){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const s of S){const q=lensP(s.p);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+function fit(){updateW();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of SW){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
   const top=W<640?120:84,bot=24;FIT={b:Math.min((W-40)/(x1-x0),(H-top-bot)/(y1-y0)),cx:(x0+x1)/2,cy:(y0+y1)/2,oy:(top-bot)/2}}
-function toS(p){const q=lensP(p),b=FIT.b*view.s;return[W/2+view.x+(q[0]-FIT.cx)*b,H/2+FIT.oy+view.y-(q[1]-FIT.cy)*b]}
+function toS(q){const b=FIT.b*view.s;return[W/2+view.x+(q[0]-FIT.cx)*b,H/2+FIT.oy+view.y-(q[1]-FIT.cy)*b]}
 
-function draw(){if(!W)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#f7f4ec';cx.fillRect(0,0,W,H);
+function draw(){if(!W)return;updateW();const e=ease(M);cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#f7f4ec';cx.fillRect(0,0,W,H);
   // faint rings every 5 km round Charing Cross, so the lens's squeeze shows
-  cx.strokeStyle='rgba(28,35,51,0.08)';cx.lineWidth=1;cx.font='600 10px system-ui,sans-serif';cx.fillStyle='rgba(28,35,51,0.35)';cx.textAlign='left';
-  for(let r=5;r<=35;r+=5){cx.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,q=toS([r*Math.cos(a),r*Math.sin(a)]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();const t=toS([r*0.707,r*0.707]);cx.fillText(r+' km',t[0]+3,t[1])}
+  const ra=1-ramp(0,0.3,M);
+  if(ra>0){cx.globalAlpha=ra;cx.strokeStyle='rgba(28,35,51,0.08)';cx.lineWidth=1;cx.font='600 10px system-ui,sans-serif';cx.fillStyle='rgba(28,35,51,0.35)';cx.textAlign='left';
+  for(let r=5;r<=35;r+=5){cx.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,q=toS(lensP([r*Math.cos(a),r*Math.sin(a)]));i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();const t=toS(lensP([r*0.707,r*0.707]));cx.fillText(r+' km',t[0]+3,t[1])}cx.globalAlpha=1}
   const sc=Math.max(0.6,Math.min(1.6,Math.sqrt(view.s)));
+  // the Thames, drawn as a smooth curve through its points
+  cx.strokeStyle='#a9cfe8';cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(4,Math.min(16,0.3*FIT.b*view.s))*(1-e)+9*sc*e;
+  TUBE.thames.forEach((pc,j)=>{const P=riverPts(j).map(toS);cx.beginPath();cx.moveTo(P[0][0],P[0][1]);
+    for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];cx.quadraticCurveTo(P[i][0],P[i][1],m[0],m[1])}const L=P[P.length-1];cx.lineTo(L[0],L[1]);cx.stroke()});
   cx.lineCap='round';cx.lineJoin='round';
-  for(const l of ORDER){if(!ON[l])continue;cx.strokeStyle=COL[l];cx.lineWidth=WID[l]*sc*0.6;cx.beginPath();
-    if(STRAIGHT){for(const [a,b] of TUBE.edges[l]){const p=toS(S[a].p),q=toS(S[b].p);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}}
-    else for(const pc of TUBE.track[l]){for(let i=0;i<pc.length;i+=2){const q=toS([pc[i],pc[i+1]]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}}
-    cx.stroke()}
+  // the real track bends with the morph, then hands over to straight station-to-station lines
+  const sa=STRAIGHT?1:ramp(0.55,0.95,M),ta=1-sa;
+  for(const l of ORDER){if(!ON[l])continue;cx.strokeStyle=COL[l];cx.lineWidth=WID[l]*sc*(0.6+0.25*e);
+    if(ta>0){cx.globalAlpha=ta;cx.beginPath();TUBE.track[l].forEach((pc,j)=>{for(let i=0;i<pc.length;i+=2){const q=toS(warp(pc[i],pc[i+1],TW[l][j][i/2]));i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}});cx.stroke()}
+    if(sa>0){cx.globalAlpha=sa;cx.beginPath();for(const [a,b] of TUBE.edges[l]){const p=toS(SW[a]),q=toS(SW[b]);cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke()}
+    cx.globalAlpha=1}
   // stations: interchanges as white rings, others as small ticks of colour
   const show=(s)=>s.l.some((l)=>ON[l]);
-  for(const s of S){if(!show(s))continue;const q=toS(s.p),big=s.l.length>1;cx.beginPath();cx.arc(q[0],q[1],(big?4.2:2.8)*sc,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=(big?2:1.5)*sc;cx.strokeStyle=big?'#1c2333':COL[s.l[0]];cx.stroke()}
+  S.forEach((s,i)=>{if(!show(s))return;const q=toS(SW[i]),big=s.l.length>1;cx.beginPath();cx.arc(q[0],q[1],(big?4.2:2.8)*sc,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=(big?2:1.5)*sc;cx.strokeStyle=big?'#1c2333':COL[s.l[0]];cx.stroke()})
   // names: always for picked stations, and for all when asked (sparser when zoomed out)
   cx.font=`600 ${Math.round(10.5*Math.min(1.3,sc))}px system-ui,sans-serif`;cx.textAlign='left';
-  if(NAMES){const placed=[];for(const s of S){if(!show(s))continue;const q=toS(s.p),w=cx.measureText(s.n).width,box=[q[0]+5,q[1]-12,w,14];if(box[0]>W||box[1]>H||box[0]+w<0||box[1]<0)continue;
+  if(NAMES){const placed=[];for(let i=0;i<n;i++){const s=S[i];if(!show(s))continue;const q=toS(SW[i]),w=cx.measureText(s.n).width,box=[q[0]+5,q[1]-12,w,14];if(box[0]>W||box[1]>H||box[0]+w<0||box[1]<0)continue;
       if(placed.some((b)=>b[0]<box[0]+box[2]&&box[0]<b[0]+b[2]&&b[1]<box[1]+box[3]&&box[1]<b[1]+b[3]))continue;placed.push(box);label(s.n,q[0]+6,q[1]-3,false)}}
   // the distance tool
-  if(sel.length){const P=sel.map((i)=>toS(S[i].p));if(P.length===2){cx.setLineDash([6,5]);cx.strokeStyle='#1c2333';cx.lineWidth=2;cx.beginPath();cx.moveTo(P[0][0],P[0][1]);cx.lineTo(P[1][0],P[1][1]);cx.stroke();cx.setLineDash([])}
+  if(sel.length){const P=sel.map((i)=>toS(SW[i]));if(P.length===2){cx.setLineDash([6,5]);cx.strokeStyle='#1c2333';cx.lineWidth=2;cx.beginPath();cx.moveTo(P[0][0],P[0][1]);cx.lineTo(P[1][0],P[1][1]);cx.stroke();cx.setLineDash([])}
     sel.forEach((i,j)=>{const q=P[j];cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.strokeStyle='#E32017';cx.lineWidth=3;cx.stroke();label(S[i].n,q[0]+11,q[1]-6,true)})}
-  if(K===0){const b=FIT.b*view.s,km=b<25?5:b<80?2:1,x=W/2-km*b/2;cx.fillStyle='#1c2333';cx.fillRect(x,H-20,km*b,4);cx.font='700 11px system-ui,sans-serif';cx.textAlign='center';cx.fillText(km+' km',W/2,H-26)}}
+  if(K===0&&M===0){const b=FIT.b*view.s,km=b<25?5:b<80?2:1,x=W/2-km*b/2;cx.fillStyle='#1c2333';cx.fillRect(x,H-20,km*b,4);cx.font='700 11px system-ui,sans-serif';cx.textAlign='center';cx.fillText(km+' km',W/2,H-26)}}
 function label(t,x,y,strong){cx.lineWidth=4;cx.strokeStyle='#f7f4ec';cx.strokeText(t,x,y);cx.fillStyle=strong?'#E32017':'#1c2333';cx.fillText(t,x,y)}
 
 /* ---------- picking stations and measuring ---------- */
-function nearest(px,py){let b=-1,bd=1e9;S.forEach((s,i)=>{if(!s.l.some((l)=>ON[l]))return;const q=toS(s.p),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;b=i}});return bd<22?b:-1}
+function nearest(px,py){let b=-1,bd=1e9;S.forEach((s,i)=>{if(!s.l.some((l)=>ON[l]))return;const q=toS(SW[i]),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;b=i}});return bd<22?b:-1}
 function pick(i){if(i<0)return;if(sel.length===2)sel=[];if(sel[0]!==i)sel.push(i);
   const a=S[sel[0]];let h=`<b>${a.n}</b><br><span class="hint">${a.l.join(', ')} · zone ${a.z||'?'}</span>`;
   if(sel.length===2){const b=S[sel[1]],km=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1]),m=km*1000,walk=Math.round(km/5*60);
-    h=`<b>${a.n} → ${b.n}</b><br>${km<1?Math.round(m/10)*10+' m':km.toFixed(1)+' km'} apart as the crow flies, about ${walk<1?'1':walk} min on foot.<br><span class="hint">On the real Tube map the gap looks quite different. Try the lens slider and watch it change.</span>`}
+    h=`<b>${a.n} → ${b.n}</b><br>${km<1?Math.round(m/10)*10+' m':km.toFixed(1)+' km'} apart as the crow flies, about ${walk<1?'1':walk} min on foot.<br><span class="hint">${M>0.5?'On the diagram every gap looks about the same, but this is how far apart they really are.':'Now slide to Diagram and watch how the gap changes.'}</span>`}
   else h+=`<br><span class="hint">Now tap a second station.</span>`;$('info').innerHTML=h;draw()}
 
 /* ---------- pan and zoom ---------- */
@@ -95,10 +135,14 @@ cv.addEventListener('wheel',(e)=>{e.preventDefault();zoomAt(e.clientX,e.clientY,
 
 /* ---------- controls ---------- */
 $('lens').addEventListener('input',(e)=>{K=+e.target.value;fit();$('lensv').textContent=K?'centre ×'+(1+lensK()).toFixed(1):'off';draw()});
+function setM(v){M=Math.max(0,Math.min(1,v));$('morph').value=Math.round(M*1000);fit();draw()}
+$('morph').addEventListener('input',(e)=>{anim=null;setM(+e.target.value/1000)});
+let anim=null;$('play').addEventListener('click',()=>{const from=M,to=M<0.5?1:0,t0=performance.now(),me={};anim=me;$('play').textContent=to?'▶':'◀';
+  const go=(t)=>{if(anim!==me)return;const u=Math.min(1,(t-t0)/3000);setM(from+(to-from)*u);if(u<1)requestAnimationFrame(go);else $('play').textContent=to?'◀':'▶'};requestAnimationFrame(go)});
 $('straight').addEventListener('click',(e)=>{STRAIGHT=!STRAIGHT;e.target.classList.toggle('on',STRAIGHT);draw()});
 $('names').addEventListener('click',(e)=>{NAMES=!NAMES;e.target.classList.toggle('on',NAMES);draw()});
 $('reset').addEventListener('click',()=>{view={s:1,x:0,y:0};draw()});
 for(const l of ORDER){const lb=document.createElement('label');lb.innerHTML=`<i style="background:${COL[l]}"></i>${l}`;lb.addEventListener('click',()=>{ON[l]=!ON[l];lb.classList.toggle('off',!ON[l]);draw()});$('legend').appendChild(lb)}
 addEventListener('resize',resize);resize();
-window.__dbg={pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
+window.__dbg={RA,setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
 </script></body></html>
