@@ -66,11 +66,17 @@ const RA=TUBE.thames.map((pc)=>{const L=[0];for(let i=2;i<pc.length;i+=2)L.push(
   an.sort((x,y)=>x.s-y.s);return{L,an}});
 function riverPts(j){const pc=TUBE.thames[j],{L,an}=RA[j],e=ease(M),P=[];for(let i=0;i<pc.length;i+=2)P.push(warp(pc[i],pc[i+1],RW[j][i/2]));
   if(!an.length||e===0)return P;
-  const C=an.map((c)=>{const w=warp(c.x,c.y,weights([c.x,c.y],ALL,5)),t=[SW[c.a][0]+(SW[c.b][0]-SW[c.a][0])*c.u,SW[c.a][1]+(SW[c.b][1]-SW[c.a][1])*c.u];return[(t[0]-w[0])*e,(t[1]-w[1])*e]});
-  return P.map((q,i)=>{const s=L[i];let k=0;while(k<an.length&&an[k].s<s)k++;let c;
+  const C=an.map((c)=>{const w=warp(c.x,c.y,c.w||(c.w=weights([c.x,c.y],ALL,5))),t=[SW[c.a][0]+(SW[c.b][0]-SW[c.a][0])*c.u,SW[c.a][1]+(SW[c.b][1]-SW[c.a][1])*c.u];return[(t[0]-w[0])*e,(t[1]-w[1])*e]});
+  const out=P.map((q,i)=>{const s=L[i];let k=0;while(k<an.length&&an[k].s<s)k++;let c;
     if(k===0)c=C[0].map((v)=>v*Math.max(0,1-(an[0].s-s)/4));else if(k===an.length)c=C[k-1].map((v)=>v*Math.max(0,1-(s-an[k-1].s)/4));
     else{const f=(s-an[k-1].s)/Math.max(1e-9,an[k].s-an[k-1].s);c=[C[k-1][0]+(C[k][0]-C[k-1][0])*f,C[k-1][1]+(C[k][1]-C[k-1][1])*f]}
-    return[q[0]+c[0],q[1]+c[1]]})}
+    return{s,q:[q[0]+c[0],q[1]+c[1]]}});
+  // add the crossing points themselves as fixed points, so smoothing can't push the river past a station
+  an.forEach((c,k)=>{const w=warp(c.x,c.y,c.w||(c.w=weights([c.x,c.y],ALL,5)));out.push({s:c.s,q:[w[0]+C[k][0],w[1]+C[k][1]],fix:true})});
+  out.sort((x,y)=>x.s-y.s);const R=out.filter((o,i)=>o.fix||!out.some((p,j)=>j!==i&&p.fix&&Math.abs(p.s-o.s)<0.15));R.fixed=R.map((o)=>!!o.fix);
+  const Q=R.map((o)=>o.q);Q.fixed=R.fixed;return Q}
+// gentle smoothing: each pass moves every inner point halfway towards the average of its neighbours
+function smoothLine(P,k){const F=P.fixed||[];for(let r=0;r<k;r++){const Q=P.map((q)=>q.slice());for(let i=1;i<P.length-1;i++){if(F[i])continue;Q[i][0]=0.5*P[i][0]+0.25*(P[i-1][0]+P[i+1][0]);Q[i][1]=0.5*P[i][1]+0.25*(P[i-1][1]+P[i+1][1])}P=Q}return P}
 function updateW(){const e=ease(M);for(let i=0;i<n;i++){const g=lensP(S[i].p);G[i]=g;SW[i]=[g[0]+(SCH[i][0]-g[0])*e,g[1]+(SCH[i][1]-g[1])*e];DSP[i]=[SW[i][0]-g[0],SW[i][1]-g[1]]}}
 function warp(x,y,w){const g=lensP([x,y]);let dx=0,dy=0;for(const [i,k] of w){dx+=DSP[i][0]*k;dy+=DSP[i][1]*k}return[g[0]+dx,g[1]+dy]}
 
@@ -92,8 +98,10 @@ function draw(){if(!W)return;updateW();const e=ease(M);cx.setTransform(DPR,0,0,D
   const sc=Math.max(0.6,Math.min(1.6,Math.sqrt(view.s)));
   // the Thames, drawn as a smooth curve through its points
   cx.strokeStyle='#a9cfe8';cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(4,Math.min(16,0.3*FIT.b*view.s))*(1-e)+9*sc*e;
-  TUBE.thames.forEach((pc,j)=>{const P=riverPts(j).map(toS);cx.beginPath();cx.moveTo(P[0][0],P[0][1]);
-    for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];cx.quadraticCurveTo(P[i][0],P[i][1],m[0],m[1])}const L=P[P.length-1];cx.lineTo(L[0],L[1]);cx.stroke()});
+  TUBE.thames.forEach((pc,j)=>{const P=smoothLine(riverPts(j),1+Math.round(10*e)).map(toS);cx.beginPath();cx.moveTo(P[0][0],P[0][1]);
+    // Catmull-Rom spline through the points, so the river flows instead of bending at corners
+    for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+      cx.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}cx.stroke()});
   cx.lineCap='round';cx.lineJoin='round';
   // the real track bends with the morph, then hands over to straight station-to-station lines
   const sa=STRAIGHT?1:ramp(0.55,0.95,M),ta=1-sa;
