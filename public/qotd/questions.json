@@ -535,6 +535,79 @@
      "Those are 213, 231, 312 and 321.",
      "So there are 4 numbers."
     ]
+   },
+   {
+    "d": 1,
+    "q": "Pens are sold in packs of 6 for £4 each pack. Mum needs 40 pens. How much does she pay for the smallest number of packs that gives her enough pens?",
+    "a": "£28",
+    "work": [
+     "40 ÷ 6 = 6 remainder 4, so 6 packs are not enough (6 × 6 = 36 pens).",
+     "She needs 7 packs, which is 7 × 6 = 42 pens.",
+     "7 × £4 = £28."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "A rope is 3 metres long. It is cut into pieces that are each 15 cm long. How many pieces are there?",
+    "a": "20",
+    "work": [
+     "3 metres is 3 × 100 = 300 cm.",
+     "300 ÷ 15 = 20. (Check: 20 × 15 = 300. ✓)"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "Dan reads 12 pages every day for 5 days. Then he reads 8 pages every day for 4 days. His book has 120 pages. How many pages does he still have to read?",
+    "a": "28",
+    "work": [
+     "First 5 days: 5 × 12 = 60 pages.",
+     "Next 4 days: 4 × 8 = 32 pages.",
+     "Pages read: 60 + 32 = 92.",
+     "Pages left: 120 − 92 = 28."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "Two numbers add up to 40. Their difference is 6. What is the larger number?",
+    "a": "23",
+    "work": [
+     "Take away the difference: 40 − 6 = 34. Now both numbers would be the same size.",
+     "34 ÷ 2 = 17 is the smaller number.",
+     "The larger number is 17 + 6 = 23.",
+     "Check: 23 + 17 = 40 and 23 − 17 = 6. ✓"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "I am a 2-digit number between 50 and 100. I am in both the 4 times table and the 6 times table. My digits add up to 9. What number am I?",
+    "a": "72",
+    "work": [
+     "Numbers in both the 4 and 6 times tables are the multiples of 12: 12, 24, 36, 48, 60, 72, 84, 96.",
+     "Between 50 and 100: 60, 72, 84, 96.",
+     "Digit sums: 6, 9, 12, 15. Only 72 has digits adding to 9.",
+     "Check: 72 = 4 × 18 = 6 × 12. ✓"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Kim has 3 T-shirts, 4 pairs of shorts and 2 hats. An outfit is one T-shirt, one pair of shorts and one hat. How many different outfits can Kim make?",
+    "a": "24",
+    "work": [
+     "Choose a T-shirt and shorts: 3 × 4 = 12 ways. (Each of the 3 T-shirts goes with each of the 4 pairs of shorts.)",
+     "Now add a hat: each of those 12 can have either of the 2 hats.",
+     "12 × 2 = 24 outfits."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Four even numbers in a row (like 6, 8, 10, 12) add up to 100. What is the largest of the four?",
+    "a": "28",
+    "work": [
+     "The four numbers go up in steps of 2. The mean is 100 ÷ 4 = 25, which is between the 2nd and 3rd numbers.",
+     "So the 2nd and 3rd numbers are 24 and 26.",
+     "The numbers are 22, 24, 26, 28.",
+     "Check: 22 + 24 + 26 + 28 = 100. ✓"
+    ]
    }
   ],
   "1eso": [
@@ -1085,12 +1158,82 @@
    },
    {
     "d": 3,
-    "q": "What is the last digit of 7^2026? (That is 7 multiplied by itself 2026 times.)",
-    "a": "9",
+    "q": "How many whole numbers from 1 to 200 are perfect squares or perfect cubes (or both)?",
+    "a": "17",
     "work": [
-     "Last digits of the powers of 7: 7, 9, 3, 1, then 7, 9, 3, 1 … a cycle of length 4.",
-     "2026 ÷ 4 = 506 remainder 2.",
-     "The 2nd in the cycle is 9, so the last digit is 9."
+     "Perfect squares up to 200: 1², 2², …, 14² (14² = 196, 15² = 225 is too big). That is 14 numbers.",
+     "Perfect cubes up to 200: 1, 8, 27, 64, 125 (6³ = 216 is too big). That is 5 numbers.",
+     "Numbers in both lists are sixth powers: 1 and 64. We counted them twice.",
+     "14 + 5 − 2 = 17."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "Solve 4(x + 3) − 2x = 20.",
+    "a": "4",
+    "work": [
+     "Expand: 4x + 12 − 2x = 20.",
+     "Collect: 2x + 12 = 20, so 2x = 8.",
+     "x = 4. (Check: 4 × 7 − 8 = 20. ✓)"
+    ]
+   },
+   {
+    "d": 1,
+    "q": "What is 15% of 80% of 250?",
+    "a": "30",
+    "work": [
+     "80% of 250 = 0.8 × 250 = 200.",
+     "15% of 200 = 0.15 × 200 = 30."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "The length of a rectangle is 3 times its width. Its perimeter is 64 cm. What is its area in cm²?",
+    "a": "192",
+    "work": [
+     "Perimeter = 2 × (length + width) = 2 × (3w + w) = 8w.",
+     "8w = 64, so w = 8 cm and length = 24 cm.",
+     "Area = 8 × 24 = 192 cm²."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A cyclist rides 12 km at 24 km/h, then another 12 km at 8 km/h. What is her average speed for the whole 24 km, in km/h?",
+    "a": "12",
+    "work": [
+     "Time for the first part: 12 ÷ 24 = 0.5 hours.",
+     "Time for the second part: 12 ÷ 8 = 1.5 hours.",
+     "Total: 24 km in 2 hours, so average speed = 24 ÷ 2 = 12 km/h. (It is not the mean of 24 and 8, because she spends longer going slowly.)"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "How many different arrangements are there of the letters of the word LEVEL?",
+    "a": "30",
+    "work": [
+     "LEVEL has 5 letters. If they were all different there would be 5! = 120 arrangements.",
+     "The two Es can swap places without changing the word, and so can the two Ls, so we divide by 2 and by 2.",
+     "120 ÷ 4 = 30."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "What is the smallest positive whole number that is divisible by every whole number from 1 to 10?",
+    "a": "2520",
+    "work": [
+     "Take the highest power of each prime needed: 2³ = 8 (for 8), 3² = 9 (for 9), 5 and 7.",
+     "8 × 9 × 5 × 7 = 72 × 35 = 2520.",
+     "(The other numbers 4, 6, 10 etc. are already covered.)"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Two fair six-sided dice are rolled and the scores are added. What is the probability that the total is 8? Give your answer as a fraction.",
+    "a": "5/36",
+    "work": [
+     "There are 6 × 6 = 36 equally likely outcomes.",
+     "Ways to make 8: (2,6), (3,5), (4,4), (5,3), (6,2). That is 5 ways.",
+     "Probability = 5/36."
     ]
    }
   ],
@@ -1611,13 +1754,82 @@
    },
    {
     "d": 3,
-    "q": "How many rectangles of any size (squares count too) can you find in a grid that is 2 squares tall and 4 squares wide?",
+    "q": "How many diagonals does a hexagon (a 6-sided shape) have? A diagonal joins two corners that are not next to each other.",
+    "a": "9",
+    "work": [
+     "From each corner you can draw lines to 6 − 3 = 3 corners that are not itself or its two neighbours.",
+     "6 corners × 3 = 18, but every diagonal has been counted twice (once from each end).",
+     "18 ÷ 2 = 9 diagonals."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "What is 35% of £240?",
+    "a": "£84",
+    "work": [
+     "10% of 240 is 24, so 30% is 72.",
+     "5% is half of 10%, which is 12.",
+     "35% = 72 + 12 = £84."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "Write 3/8 as a decimal and add 0.25. What do you get?",
+    "a": "0.625",
+    "work": [
+     "3 ÷ 8 = 0.375 (since 1/8 = 0.125 and 3 × 0.125 = 0.375).",
+     "0.375 + 0.25 = 0.625."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A car uses 6 litres of petrol for every 100 km. Petrol costs £1.50 per litre. How much does the petrol cost for a 350 km journey?",
+    "a": "£31.50",
+    "work": [
+     "350 km is 3.5 lots of 100 km.",
+     "Petrol: 3.5 × 6 = 21 litres.",
+     "Cost: 21 × £1.50 = £31.50."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "The mean of Ana's first 6 test scores is 74. She scores 80 and then 92 in her next two tests. What is the mean of all 8 scores?",
+    "a": "77",
+    "work": [
+     "The first 6 scores add up to 6 × 74 = 444.",
+     "Add the new scores: 444 + 80 + 92 = 616.",
+     "Mean: 616 ÷ 8 = 77."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Two whole numbers add up to 50 and multiply to give 600. What is the larger number?",
     "a": "30",
     "work": [
-     "A rectangle is chosen by picking 2 of the 3 horizontal lines and 2 of the 5 vertical lines.",
-     "Pairs of the 3 horizontal lines: 3 (1-2, 1-3, 2-3).",
-     "Pairs of the 5 vertical lines: 4 + 3 + 2 + 1 = 10.",
-     "3 × 10 = 30 rectangles."
+     "Look for pairs adding to 50 and test the product: 10 × 40 = 400, 20 × 30 = 600. ✓",
+     "The numbers are 20 and 30.",
+     "The larger number is 30."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "How many 3-digit numbers are divisible by 5 and have all three digits different?",
+    "a": "136",
+    "work": [
+     "A number divisible by 5 ends in 0 or 5.",
+     "Ends in 0: the hundreds digit has 9 choices (1–9) and the tens digit has 8 choices (not 0 and not the hundreds digit): 9 × 8 = 72.",
+     "Ends in 5: the hundreds digit has 8 choices (1–9 except 5). The tens digit can be 0–9 except 5 and the hundreds digit: 8 choices. 8 × 8 = 64.",
+     "72 + 64 = 136."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Bus A leaves the station every 12 minutes and bus B every 18 minutes. They both leave at 08:00. At what time do they next leave together? Write the time like 14:20.",
+    "a": "08:36",
+    "work": [
+     "We need the smallest number that is in both the 12 and the 18 times table.",
+     "12, 24, 36 ... and 18, 36 ... The first number in both lists is 36.",
+     "36 minutes after 08:00 is 08:36."
     ]
    }
   ]
