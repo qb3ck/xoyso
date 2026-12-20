@@ -516,24 +516,24 @@
    },
    {
     "d": 3,
-    "q": "A farmer has chickens and cows. Together they have 20 heads and 56 legs. How many cows are there?",
-    "a": "8",
+    "q": "Jo has 10 coins. Each coin is a 10p or a 2p. Altogether they are worth 52p. How many of the coins are 10p coins?",
+    "a": "4",
     "work": [
-     "Pretend all 20 animals are chickens: 20 × 2 = 40 legs.",
-     "But there are 56 legs, so 56 − 40 = 16 legs too few.",
-     "Each cow instead of a chicken adds 2 legs, so there are 16 ÷ 2 = 8 cows.",
-     "Check: 8 cows and 12 chickens have 8 × 4 + 12 × 2 = 32 + 24 = 56 legs. ✓"
+     "Pretend all 10 coins are 2p coins: 10 × 2p = 20p.",
+     "But the coins are worth 52p, so 52 − 20 = 32p is missing.",
+     "Swapping a 2p for a 10p adds 8p, so there are 32 ÷ 8 = 4 coins of 10p.",
+     "Check: 4 × 10p = 40p and 6 × 2p = 12p. 40 + 12 = 52p. ✓"
     ]
    },
    {
     "d": 3,
-    "q": "5 friends meet. Each friend shakes hands once with every other friend. How many handshakes are there altogether?",
-    "a": "10",
+    "q": "The digits 1, 2 and 3 are each used once to make a 3-digit number. How many of the possible numbers are bigger than 200?",
+    "a": "4",
     "work": [
-     "The first friend shakes 4 hands.",
-     "The second has already shaken with the first, so has 3 new handshakes.",
-     "Then 2, then 1, then 0.",
-     "4 + 3 + 2 + 1 = 10 handshakes."
+     "List all the numbers: 123, 132, 213, 231, 312, 321.",
+     "Bigger than 200 means the hundreds digit is 2 or 3.",
+     "Those are 213, 231, 312 and 321.",
+     "So there are 4 numbers."
     ]
    }
   ],
