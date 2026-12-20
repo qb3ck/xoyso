@@ -26,7 +26,7 @@ button.on{background:#003688;color:#fff;border-color:#003688}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top"><h1>The real Tube map<small>every station where it really is</small></h1>
-  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> <button id="mode" title="Morph into the diagram or the time map">Diagram</button> <button id="play" title="Play the morph">▶</button> <button id="bends" title="Let a link bend once in the middle" style="display:none">Allow bends</button></div>
+  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> <button id="mode" title="Morph into the diagram or the time map">Diagram</button> <button id="play" title="Play the morph">▶</button> <button id="bends" title="Let a link bend once in the middle" style="display:none">Allow bends</button><button id="shape" title="Arcs or wiggles" style="display:none">Shape: arcs</button></div>
   <div class="ctl">Lens <input id="lens" type="range" min="0" max="100" value="0"><span id="lensv">off</span></div>
   <button id="straight">Straight lines</button><button id="names">Names</button><button id="reset">Reset view</button></div>
 <div id="legend"></div>
@@ -155,9 +155,20 @@ function ground(b,pt,yaw){cx.strokeStyle='rgba(120,170,210,0.45)';cx.lineWidth=5
 function dots(pos,big0){S.forEach((st,i)=>{if(!st.l.some((l)=>ON[l]))return;const q=pos(i),big=st.l.length>1;cx.beginPath();cx.arc(q[0],q[1],big?3.2:1.8,0,7);cx.fillStyle=big?'#fff':'#1c2333';cx.fill();if(big){cx.strokeStyle='#1c2333';cx.lineWidth=1.2;cx.stroke()}});
   if(sel.length){cx.font='700 12px system-ui,sans-serif';cx.textAlign='left';const q=pos(sel[0]);cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.strokeStyle='#E32017';cx.lineWidth=3;cx.stroke();label(S[sel[0]].n,q[0]+11,q[1]-6,true)}
   if(NAMES){cx.font='600 11px system-ui,sans-serif';cx.fillStyle='#1c2333';cx.textAlign='left';S.forEach((st,i)=>{if(st.l.length<2)return;const q=pos(i);cx.fillText(st.n,q[0]+5,q[1]+4)})}}
+/* ARCS: a circular arc through both stations with exactly the link's length. Half-angle th solves th/sin(th) = L/c
+   (any length works: past a semicircle the arc balloons out towards a full circle). It bulges away from Charing Cross. */
+let ARCS=true;
+function arcTh(r){if(r<=1.0001)return 0;let lo=1e-6,hi=Math.PI-1e-9;for(let i=0;i<60;i++){const m=(lo+hi)/2;m/Math.sin(m)<r?lo=m:hi=m}return(lo+hi)/2}
 function drawWig(){const e=ease(M),b=b3();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#f7f4ec';cx.fillRect(0,0,W,H);ground(b,0,0);
   const sc=Math.max(0.7,Math.min(1.6,Math.sqrt(view.s)));
-  for(const s of STR){if(!ON[s.l])continue;const A=S[s.a].p,B=S[s.b].p,len=s.c+e*(s.L-s.c),m=Math.max(1,Math.round(s.c/0.35)),q=qFor(len/s.c),amp=q*s.c/(2*Math.PI*m);
+  if(ARCS){for(const s of STR){if(!ON[s.l])continue;const A=S[s.a].p,B=S[s.b].p,len=s.c+e*(s.L-s.c),th=arcTh(len/s.c);
+    const tx=(B[0]-A[0])/s.c,ty=(B[1]-A[1])/s.c,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;let nx=-ty,ny=tx;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}
+    cx.strokeStyle=COL[s.l];cx.lineWidth=WID[s.l]*sc*0.45;cx.beginPath();
+    if(th<1e-4){const pa=p3(A[0],A[1],0,b,0,0),pb=p3(B[0],B[1],0,b,0,0);cx.moveTo(pa[0],pa[1]);cx.lineTo(pb[0],pb[1])}
+    else{const R=s.c/(2*Math.sin(th)),ccx=mx-nx*R*Math.cos(th),ccy=my-ny*R*Math.cos(th),N=Math.max(12,Math.ceil(th*30));
+      for(let i=0;i<=N;i++){const al=-th+2*th*i/N,x=ccx+R*(nx*Math.cos(al)+tx*Math.sin(al)),y=ccy+R*(ny*Math.cos(al)+ty*Math.sin(al)),pp=p3(x,y,0,b,0,0);i?cx.lineTo(pp[0],pp[1]):cx.moveTo(pp[0],pp[1])}}
+    cx.stroke()}}
+  else for(const s of STR){if(!ON[s.l])continue;const A=S[s.a].p,B=S[s.b].p,len=s.c+e*(s.L-s.c),m=Math.max(1,Math.round(s.c/0.35)),q=qFor(len/s.c),amp=q*s.c/(2*Math.PI*m);
     const ux=(B[0]-A[0])/s.c,uy=(B[1]-A[1])/s.c,N=Math.max(16,m*14);cx.strokeStyle=COL[s.l];cx.lineWidth=WID[s.l]*sc*0.45;cx.beginPath();
     for(let i=0;i<=N;i++){const u=i/N,o=amp*Math.sin(2*Math.PI*m*u),x=A[0]+(B[0]-A[0])*u-uy*o,y=A[1]+(B[1]-A[1])*u+ux*o,pp=p3(x,y,0,b,0,0);i?cx.lineTo(pp[0],pp[1]):cx.moveTo(pp[0],pp[1])}cx.stroke()}
   dots((i)=>p3(S[i].p[0],S[i].p[1],0,b,0,0))}
@@ -261,15 +272,16 @@ let anim=null;$('play').addEventListener('click',()=>{const from=M,to=M<0.5?1:0,
   const go=(t)=>{if(anim!==me)return;const u=Math.min(1,(t-t0)/3000);setM(from+(to-from)*u);if(u<1)requestAnimationFrame(go);else $('play').textContent=to?'◀':'▶'};requestAnimationFrame(go)});
 $('straight').addEventListener('click',(e)=>{STRAIGHT=!STRAIGHT;e.target.classList.toggle('on',STRAIGHT);draw()});
 $('names').addEventListener('click',(e)=>{NAMES=!NAMES;e.target.classList.toggle('on',NAMES);draw()});
-$('mode').addEventListener('click',()=>{MODE=(MODE+1)%4;TMODE=MODE===1;WIG=MODE===2;S3=MODE===3;$('mode').textContent=['Diagram','Time map','Wiggles','3D straight'][MODE];
-  if(WIG||S3){sel=[];view={s:1,x:0,y:0}}$('bends').style.display=S3?'':'none';
-  if(WIG)$('info').innerHTML=`<b>Every line as long as its time</b><br>Stations stay exactly where they really are. Each link gets a length set by its time (running time plus half the wait at each end); the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}, is just straight. Slower links have spare length, so they wiggle. Curves are allowed, so it all fits on a flat page.<br><span class="hint">Now: what if every line had to be straight? Press the button again.</span>`;
+$('mode').addEventListener('click',()=>{MODE=(MODE+1)%4;TMODE=MODE===1;WIG=MODE===2;S3=MODE===3;$('mode').textContent=['Diagram','Time map','Curves','3D straight'][MODE];
+  if(WIG||S3){sel=[];view={s:1,x:0,y:0}}$('bends').style.display=S3?'':'none';$('shape').style.display=WIG?'':'none';
+  if(WIG)$('info').innerHTML=`<b>Every line as long as its time</b><br>Stations stay exactly where they really are. Each link gets a length set by its time (running time plus half the wait at each end); the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}, is just straight. Slower links have spare length, so they bow out into arcs (or wiggles): the bigger the bulge, the slower the link. Curves are allowed, so it all fits on a flat page.<br><span class="hint">Now: what if every line had to be straight? Press the button again.</span>`;
   else if(S3){fitHeights();info3D()}
   else if(TMODE){setOrigin(sel.length?sel[sel.length-1]:ORIG);sel=[ORIG];timeInfo(null)}else{sel=[];$('info').innerHTML='<b>Tap a station</b><br><span class="hint">Then tap another to see how far apart they really are.</span>'}
   fit();draw();if(M<0.5)$('play').click()});
+$('shape').addEventListener('click',(e)=>{ARCS=!ARCS;e.target.textContent=ARCS?'Shape: arcs':'Shape: wiggles';draw()});
 $('bends').addEventListener('click',(e)=>{BENDS=!BENDS;e.target.classList.toggle('on',BENDS);fitHeights();info3D();draw()});
 $('reset').addEventListener('click',()=>{view={s:1,x:0,y:0};CAM.yaw=-0.45;CAM.pitch=1.05;draw()});
 for(const l of ORDER){const lb=document.createElement('label');lb.innerHTML=`<i style="background:${COL[l]}"></i>${l}`;lb.addEventListener('click',()=>{ON[l]=!ON[l];lb.classList.toggle('off',!ON[l]);if(TMODE){setOrigin(ORIG);fit()}if(S3){fitHeights();info3D()}draw()});$('legend').appendChild(lb)}
 addEventListener('resize',resize);resize();
-window.__dbg={bends:()=>$('bends').click(),fit3:()=>FIT3,legend:(names)=>{for(const l of ORDER)ON[l]=names.includes(l);fitHeights();info3D();draw()},PAIR,STR,KS,FAST,CAM,journeyTimes,setOrigin,mode:()=>$('mode').click(),setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
+window.__dbg={shape:()=>$('shape').click(),bends:()=>$('bends').click(),fit3:()=>FIT3,legend:(names)=>{for(const l of ORDER)ON[l]=names.includes(l);fitHeights();info3D();draw()},PAIR,STR,KS,FAST,CAM,journeyTimes,setOrigin,mode:()=>$('mode').click(),setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
 </script></body></html>
