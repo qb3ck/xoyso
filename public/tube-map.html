@@ -26,7 +26,7 @@ button.on{background:#003688;color:#fff;border-color:#003688}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top"><h1>The real Tube map<small>every station where it really is</small></h1>
-  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> <button id="mode" title="Morph into the diagram or the time map">Diagram</button> <button id="play" title="Play the morph">▶</button></div>
+  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> <button id="mode" title="Morph into the diagram or the time map">Diagram</button> <button id="play" title="Play the morph">▶</button> <button id="bends" title="Let a link bend once in the middle" style="display:none">Allow bends</button></div>
   <div class="ctl">Lens <input id="lens" type="range" min="0" max="100" value="0"><span id="lensv">off</span></div>
   <button id="straight">Straight lines</button><button id="names">Names</button><button id="reset">Reset view</button></div>
 <div id="legend"></div>
@@ -112,9 +112,40 @@ const PAIR=new Map();for(const e of STR){const k=Math.min(e.a,e.b)+'|'+Math.max(
 for(const q of PAIR.values())q.t=q.ts.reduce((x,y)=>x+y,0)/q.ts.length;
 const KS=Math.max(...[...PAIR.values()].map((q)=>q.c/q.t)),FAST=[...PAIR.values()].reduce((x,y)=>y.c/y.t>x.c/x.t?y:x);
 for(const e of STR)e.L=Math.max(e.c,KS*e.t);
-const Z=TUBE.height;let FIT3={ok:0,n:0};
-for(const q of PAIR.values()){q.L=KS*q.t;const dz=Z[q.a]-Z[q.b];q.l3=Math.hypot(q.c,dz);q.err=(q.l3-q.L)/q.L;FIT3.n++;if(Math.abs(q.err)<0.05)FIT3.ok++}
+let Z=TUBE.height.slice(),FIT3={ok:0,n:0,loops:0,lines:[]},BENDS=false;
+/* BENDS: a link may have one extra point where it bends. A bend can only add length (a straight line is the shortest way
+   between two points), so the heights are fitted to make sure no link is too long; any link that is then too short gets a
+   bend that adds exactly the missing length. With bends allowed it always works: even with every height at zero. */
 const pairOf=(a,b)=>PAIR.get(Math.min(a,b)+'|'+Math.max(a,b));
+/* Fit heights for the lines that are switched on. Links shared by several lines take their average time.
+   Start from an exact answer on a spanning tree (walk outwards, each station up or down by exactly what its link needs),
+   then nudge every height to spread the leftover error round the loops; keep the best of several tries.
+   With no loops the tree answer is already exact. */
+function fitHeights(){const on=ORDER.filter((l)=>ON[l]),all=on.length===ORDER.length;const P=[];
+  for(const q of PAIR.values()){const ts=STR.filter((e)=>Math.min(e.a,e.b)===q.a&&Math.max(e.a,e.b)===q.b&&ON[e.l]).map((e)=>e.t);q.on=ts.length>0;
+    if(q.on){q.L=KS*ts.reduce((x,y)=>x+y,0)/ts.length;q.D=Math.sqrt(Math.max(0,q.L*q.L-q.c*q.c));P.push(q)}}
+  const nodes=new Set();for(const q of P){nodes.add(q.a);nodes.add(q.b)}const adj=new Map();for(const q of P){for(const [x,y] of [[q.a,q.b],[q.b,q.a]]){if(!adj.has(x))adj.set(x,[]);adj.get(x).push([y,q])}}
+  let comps=0;const score=(z)=>P.reduce((s,q)=>s+(Math.hypot(q.c,z[q.a]-z[q.b])-q.L)**2,0);let best=null,bs=Infinity;
+  const tries=all?0:8;
+  for(let t=0;t<tries;t++){const z=new Array(S.length).fill(0),seen=new Set();let rnd=t*9301+49297;const r=()=>(rnd=(rnd*233280+49297)%1000003)/1000003;comps=0;
+    for(const s0 of nodes){if(seen.has(s0))continue;comps++;seen.add(s0);const st=[s0];while(st.length){const x=st.pop();for(const [y,q] of adj.get(x)){if(seen.has(y))continue;seen.add(y);z[y]=z[x]+(t===0?((y%2)?1:-1):(r()<0.5?1:-1))*q.D;st.push(y)}}}
+    const stp=0.05;for(let it=0;it<1500;it++){const g=new Array(S.length).fill(0);for(const q of P){const dz=z[q.a]-z[q.b],l=Math.hypot(q.c,dz),r=l-q.L,k=r*dz/Math.max(l,1e-9);g[q.a]+=k;g[q.b]-=k}for(const i of nodes)z[i]-=stp*g[i]}
+    const sc=score(z);if(isFinite(sc)&&sc<bs){bs=sc;best=z}}
+  if(!best)best=new Array(S.length).fill(0);
+  if(all){best=TUBE.height.slice();comps=1}
+  // with bends: no link may be too long. Each condition |height difference| <= D is a slab, and slabs are convex, so
+  // repeatedly pulling the two ends of any too-long link together settles on heights where every link is short enough.
+  if(BENDS){const z=best.slice();for(let pass=0;pass<4000;pass++){let worst=0;for(const q of P){const dz=z[q.a]-z[q.b],ex=Math.abs(dz)-q.D;if(ex>0){const m=ex/2*Math.sign(dz);z[q.a]-=m;z[q.b]+=m;worst=Math.max(worst,ex)}}if(worst<1e-4)break}best=z}
+  Z=best;let ok=0,worst=0,bent=0,long=0;for(const q of P){q.l3=Math.hypot(q.c,Z[q.a]-Z[q.b]);q.err=(q.l3-q.L)/q.L;q.bend=0;
+    if(BENDS&&q.err<-0.001){q.bend=Math.sqrt(Math.max(0,(q.L/2)**2-(q.l3/2)**2));bent++;q.err=0}
+    if(BENDS&&q.err>0.02)long++;if(Math.abs(q.err)<0.02)ok++;worst=Math.max(worst,Math.abs(q.err))}
+  FIT3={ok,n:P.length,loops:P.length-nodes.size+comps,worst,lines:on,all,bent}}
+function fitFlat(P,nodes,comps,on,all){let bent=0;for(const q of P){q.l3=q.c;q.bend=Math.sqrt(Math.max(0,(q.L/2)**2-(q.c/2)**2));q.err=0;if(q.L>q.c*1.02)bent++}FIT3={ok:P.length,n:P.length,loops:P.length-nodes.size+comps,worst:0,lines:on,all,bent}}
+function info3D(){const f=FIT3,good=f.ok===f.n;
+  $('info').innerHTML=`<b>Straight lines, right places, right lengths?</b><br>${f.all?'All lines':f.lines.join(' + ')||'No lines'}: ${f.n} links, ${f.loops} loop${f.loops===1?'':'s'}. `+
+  (BENDS?`<b>It works</b>: every link is exactly its time. <b>${f.bent} of ${f.n}</b> links use their extra bend point (the red dots); the heights take care of the rest. A bend can only add length, so the heights are chosen to make sure no link is too long. In fact with a bend allowed you don't need heights at all: a flat map works, with one kink in every link that is slower than the fastest.`:good?`<b>It works</b>: every link is within 2% of its time.${f.loops?' (A long loop can just about squeeze in.)':' With no loops it always works: walk outwards from any station, raising or lowering each next one by exactly what its link needs.'}`:
+  `Only <b>${f.ok} of ${f.n}</b> links come within 2% (worst ${Math.round(f.worst*100)}% out). Round every loop the ups and downs have to add up to nothing, and they won't.${f.all?' With two extra directions (a 4D map) every link fits.':''}`)+
+  `<br><span class="hint">Tap lines in the key to choose which take part. Drag to turn it round. Tap a station to check its links.</span>`}
 // a sine wave with m humps over a chord c: its length is c*R(q) where q=2*pi*m*A/c and R(q)=average of sqrt(1+q^2 cos^2 u)
 const RQ=[];for(let i=0;i<=4000;i++){const q=i*0.05;let s=0;for(let j=0;j<200;j++){const u=(j+0.5)/200*Math.PI*2;s+=Math.sqrt(1+q*q*Math.cos(u)**2)}RQ.push(s/200)}
 function qFor(r){if(r<=1)return 0;let lo=0,hi=RQ.length-1;if(RQ[hi]<r)return hi*0.05;while(hi-lo>1){const m=(lo+hi)>>1;RQ[m]<r?lo=m:hi=m}return(lo+(r-RQ[lo])/(RQ[hi]-RQ[lo]))*0.05}
@@ -133,14 +164,18 @@ function drawWig(){const e=ease(M),b=b3();cx.setTransform(DPR,0,0,DPR,0,0);cx.fi
 function draw3D(){const e=ease(M),pt=CAM.pitch*e,b=b3();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#f7f4ec';cx.fillRect(0,0,W,H);ground(b,pt);
   cx.lineWidth=1;cx.strokeStyle='rgba(28,35,51,0.15)';cx.beginPath();S.forEach((st,i)=>{if(Math.abs(Z[i])<0.05)return;const g=p3(st.p[0],st.p[1],0,b,pt),q=p3(st.p[0],st.p[1],Z[i]*e,b,pt);cx.moveTo(g[0],g[1]);cx.lineTo(q[0],q[1])});cx.stroke();
   const sc=Math.max(0.7,Math.min(1.6,Math.sqrt(view.s)));
-  const segs=STR.filter((s)=>ON[s.l]).map((s)=>{const A=p3(S[s.a].p[0],S[s.a].p[1],Z[s.a]*e,b,pt),B=p3(S[s.b].p[0],S[s.b].p[1],Z[s.b]*e,b,pt);return{s,A,B,d:A[2]+B[2],bad:Math.abs(pairOf(s.a,s.b).err)>=0.05}}).sort((x,y)=>y.d-x.d);
-  for(const {s,A,B,bad} of segs){cx.strokeStyle=COL[s.l];cx.lineWidth=WID[s.l]*sc*0.55;cx.setLineDash(bad&&e>0.5?[5,4]:[]);cx.beginPath();cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1]);cx.stroke()}cx.setLineDash([]);
+  const segs=STR.filter((s)=>ON[s.l]&&pairOf(s.a,s.b).on!==false).map((s)=>{const A=p3(S[s.a].p[0],S[s.a].p[1],Z[s.a]*e,b,pt),B=p3(S[s.b].p[0],S[s.b].p[1],Z[s.b]*e,b,pt);return{s,A,B,d:A[2]+B[2],bad:Math.abs(pairOf(s.a,s.b).err)>=0.02}}).sort((x,y)=>y.d-x.d);
+  const kinks=[];
+  for(const {s,A,B,bad} of segs){cx.strokeStyle=COL[s.l];cx.lineWidth=WID[s.l]*sc*0.55;cx.setLineDash(bad&&e>0.5&&!BENDS?[5,4]:[]);cx.beginPath();cx.moveTo(A[0],A[1]);
+    const q=pairOf(s.a,s.b);if(BENDS&&q.bend>0){const pa=S[s.a].p,pb=S[s.b].p,ux=-(pb[1]-pa[1])/q.c,uy=(pb[0]-pa[0])/q.c,h=q.bend*e,K=p3((pa[0]+pb[0])/2+ux*h,(pa[1]+pb[1])/2+uy*h,(Z[s.a]+Z[s.b])/2*e,b,pt);cx.lineTo(K[0],K[1]);kinks.push(K)}
+    cx.lineTo(B[0],B[1]);cx.stroke()}cx.setLineDash([]);
+  cx.fillStyle='#E32017';for(const K of kinks){cx.beginPath();cx.arc(K[0],K[1],2.2,0,7);cx.fill()}
   dots((i)=>p3(S[i].p[0],S[i].p[1],Z[i]*e,b,pt))}
 const fmt1=(x)=>(Math.abs(x)<0.05?0:x).toFixed(1);
 function strInfo(i){const st=S[i];let h=`<b>${st.n}</b>${S3?` · height ${fmt1(Z[i])} km`:''}<br>`;
   const mine=STR.filter((e)=>(e.a===i||e.b===i)&&ON[e.l]).slice(0,5);
   for(const e of mine){const o=S[e.a===i?e.b:e.a];
-    if(S3){const q=pairOf(e.a,e.b);h+=`${e.l} to ${o.n}: should be ${fmt1(q.L)} km, straight line is ${fmt1(q.l3)} km${Math.abs(q.err)<0.05?' ✓':` (${q.err>0?'+':''}${Math.round(q.err*100)}%)`}.<br>`}
+    if(S3){const q=pairOf(e.a,e.b);h+=`${e.l} to ${o.n}: should be ${fmt1(q.L)} km, straight line is ${fmt1(q.l3)} km${Math.abs(q.err)<0.02?' ✓':` (${q.err>0?'+':''}${Math.round(q.err*100)}%)`}.<br>`}
     else h+=`${e.l} to ${o.n}: ${fmt1(e.c)} km apart, ${fmt1(e.t)} min, so ${fmt1(e.L)} km of line${e.L/e.c<1.02?', pulled straight':''}.<br>`}
   $('info').innerHTML=h+`<span class="hint">1 minute = ${KS.toFixed(2)} km: the speed of the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}.</span>`}
 function updateW(){const e=ease(M),TG=TMODE?TP:SCH;for(let i=0;i<n;i++){const g=lensP(S[i].p);G[i]=g;SW[i]=[g[0]+(TG[i][0]-g[0])*e,g[1]+(TG[i][1]-g[1])*e];DSP[i]=[SW[i][0]-g[0],SW[i][1]-g[1]]}}
@@ -227,13 +262,14 @@ let anim=null;$('play').addEventListener('click',()=>{const from=M,to=M<0.5?1:0,
 $('straight').addEventListener('click',(e)=>{STRAIGHT=!STRAIGHT;e.target.classList.toggle('on',STRAIGHT);draw()});
 $('names').addEventListener('click',(e)=>{NAMES=!NAMES;e.target.classList.toggle('on',NAMES);draw()});
 $('mode').addEventListener('click',()=>{MODE=(MODE+1)%4;TMODE=MODE===1;WIG=MODE===2;S3=MODE===3;$('mode').textContent=['Diagram','Time map','Wiggles','3D straight'][MODE];
-  if(WIG||S3){sel=[];view={s:1,x:0,y:0}}
+  if(WIG||S3){sel=[];view={s:1,x:0,y:0}}$('bends').style.display=S3?'':'none';
   if(WIG)$('info').innerHTML=`<b>Every line as long as its time</b><br>Stations stay exactly where they really are. Each link gets a length set by its time (running time plus half the wait at each end); the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}, is just straight. Slower links have spare length, so they wiggle. Curves are allowed, so it all fits on a flat page.<br><span class="hint">Now: what if every line had to be straight? Press the button again.</span>`;
-  else if(S3)$('info').innerHTML=`<b>Straight lines, right places, right lengths?</b><br>Stations keep their real places but may rise up; every link must be straight and as long as its time. That's ${FIT3.n} links but only ${S.length} heights to choose, and round every loop the ups and downs must add up to nothing. The best possible heights get <b>${FIT3.ok} of ${FIT3.n}</b> links within 5%; the rest (dashed) are still the wrong length. One extra direction isn't enough. With two extra directions (a 4D map) every link fits.<br><span class="hint">Drag to turn it round (shift-drag to move). Tap a station to check its links.</span>`
+  else if(S3){fitHeights();info3D()}
   else if(TMODE){setOrigin(sel.length?sel[sel.length-1]:ORIG);sel=[ORIG];timeInfo(null)}else{sel=[];$('info').innerHTML='<b>Tap a station</b><br><span class="hint">Then tap another to see how far apart they really are.</span>'}
   fit();draw();if(M<0.5)$('play').click()});
+$('bends').addEventListener('click',(e)=>{BENDS=!BENDS;e.target.classList.toggle('on',BENDS);fitHeights();info3D();draw()});
 $('reset').addEventListener('click',()=>{view={s:1,x:0,y:0};CAM.yaw=-0.45;CAM.pitch=1.05;draw()});
-for(const l of ORDER){const lb=document.createElement('label');lb.innerHTML=`<i style="background:${COL[l]}"></i>${l}`;lb.addEventListener('click',()=>{ON[l]=!ON[l];lb.classList.toggle('off',!ON[l]);if(TMODE){setOrigin(ORIG);fit()}draw()});$('legend').appendChild(lb)}
+for(const l of ORDER){const lb=document.createElement('label');lb.innerHTML=`<i style="background:${COL[l]}"></i>${l}`;lb.addEventListener('click',()=>{ON[l]=!ON[l];lb.classList.toggle('off',!ON[l]);if(TMODE){setOrigin(ORIG);fit()}if(S3){fitHeights();info3D()}draw()});$('legend').appendChild(lb)}
 addEventListener('resize',resize);resize();
-window.__dbg={FIT3,PAIR,STR,KS,FAST,CAM,journeyTimes,setOrigin,mode:()=>$('mode').click(),setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
+window.__dbg={bends:()=>$('bends').click(),fit3:()=>FIT3,legend:(names)=>{for(const l of ORDER)ON[l]=names.includes(l);fitHeights();info3D();draw()},PAIR,STR,KS,FAST,CAM,journeyTimes,setOrigin,mode:()=>$('mode').click(),setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
 </script></body></html>
