@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>From disc to globe: the projective plane</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1a2c;color:#e8eefb;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+#top h1{margin:0;font-size:18px;color:#4fd1d9}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));width:min(640px,92vw);text-align:center;font-size:16px;line-height:1.45;min-height:3em}
+#cap b{color:#ffd166}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;background:rgba(11,26,44,.85);border:2px solid #4fd1d9;border-radius:99px;padding:6px 14px}
+#bar button{background:none;border:0;color:#4fd1d9;font:800 18px system-ui;cursor:pointer;min-width:28px}
+#bar input{width:min(360px,52vw);accent-color:#4fd1d9}
+#bar span{font:700 12px system-ui;color:#9fb3c8;white-space:nowrap}
+a.back{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;color:#4fd1d9;font:700 13px system-ui;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a class="back" href="/projective-snake">← Projective Snake</a>
+<div id="top"><h1>From the disc map to the globe</h1></div>
+<div id="cap"></div>
+<div id="bar"><button id="pp" title="Play / pause">❚❚</button><input id="t" type="range" min="0" max="1000" value="0"><span id="st">1 / 3</span><button id="rs" title="Start again">↺</button></div>
+<script>
+/* The projective plane two ways:
+   1. the disc map from Projective Snake: a disc whose opposite rim points are glued;
+   2. the globe with every point glued to its exact opposite point (its "twin").
+   The animation bends the disc into the top half of the globe (the rim becomes the equator), then makes the twin:
+   the same dome turned half a turn and flipped through the equator, which puts every point's twin exactly opposite it.
+   Disc point at distance r (0..1) from the centre and angle phi sits on the globe at angle r*90deg from the north pole,
+   the same rule the game's disc map uses. */
+const cv=document.getElementById('c'),cx=cv.getContext('2d');let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',resize);resize();
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=(x)=>{x=clamp(x,0,1);return x*x*(3-2*x)},seg=(T,a,b)=>ease((T-a)/(b-a));
+/* bending a flat sheet onto a ball: the sheet is a sphere of curvature k touching the north pole. k=0 flat, k=1 the globe.
+   A point at distance d (along the sheet) from the pole, in direction phi: */
+function bend(d,phi,k){if(k<1e-4)return[d*Math.cos(phi),d*Math.sin(phi),1];const s=Math.sin(k*d)/k,z=1-(1-Math.cos(k*d))/k;return[s*Math.cos(phi),s*Math.sin(phi),z]}
+const disc=(r,phi,k)=>bend(r*Math.PI/2,phi,k);
+// the twin: turn the dome by a about the axis and squash its height by cos(b); a=pi, b=pi gives the opposite point (-x,-y,-z)
+const twin=(p,a,b)=>{const c=Math.cos(a),s=Math.sin(a);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]*Math.cos(b)]};
+let yaw=0.6,pitch=1.45,drag=null,userCam=false;
+function cam(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),x=p[0]*cy-p[1]*sy,y=p[0]*sy+p[1]*cy,z=p[2],cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const Y=y*sp+z*cp,Z=-y*cp+z*sp;const sc=Math.min(W,H)*0.25;return[W/2+x*sc,H*0.47-Y*sc,Z]}
+// depth: Z>0 is towards the viewer
+const PAIRS=[['#ffd166',0.5],['#ff7eb6',0.5+Math.PI/3],['#7be0a0',0.5+2*Math.PI/3]];
+const FLAG=[[0.42,1.95],[0.62,1.95],[0.62,1.75],[0.55,1.75],[0.55,1.55]]; // an "L"-ish flag in disc polar coords (r,phi), not symmetric
+function poly(pts,col,w,alphaOf){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],z=(a[2]+b[2])/2;cx.globalAlpha=alphaOf(z);cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}cx.globalAlpha=1}
+function gridOf(map){const L=[];for(let k=1;k<=6;k++){const r=k/6,pts=[];for(let i=0;i<=96;i++)pts.push(cam(map(r,i/96*TAU)));L.push({pts,rim:k===6})}
+  for(let k=0;k<12;k++){const phi=k*TAU/12,pts=[];for(let i=0;i<=24;i++)pts.push(cam(map(i/24,phi)));L.push({pts,rim:false})}return L}
+let T=0,play=true,last=performance.now();const DUR=16; // seconds for the whole story (3 stages)
+const STAGES=[[0,0.36],[0.36,0.72],[0.72,1]];
+function caption(u){const st=u<STAGES[1][0]?0:u<STAGES[2][0]?1:2;document.getElementById('st').textContent=(st+1)+' / 3';
+  return[`<b>The disc map.</b> Opposite points on the rim are glued: the matching arrows are the same place. Now bend the disc over a ball…`,
+   `…the rim becomes the equator. <b>Now make every point's twin:</b> turn the dome half a turn and flip it through the equator. Each matching arrow lands exactly opposite its partner.`,
+   `<b>The projective plane:</b> the globe with every point glued to its opposite point. Each twin is a mirror image (look at the flag). That's why the snake comes back mirrored.`][st]}
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(play&&!drag){T=Math.min(1,T+dt/DUR);document.getElementById('t').value=Math.round(T*1000);if(T>=1){play=false;document.getElementById('pp').textContent='▶'}}
+  const u=T,k=seg(u,0.05,0.3),tw=seg(u,0.4,0.66),pairsOn=seg(u,0.6,0.7);
+  if(!drag&&(play||!userCam)){pitch=1.45-1.0*seg(u,0.05,0.32);yaw=0.6+(u>0.7?(u-0.7)*9:0)}
+  document.getElementById('cap').innerHTML=caption(u);
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  const fade=(z)=>z>=0?1:0.28;
+  // the ball outline appears as the disc bends
+  if(k>0.5){const c=cam([0,0,0]),sc=Math.min(W,H)*0.25;cx.globalAlpha=(k-0.5)*2*0.5;cx.strokeStyle='#4fd1d9';cx.lineWidth=1;cx.beginPath();cx.arc(c[0],c[1],sc,0,TAU);cx.stroke();cx.globalAlpha=1}
+  const top=(r,phi)=>disc(r,phi,k),bot=(r,phi)=>twin(disc(r,phi,1),Math.PI*tw,Math.PI*tw);
+  // the twin hemisphere (pink), drawn once the dome is complete
+  const layers=[];
+  if(tw>0)layers.push({map:bot,col:'rgba(255,126,182,0.75)',rim:'#ff7eb6',a:Math.min(1,tw*3)});
+  layers.push({map:top,col:'rgba(123,224,160,0.8)',rim:'#4fd1d9',a:1});
+  // back lines first, then front: draw each layer's lines with depth fade
+  for(const L of layers){cx.globalAlpha=L.a;for(const g of gridOf(L.map))poly(g.pts,g.rim?L.rim:L.col,g.rim?2.2:1.1,(z)=>L.a*fade(z))}
+  cx.globalAlpha=1;
+  // glued rim pairs: matching arrows at opposite rim points (on the dome's rim, and later the twin's)
+  const arrow=(p,dir,col,n,al)=>{cx.globalAlpha=al;cx.fillStyle=col;const ang=Math.atan2(dir[1],dir[0]);for(let i=0;i<n;i++){const o=(i-(n-1)/2)*10;cx.save();cx.translate(p[0]+Math.cos(ang)*o,p[1]+Math.sin(ang)*o);cx.rotate(ang);cx.beginPath();cx.moveTo(7,0);cx.lineTo(-5,-6);cx.lineTo(-5,6);cx.closePath();cx.fill();cx.restore()}cx.globalAlpha=1};
+  PAIRS.forEach(([col,phi],n)=>{for(const o of[0,Math.PI]){const a=cam(top(1,phi+o)),b=cam(top(1,phi+o+0.05));arrow(a,[b[0]-a[0],b[1]-a[1]],col,n+1,fade(a[2]))}
+    if(pairsOn>0){const a=cam(top(1,phi)),b=cam(top(1,phi+Math.PI));cx.globalAlpha=pairsOn*0.8;cx.strokeStyle=col;cx.setLineDash([5,5]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}});
+  // the flag on the dome, and its twin (mirror image) on the other side
+  const flag=(map,col,al)=>{const P=FLAG.map(([r,ph])=>cam(map(r,ph)));cx.globalAlpha=al*fade((P[0][2]+P[4][2])/2);cx.strokeStyle=col;cx.lineWidth=4;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();
+    cx.fillStyle=col;cx.beginPath();cx.arc(P[0][0],P[0][1],5,0,TAU);cx.fill();cx.globalAlpha=1};
+  flag(top,'#ffd166',1);if(tw>0)flag(bot,'#ffd166',Math.min(1,tw*3));
+  // point-and-twin lines through the centre, at the end
+  if(pairsOn>0){for(const [r,ph] of [[0.45,2.6],[0.7,4.4],[0.3,5.6]]){const a=cam(top(r,ph)),b=cam(bot(r,ph));cx.globalAlpha=pairsOn*0.7;cx.strokeStyle='#e8eefb';cx.setLineDash([3,4]);cx.lineWidth=1.2;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+    for(const [p,c] of [[a,'#7be0a0'],[b,'#ff7eb6']]){cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],4.5,0,TAU);cx.fill()}cx.globalAlpha=1}}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const pp=document.getElementById('pp');pp.onclick=()=>{if(T>=1)T=0;play=!play;pp.textContent=play?'❚❚':'▶'};
+document.getElementById('rs').onclick=()=>{T=0;play=true;pp.textContent='❚❚'};
+document.getElementById('t').oninput=(e)=>{T=e.target.value/1000;play=false;pp.textContent='▶'};
+cv.addEventListener("pointerdown",(e)=>{userCam=true;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',(e)=>{if(!drag)return;yaw-=(e.clientX-drag.x)*0.008;pitch=clamp(pitch+(e.clientY-drag.y)*0.006,0.05,1.55);drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',()=>{drag=null});
+addEventListener('keydown',(e)=>{if(e.key===' '){e.preventDefault();pp.onclick()}});
+window.__dbg={set:(x)=>{T=x;play=false}};
+</script>
+</body>
+</html>
