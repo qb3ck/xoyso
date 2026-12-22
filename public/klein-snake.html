@@ -46,7 +46,8 @@ function kd(p,q){p=reduce(p);q=reduce(q);let best=9;for(const k of[-1,0,1])for(c
 
 /* ---------- the bottle: the classic Klein bottle shape (with its self-crossing), from the square ----------
    u = pi x runs along the bottle, v = 2 pi y - pi/2 round the tube; K(pi, v) = K(0, pi - v), which is exactly the flipped gluing */
-function Kraw(u,v){const cu=Math.cos(u),su=Math.sin(u),cv2=Math.cos(v),sv=Math.sin(v),c2=cu*cu,c4=c2*c2,c6=c4*c2;
+const FAT=1.6; // the tube is FAT times fatter than the textbook formula (only the tube's thickness changes, not its path)
+function Kraw(u,v){const cu=Math.cos(u),su=Math.sin(u),cv2=FAT*Math.cos(v),sv=FAT*Math.sin(v),c2=cu*cu,c4=c2*c2,c6=c4*c2;
   const x=-2/15*cu*(3*cv2-30*su+90*c4*su-60*c6*su+5*cu*cv2*su),
         y=-1/15*su*(3*cv2-3*c2*cv2-48*c4*cv2+48*c6*cv2-60*su+5*cu*cv2*su-5*c2*cu*cv2*su-80*c4*cu*cv2*su+80*c6*cu*cv2*su),
         z=2/15*(3+5*cu*su)*sv;
@@ -112,19 +113,45 @@ function drawMap(r){const s=r.s,X=(p)=>r.x+p[0]*s,Y=(p)=>r.y+(1-p[1])*s,idx=body
   cx.fillStyle='rgba(232,238,251,0.85)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';
   cx.fillText(s<360?'pink edges are glued with a flip':'top and bottom glue straight; the pink edges glue with a flip',r.x+s/2,r.y+s+20);
   if(flipNote>0){cx.globalAlpha=Math.min(1,flipNote);cx.font='800 16px system-ui,sans-serif';cx.fillStyle='#ff7eb6';cx.fillText('flipped!',X(reduce(head())),Y(reduce(head()))-rad*3);cx.globalAlpha=1}}
-function drawBottle(){const nU=26,nV=16,segU=60,segV=96,fr=new Path2D(),bk=new Path2D();
-  const line=(pts)=>{let prev=null,pf=false;for(const p of pts){const q=toB(KP(p)),f=dot(KN(p),CAM.F)>0;if(prev){const P=(f&&pf)?fr:bk;P.moveTo(prev[0],prev[1]);P.lineTo(q[0],q[1])}prev=q;pf=f}};
-  for(let i=0;i<nU;i++){const x=i/nU,pts=[];for(let k=0;k<=segU;k++)pts.push([x,k/segU]);line(pts)}
-  for(let j=0;j<nV;j++){const y=j/nV,pts=[];for(let k=0;k<=segV;k++)pts.push([k/segV,y]);line(pts)}
-  cx.lineWidth=1;cx.strokeStyle='rgba(120,200,215,0.16)';cx.stroke(bk);
-  const idx=bodyPts(),items=idx.map((i,j)=>{const p=trail[i],q=toB(KP(p));return{j,q,f:dot(KN(p),CAM.F)>0}}),rad=BODY*BV.sc*3.3,pulse=1+0.18*Math.sin(performance.now()/180);
-  const fq=toB(KP(food)),ff=dot(KN(food),CAM.F)>0;
-  const drawItems=(front)=>{if(ff===front){cx.globalAlpha=front?1:0.45;disc(fq,rad*1.6*pulse,'#ffd16655');disc(fq,rad*0.95*pulse,'#ffd166');cx.globalAlpha=1}
-    for(let j=items.length-1;j>=0;j--){const it=items[j];if(it.f!==front)continue;const t=j/items.length;cx.globalAlpha=front?1:0.45;
-      const nb=items[j+1];if(nb&&Math.hypot(nb.q[0]-it.q[0],nb.q[1]-it.q[1])<rad*6){cx.strokeStyle=`hsl(${150-60*t} 70% 42%)`;cx.lineWidth=rad*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(it.q[0],it.q[1]);cx.lineTo(nb.q[0],nb.q[1]);cx.stroke()}
-      disc(it.q,rad*(j===0?1.3:1),`hsl(${150-60*t} 70% ${j%2?48:42}%)`);if(j===0){disc([it.q[0]-rad*0.4,it.q[1]-rad*0.35],rad*0.33,'#fff');disc([it.q[0]+rad*0.4,it.q[1]-rad*0.35],rad*0.33,'#fff')}cx.globalAlpha=1}};
-  drawItems(false);cx.lineWidth=1.2;cx.strokeStyle='rgba(140,220,235,0.5)';cx.stroke(fr);drawItems(true);
-  if(BV.label){cx.fillStyle='rgba(232,238,251,0.75)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText('the bottle passes through its own side to join up',BV.x+BV.w/2,BV.y+BV.h-6)}}
+/* ---------- drawing the bottle: see-through panels, painted on both faces ----------
+   Paint one face orange and the other blue (orange is the outside of the bulb). Because the Klein bottle has only one side,
+   the paint can't stay on one face all the way round: following the tube, the orange paint ends up on the inside. The two
+   paints meet along one line, the "paint seam" (dashed), which is the flipped edge of the square map.
+   The snake crawls on one face. Which one is tracked through the flips; it's drawn just off that face, so through the
+   see-through walls you can tell when it's on the inside of the bottle. */
+const NU=44,NV=26,norm=(a)=>{const l=Math.hypot(...a)||1;return a.map((x)=>x/l)};
+const SGN=(()=>{const p=[0.3,0.5],P=KP(p),r=reduce(p),u=Math.PI*XG(r[0]),c=(()=>{const cu=Math.cos(u),su=Math.sin(u),c2=cu*cu,c4=c2*c2,c6=c4*c2;
+  return[-2/15*cu*(-30*su+90*c4*su-60*c6*su),0,-1/15*su*(-60*su)-2.1]})(),n=KN(p);return Math.sign(dot(n,[P[0]-c[0],P[1]-c[1],P[2]-c[2]]))||1})();
+// the static mesh (model space), for the inside/outside test
+const MESH=(()=>{const G=[];for(let i=0;i<=NU;i++){const row=[];for(let j=0;j<=NV;j++)row.push(KP([Math.min(i/NU,0.99999),j/NV]));G.push(row)}
+  const T=[];for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=G[i][j],b=G[i+1][j],c=G[i+1][j+1],d=G[i][j+1];T.push([a,b,c],[a,c,d])}return T})();
+const RAY=norm([0.31,0.53,0.79]);
+function inside(q){let n=0;for(const [a,b,c] of MESH){const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],pv=cross(RAY,e2),det=dot(e1,pv);if(Math.abs(det)<1e-12)continue;
+  const tv=[q[0]-a[0],q[1]-a[1],q[2]-a[2]],u=dot(tv,pv)/det;if(u<0||u>1)continue;const qv=cross(tv,e1),v=dot(RAY,qv)/det;if(v<0||u+v>1)continue;if(dot(e2,qv)/det>1e-6)n++}return n%2===1}
+// which face a piece of the snake is on: +1 = the orange face, -1 = the blue face
+const faceOf=(p)=>PAR*((Math.floor(p[0])%2+2)%2?-1:1);
+let SIDE={inside:false,face:1};
+function drawBottle(){const L=norm([0.3,0.5,0.8]),idx=bodyPts(),rad=BODY*BV.sc*3.3,pulse=1+0.18*Math.sin(performance.now()/180);
+  const G=[];for(let i=0;i<=NU;i++){const row=[];for(let j=0;j<=NV;j++)row.push(toB(KP([Math.min(i/NU,0.99999),j/NV])));G.push(row)}
+  const items=[];
+  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=G[i][j],b=G[i+1][j],c=G[i+1][j+1],d=G[i][j+1],n=KN([(i+0.5)/NU,(j+0.5)/NV]),orange=dot(n,CAM.F)*SGN>0,lit=0.45+0.55*Math.abs(dot(n,L));
+    const col=orange?`rgba(${Math.round(255*lit)},${Math.round(150*lit)},${Math.round(40*lit)},0.28)`:`rgba(${Math.round(50*lit)},${Math.round(120*lit)},${Math.round(255*lit)},0.46)`;
+    items.push({z:(a[2]+b[2]+c[2]+d[2])/4,f:()=>{cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(c[0],c[1]);cx.lineTo(d[0],d[1]);cx.closePath();cx.fillStyle=col;cx.fill();cx.strokeStyle='rgba(255,255,255,0.07)';cx.lineWidth=0.7;cx.stroke()}})}
+  // the snake, lifted just off the face it is crawling on
+  const off=(p)=>{const P=KP(p),n=KN(p),f=faceOf(p)*SGN*0.045;return[P[0]+n[0]*f,P[1]+n[1]*f,P[2]+n[2]*f]};
+  const pts=idx.map((i)=>toB(off(trail[i])));
+  pts.forEach((q,j)=>{const t=j/pts.length;items.push({z:q[2]+0.02,f:()=>{const nb=pts[j+1];
+    if(nb&&Math.hypot(nb[0]-q[0],nb[1]-q[1])<rad*6){cx.strokeStyle=`hsl(${150-60*t} 70% 42%)`;cx.lineWidth=rad*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(nb[0],nb[1]);cx.stroke()}
+    disc(q,rad*(j===0?1.3:1),`hsl(${150-60*t} 70% ${j%2?48:42}%)`);if(j===0){disc([q[0]-rad*0.4,q[1]-rad*0.35],rad*0.33,'#fff');disc([q[0]+rad*0.4,q[1]-rad*0.35],rad*0.33,'#fff')}}})});
+  const fq=toB(KP(food));items.push({z:fq[2]+0.02,f:()=>{disc(fq,rad*1.6*pulse,'#ffd16655');disc(fq,rad*0.95*pulse,'#ffd166')}});
+  items.sort((a,b)=>a.z-b.z);for(const it of items)it.f();
+  // the paint seam: where the orange paint meets the blue
+  cx.setLineDash([6,5]);cx.strokeStyle='rgba(255,255,255,0.85)';cx.lineWidth=2;cx.beginPath();for(let j=0;j<=60;j++){const q=toB(KP([0,j/60]));j?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();cx.setLineDash([]);
+  // inside or outside? test a point just off the snake's face: is it enclosed by the bottle?
+  const h=head(),q=off(h);SIDE={inside:inside(q),face:faceOf(h)};
+  const hs=toB(q),txt=SIDE.inside?'inside the bottle':'outside the bottle';cx.font='800 13px system-ui,sans-serif';cx.textAlign='center';const w=cx.measureText(txt).width+16;
+  cx.fillStyle=SIDE.inside?'rgba(70,140,235,0.9)':'rgba(255,150,60,0.92)';cx.beginPath();cx.roundRect(hs[0]-w/2,hs[1]-rad*3.2-18,w,20,10);cx.fill();cx.fillStyle='#0b1a2c';cx.fillText(txt,hs[0],hs[1]-rad*3.2-4);
+  if(BV.label){cx.fillStyle='rgba(232,238,251,0.75)';cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText('orange outside, blue inside: the paints meet at the dashed seam, because the bottle has only one side',BV.x+BV.w/2,BV.y+BV.h-6)}}
 function layout(){const land=W>=H*1.05,top=70,bot=(matchMedia('(hover:hover) and (pointer:fine)').matches?30:120);
   if(VIEW==='bottle'){BV={x:0,y:top,w:W,h:H-top-bot,label:true};MP=null}
   else if(VIEW==='map'){const s=Math.min(W*0.86,H-top-bot-30);MP={x:(W-s)/2,y:top+(H-top-bot-30-s)/2,s};BV=null}
@@ -153,5 +180,5 @@ $('msg').addEventListener('click',()=>start());
 function touch(e){if(e.target.id==='view'){if(e.type==='touchstart')toggleView();e.preventDefault();return}let l=0,r=0;for(const t of e.touches){if(t.target.id==='view')continue;if(t.clientX<innerWidth/2)l=1;else r=1}
   if(e.type==='touchstart'&&state!=='running'){start();e.preventDefault();return}touchL=l;touchR=r;$('bl').classList.toggle('on',!!l);$('br').classList.toggle('on',!!r);e.preventDefault()}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touch,{passive:false});
-window.__dbg={get:()=>({trail,th,PAR,flips,state,score}),step:(n,s)=>{for(let i=0;i<n;i++)stepOnce(s||0)},view:(x)=>{VIEW=x;labelView()},setFood:(f)=>{food=f}};
+window.__dbg={side:()=>SIDE,SGN,get:()=>({trail,th,PAR,flips,state,score}),step:(n,s)=>{for(let i=0;i<n;i++)stepOnce(s||0)},view:(x)=>{VIEW=x;labelView()},setFood:(f)=>{food=f}};
 </script></body></html>
