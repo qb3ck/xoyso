@@ -371,8 +371,11 @@ function drawMini(r,now){const X=(a)=>r.x+wrap(a)/TAU*r.w,Y=(b)=>r.y+(1-wrap(b)/
   const S=segs(),pts=[];let pu=S[0][0],pv=S[0][1];const sd=(d)=>((d+Math.PI)%TAU+TAU)%TAU-Math.PI;for(const q of S){pu+=sd(q[0]-pu);pv+=sd(q[1]-pv);pts.push([r.x+pu/TAU*r.w,r.y+(1-pv/TAU)*r.h])}
   const hx0=X(S[0][0]),hy0=Y(S[0][1]),sx0=pts[0][0]-hx0,sy0=pts[0][1]-hy0;for(const q of pts){q[0]-=sx0;q[1]-=sy0}
   const rad=Math.max(2.2,r.h*0.034),fx=X(food[0]),fy=Y(food[1]),pulse=1+0.18*Math.sin(now/180);
-  for(const ox of[-r.w,0,r.w])for(const oy of[-r.h,0,r.h]){
-    if(DONUT)raspberry(fx+ox,fy+oy,rad*1.3*pulse);else{disc([fx+ox,fy+oy],rad*1.1*pulse,'#ffd166');disc([fx+ox,fy+oy],rad*0.6*pulse,'#fff3c4')}
+  for(const ox of[-r.w,0,r.w])for(const oy of[-r.h,0,r.h]){if(DONUT)raspberry(fx+ox,fy+oy,rad*1.3*pulse);else{disc([fx+ox,fy+oy],rad*1.1*pulse,'#ffd166');disc([fx+ox,fy+oy],rad*0.6*pulse,'#fff3c4')}}
+  // a long snake can wrap round more than once, so draw as many copies as it takes to cover the map
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of pts){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  const OX=[],OY=[];for(let k=Math.ceil((r.x-x1-rad*2)/r.w);k<=Math.floor((r.x+r.w-x0+rad*2)/r.w);k++)OX.push(k*r.w);for(let k=Math.ceil((r.y-y1-rad*2)/r.h);k<=Math.floor((r.y+r.h-y0+rad*2)/r.h);k++)OY.push(k*r.h);
+  for(const ox of OX)for(const oy of OY){
     for(let i=pts.length-1;i>=0;i--){const t=i/Math.max(1,pts.length),x=pts[i][0]+ox,y=pts[i][1]+oy;
       if(i<pts.length-1){cx.strokeStyle=DONUT?'#6cc644':`hsl(${150-60*t} 70% 45%)`;cx.lineWidth=rad*1.5;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(pts[i+1][0]+ox,pts[i+1][1]+oy);cx.stroke()}
       disc([x,y],rad*(i===0?1.3:1),DONUT?(i%2?'#a6e05a':'#8fd14f'):`hsl(${150-60*t} 70% ${i%2?48:42}%)`)}
