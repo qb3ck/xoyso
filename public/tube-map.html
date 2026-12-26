@@ -329,7 +329,7 @@ function zoomAt(mx,my,s,from){s=Math.max(0.6,Math.min(30,s));const f=from||view,
 cv.addEventListener('wheel',(e)=>{e.preventDefault();zoomAt(e.clientX,e.clientY,view.s*Math.exp(-e.deltaY*0.0015));draw()},{passive:false});
 
 /* ---------- controls ---------- */
-$('lens').addEventListener('input',(e)=>{K=+e.target.value;fit();$('lensv').textContent=K?'centre ×'+(1+lensK()).toFixed(1):'off';draw()});
+$('lens').addEventListener('input',(e)=>{K=+e.target.value;if(M>0){anim=null;setM(0)}fit();$('lensv').textContent=K?'centre ×'+(1+lensK()).toFixed(1):'off';draw()});
 function setM(v){M=Math.max(0,Math.min(1,v));$('morph').value=Math.round(M*1000);fit();draw()}
 $('morph').addEventListener('input',(e)=>{anim=null;setM(+e.target.value/1000)});
 let anim=null;$('play').addEventListener('click',()=>{const from=M,to=M<0.5?1:0,t0=performance.now(),me={};anim=me;$('play').textContent=to?'▶':'◀';
@@ -337,7 +337,7 @@ let anim=null;$('play').addEventListener('click',()=>{const from=M,to=M<0.5?1:0,
 $('straight').addEventListener('click',(e)=>{STRAIGHT=!STRAIGHT;e.target.classList.toggle('on',STRAIGHT);draw()});
 $('names').addEventListener('click',(e)=>{NAMES=!NAMES;e.target.classList.toggle('on',NAMES);draw()});
 $('mode').addEventListener('click',()=>{MODE=(MODE+1)%4;TMODE=MODE===1;WIG=MODE===2;S3=MODE===3;$('mode').textContent=['Diagram','Time map','Curves','3D straight'][MODE];
-  if(WIG||S3){sel=[];view={s:1,x:0,y:0}}$('bends').style.display=S3?'':'none';$('ownz').style.display=S3?'':'none';$('shape').style.display=WIG?'':'none';
+  if(WIG||S3){sel=[];view={s:1,x:0,y:0}}$('bends').style.display=S3?'':'none';$('ownz').style.display=S3?'':'none';{const l=$('lens');l.disabled=S3||WIG;l.parentNode.style.opacity=S3||WIG?0.4:1;l.parentNode.title=S3||WIG?'The lens works on the real map (Diagram or Time map, slider at Real)':''}$('shape').style.display=WIG?'':'none';
   if(WIG)$('info').innerHTML=`<b>Every line as long as its time</b><br>Stations stay exactly where they really are. Each link gets a length set by its time (running time plus half the wait at each end); the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}, is just straight. Slower links have spare length, so they bow out into arcs (or wiggles): the bigger the bulge, the slower the link. Or keep them straight and show slowness by thickness or colour (the Time as button). Curves are allowed, so it all fits on a flat page.<br><span class="hint">Now: what if every line had to be straight? Press the button again.</span>`;
   else if(S3){fitHeights();info3D()}
   else if(TMODE){setOrigin(sel.length?sel[sel.length-1]:ORIG);sel=[ORIG];timeInfo(null)}else{sel=[];$('info').innerHTML='<b>Tap a station</b><br><span class="hint">Then tap another to see how far apart they really are.</span>'}
