@@ -26,7 +26,7 @@ button.on{background:#003688;color:#fff;border-color:#003688}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top"><h1>The real Tube map<small>every station where it really is</small></h1>
-  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> <button id="mode" title="Morph into the diagram or the time map">Diagram</button> <button id="play" title="Play the morph">▶</button> <button id="bends" title="Let a link bend once in the middle" style="display:none">Allow bends</button> <button id="ownz" title="Give every line its own heights" style="display:none">Own heights</button><button id="shape" title="Arcs or wiggles" style="display:none">Shape: arcs</button></div>
+  <div class="ctl">Real <input id="morph" type="range" min="0" max="1000" value="0"> <button id="mode" title="Morph into the diagram or the time map">Diagram</button> <button id="play" title="Play the morph">▶</button> <button id="bends" title="Let a link bend once in the middle" style="display:none">Allow bends</button> <button id="ownz" title="Give every line its own heights" style="display:none">Own heights</button><button id="shape" title="Arcs or wiggles" style="display:none">Time as: arcs</button></div>
   <div class="ctl">Lens <input id="lens" type="range" min="0" max="100" value="0"><span id="lensv">off</span></div>
   <button id="straight">Straight lines</button><button id="names">Names</button><button id="reset">Reset view</button></div>
 <div id="legend"></div>
@@ -189,11 +189,30 @@ function dots(pos,big0){S.forEach((st,i)=>{if(!st.l.some((l)=>ON[l]))return;cons
   if(NAMES){cx.font='600 11px system-ui,sans-serif';cx.fillStyle='#1c2333';cx.textAlign='left';S.forEach((st,i)=>{if(st.l.length<2)return;const q=pos(i);cx.fillText(st.n,q[0]+5,q[1]+4)})}}
 /* ARCS: a circular arc through both stations with exactly the link's length. Half-angle th solves th/sin(th) = L/c
    (any length works: past a semicircle the arc balloons out towards a full circle). It bulges away from Charing Cross. */
-let ARCS=true;
+let ARCS=true,SHAPE=0;   // 0 arcs, 1 wiggles, 2 thickness, 3 colour
+/* THICKNESS and COLOUR: lines stay straight between the real stations; how slow each link is (its minutes per km,
+   the same thing that sets how much it wiggles) is shown by how thick it is, or by a heat colour from blue (quick) to
+   red (slow). Log scale between the fastest link and 8 min/km. */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),MPK0=1/KS,MPK1=8,slow=(s)=>clamp(Math.log((s.t/s.c)/MPK0)/Math.log(MPK1/MPK0),0,1);
+const HEAT=[[40,110,220],[60,190,200],[250,210,60],[240,120,40],[200,30,40]];
+function heat(v){const x=clamp(v,0,1)*(HEAT.length-1),i=Math.min(HEAT.length-2,Math.floor(x)),f=x-i,a=HEAT[i],b=HEAT[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+const hex2rgb=(h)=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function drawCode(e,b,sc){const order=STR.filter((s)=>ON[s.l]).sort((x,y)=>slow(x)-slow(y));
+  for(const s of order){const A=p3(S[s.a].p[0],S[s.a].p[1],0,b,0,0),B=p3(S[s.b].p[0],S[s.b].p[1],0,b,0,0),v=slow(s),base=WID[s.l]*sc*0.45;
+    let col=COL[s.l],w=base;
+    if(SHAPE===2)w=base*(1-e)+e*sc*(1.2+11*v);
+    else{const c0=hex2rgb(COL[s.l]),c1=heat(v);col=`rgb(${Math.round(c0[0]+(c1[0]-c0[0])*e)},${Math.round(c0[1]+(c1[1]-c0[1])*e)},${Math.round(c0[2]+(c1[2]-c0[2])*e)})`;w=base*(1-e)+e*sc*3.2}
+    cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1]);cx.stroke()}
+  if(e>0.3){cx.globalAlpha=Math.min(1,(e-0.3)*2);const x0=18,y0=W<640?150:118;cx.fillStyle='rgba(247,244,236,0.92)';cx.fillRect(x0-8,y0-26,250,58);
+    cx.fillStyle='#1c2333';cx.font='700 12px system-ui,sans-serif';cx.textAlign='left';cx.fillText('Minutes per km',x0,y0-10);cx.font='600 11px system-ui,sans-serif';
+    if(SHAPE===3){const g=cx.createLinearGradient(x0,0,x0+230,0);HEAT.forEach((c,i)=>g.addColorStop(i/(HEAT.length-1),`rgb(${c})`));cx.fillStyle=g;cx.fillRect(x0,y0-2,230,10)}
+    else{for(let k=0;k<5;k++){const v=k/4;cx.strokeStyle='#1c2333';cx.lineWidth=sc*(1.2+11*v);cx.lineCap='butt';cx.beginPath();cx.moveTo(x0+k*48,y0+3);cx.lineTo(x0+k*48+34,y0+3);cx.stroke()}}
+    cx.fillStyle='#1c2333';cx.fillText(MPK0.toFixed(1)+' (quick)',x0,y0+24);cx.textAlign='right';cx.fillText(MPK1+'+ (slow)',x0+230,y0+24);cx.textAlign='left';cx.globalAlpha=1}}
 function arcTh(r){if(r<=1.0001)return 0;let lo=1e-6,hi=Math.PI-1e-9;for(let i=0;i<60;i++){const m=(lo+hi)/2;m/Math.sin(m)<r?lo=m:hi=m}return(lo+hi)/2}
 function drawWig(){const e=ease(M),b=b3();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#f7f4ec';cx.fillRect(0,0,W,H);ground(b,0,0);
   const sc=Math.max(0.7,Math.min(1.6,Math.sqrt(view.s)));
-  if(ARCS){for(const s of STR){if(!ON[s.l])continue;const A=S[s.a].p,B=S[s.b].p,len=s.c+e*(s.L-s.c),th=arcTh(len/s.c);
+  if(SHAPE>=2)drawCode(e,b,sc);
+  else if(ARCS){for(const s of STR){if(!ON[s.l])continue;const A=S[s.a].p,B=S[s.b].p,len=s.c+e*(s.L-s.c),th=arcTh(len/s.c);
     const tx=(B[0]-A[0])/s.c,ty=(B[1]-A[1])/s.c,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;let nx=-ty,ny=tx;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}
     cx.strokeStyle=COL[s.l];cx.lineWidth=WID[s.l]*sc*0.45;cx.beginPath();
     if(th<1e-4){const pa=p3(A[0],A[1],0,b,0,0),pb=p3(B[0],B[1],0,b,0,0);cx.moveTo(pa[0],pa[1]);cx.lineTo(pb[0],pb[1])}
@@ -319,15 +338,15 @@ $('straight').addEventListener('click',(e)=>{STRAIGHT=!STRAIGHT;e.target.classLi
 $('names').addEventListener('click',(e)=>{NAMES=!NAMES;e.target.classList.toggle('on',NAMES);draw()});
 $('mode').addEventListener('click',()=>{MODE=(MODE+1)%4;TMODE=MODE===1;WIG=MODE===2;S3=MODE===3;$('mode').textContent=['Diagram','Time map','Curves','3D straight'][MODE];
   if(WIG||S3){sel=[];view={s:1,x:0,y:0}}$('bends').style.display=S3?'':'none';$('ownz').style.display=S3?'':'none';$('shape').style.display=WIG?'':'none';
-  if(WIG)$('info').innerHTML=`<b>Every line as long as its time</b><br>Stations stay exactly where they really are. Each link gets a length set by its time (running time plus half the wait at each end); the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}, is just straight. Slower links have spare length, so they bow out into arcs (or wiggles): the bigger the bulge, the slower the link. Curves are allowed, so it all fits on a flat page.<br><span class="hint">Now: what if every line had to be straight? Press the button again.</span>`;
+  if(WIG)$('info').innerHTML=`<b>Every line as long as its time</b><br>Stations stay exactly where they really are. Each link gets a length set by its time (running time plus half the wait at each end); the fastest link, ${S[FAST.a].n} to ${S[FAST.b].n}, is just straight. Slower links have spare length, so they bow out into arcs (or wiggles): the bigger the bulge, the slower the link. Or keep them straight and show slowness by thickness or colour (the Time as button). Curves are allowed, so it all fits on a flat page.<br><span class="hint">Now: what if every line had to be straight? Press the button again.</span>`;
   else if(S3){fitHeights();info3D()}
   else if(TMODE){setOrigin(sel.length?sel[sel.length-1]:ORIG);sel=[ORIG];timeInfo(null)}else{sel=[];$('info').innerHTML='<b>Tap a station</b><br><span class="hint">Then tap another to see how far apart they really are.</span>'}
   fit();draw();if(M<0.5)$('play').click()});
 $('ownz').addEventListener('click',(e)=>{OWN=!OWN;e.target.classList.toggle('on',OWN);fitHeights();info3D();draw()});
-$('shape').addEventListener('click',(e)=>{ARCS=!ARCS;e.target.textContent=ARCS?'Shape: arcs':'Shape: wiggles';draw()});
+$('shape').addEventListener('click',(e)=>{SHAPE=(SHAPE+1)%4;ARCS=SHAPE===0;e.target.textContent='Time as: '+['arcs','wiggles','thickness','colour'][SHAPE];draw()});
 $('bends').addEventListener('click',(e)=>{BENDS=!BENDS;e.target.classList.toggle('on',BENDS);fitHeights();info3D();draw()});
 $('reset').addEventListener('click',()=>{view={s:1,x:0,y:0};CAM.yaw=-0.45;CAM.pitch=1.05;draw()});
 for(const l of ORDER){const lb=document.createElement('label');lb.innerHTML=`<i style="background:${COL[l]}"></i>${l}`;lb.addEventListener('click',()=>{ON[l]=!ON[l];lb.classList.toggle('off',!ON[l]);if(TMODE){setOrigin(ORIG);fit()}if(S3){fitHeights();info3D()}draw()});$('legend').appendChild(lb)}
 addEventListener('resize',resize);resize();
-window.__dbg={own:()=>$('ownz').click(),shape:()=>$('shape').click(),bends:()=>$('bends').click(),fit3:()=>FIT3,legend:(names)=>{for(const l of ORDER)ON[l]=names.includes(l);fitHeights();info3D();draw()},PAIR,STR,KS,FAST,CAM,journeyTimes,setOrigin,mode:()=>$('mode').click(),setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
+window.__dbg={shapeTo:(k)=>{while(SHAPE!==k)$('shape').click()},own:()=>$('ownz').click(),shape:()=>$('shape').click(),bends:()=>$('bends').click(),fit3:()=>FIT3,legend:(names)=>{for(const l of ORDER)ON[l]=names.includes(l);fitHeights();info3D();draw()},PAIR,STR,KS,FAST,CAM,journeyTimes,setOrigin,mode:()=>$('mode').click(),setM,pick,setLens:(k)=>{$('lens').value=k;$('lens').dispatchEvent(new Event('input'))},S,view:(v)=>{view=v;draw()},names:()=>$('names').click(),straight:()=>$('straight').click()};
 </script></body></html>
