@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Building the projective plane from a Möbius strip</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1a2c;color:#e8eefb;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+#top h1{margin:0;font-size:18px;color:#4fd1d9}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));width:min(660px,92vw);text-align:center;font-size:16px;line-height:1.45;min-height:3em}
+#cap b{color:#ffd166}#cap .o{color:#ffa45c;font-weight:700}#cap .g{color:#7be0a0;font-weight:700}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;background:rgba(11,26,44,.85);border:2px solid #4fd1d9;border-radius:99px;padding:6px 14px}
+#bar button{background:none;border:0;color:#4fd1d9;font:800 18px system-ui;cursor:pointer;min-width:28px}
+#bar input{width:min(360px,52vw);accent-color:#4fd1d9}
+#bar span{font:700 12px system-ui;color:#9fb3c8;white-space:nowrap}
+a.nav{position:fixed;top:calc(12px + env(safe-area-inset-top));color:#4fd1d9;font:700 13px system-ui;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a class="nav" style="left:12px" href="/projective-snake">← Projective Snake</a>
+<a class="nav" style="right:12px" href="/projective-morph">The twin-globe way →</a>
+<div id="top"><h1>A Möbius strip and a disc</h1></div>
+<div id="cap"></div>
+<div id="bar"><button id="pp" title="Play / pause">❚❚</button><input id="t" type="range" min="0" max="1000" value="0"><span id="st">1 / 4</span><button id="rs" title="Start again">↺</button></div>
+<script>
+/* The projective plane = a Möbius strip with a disc sewn onto its one edge.
+   Start from the disc map (opposite rim points glued). Cut it at radius A into a middle disc and an outer ring.
+   RING -> MÖBIUS STRIP: a ring point at distance rho from the rim (0 at the rim, 1 at the inner edge) and angle phi goes to
+     M(2 phi, rho), the Möbius strip point at 2 phi along it and rho across. Opposite rim points (phi, phi+pi) land on the same
+     spot of the strip's middle line, exactly the gluing; the ring's inner edge becomes the strip's single edge.
+   MÖBIUS + DISC -> CROSS-CAP: every point goes to f(q), where q is its point on the top half of the globe (angle r*90deg from the
+     pole, as in the disc map) and f(x,y,z) = (yz, 2xy, x^2 - y^2). f(q) = f(-q), so opposite points land on the same spot:
+     a picture of the projective plane in 3D, which has to pass through itself.
+   GLOBE: the same two pieces drawn twice: caps = two copies of the disc, equator belt = two copies of the strip. */
+const cv=document.getElementById('c'),cx=cv.getContext('2d');let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',resize);resize();
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=(x)=>{x=clamp(x,0,1);return x*x*(3-2*x)},seg=(T,a,b)=>ease((T-a)/(b-a)),mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
+const A=0.5,FS=1.25; // where the disc map is cut; size of the flat disc
+const flat=(r,phi)=>[FS*r*Math.cos(phi),FS*r*Math.sin(phi),0];
+const MR=0.95,MW=0.55;const mob=(s,t)=>{const c=Math.cos(s/2),w=MW*t;return[(MR+w*c)*Math.cos(s),(MR+w*c)*Math.sin(s),w*Math.sin(s/2)]};
+const hemi=(r,phi)=>{const th=r*Math.PI/2;return[Math.sin(th)*Math.cos(phi),Math.sin(th)*Math.sin(phi),Math.cos(th)]};
+const XS=1.35;const xcap=(r,phi)=>{const [x,y,z]=hemi(r,phi);return[XS*y*z,XS*2*x*y*0.5,XS*(x*x-y*y)*0.9]};
+// positions through the story; T in 0..1
+function ringPos(r,phi,T){const rho=(1-r)/(1-A);let p=flat(r,phi);p=mix(p,mob(2*phi,rho),seg(T,0.2,0.46));return mix(p,xcap(r,phi),seg(T,0.52,0.76))}
+function discPos(r,phi,T){let p=flat(r,phi);const up=seg(T,0.06,0.18),down=seg(T,0.52,0.76);p=[p[0]*(1-0.25*up),p[1]*(1-0.25*up),p[2]+1.25*up];return mix(p,xcap(r,phi),down)}
+let yaw=0.5,pitch=1.4,drag=null,userCam=false;
+function cam(p,ox,sc){const cy=Math.cos(yaw),sy=Math.sin(yaw),x=p[0]*cy-p[1]*sy,y=p[0]*sy+p[1]*cy,z=p[2],cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const Y=y*sp+z*cp,Z=-y*cp+z*sp;return[ox+x*sc,H*0.45-Y*sc,Z]}
+const L=(()=>{const v=[0.3,-0.5,0.8],l=Math.hypot(...v);return v.map((x)=>x/l)})();
+function quads(map,r0,r1,nr,nphi,col,items,ox,sc,alpha){const P=[];for(let i=0;i<=nr;i++){const row=[];for(let j=0;j<=nphi;j++)row.push(map(r0+(r1-r0)*i/nr,TAU*j/nphi));P.push(row)}
+  for(let i=0;i<nr;i++)for(let j=0;j<nphi;j++){const a=P[i][j],b=P[i+1][j],c=P[i+1][j+1],d=P[i][j+1];const u=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],v=[d[0]-b[0],d[1]-b[1],d[2]-b[2]];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],nl=Math.hypot(...n)||1,lit=0.4+0.6*Math.abs((n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/nl);
+    const s=[a,b,c,d].map((p)=>cam(p,ox,sc));items.push({z:(s[0][2]+s[1][2]+s[2][2]+s[3][2])/4,s,col:`rgba(${Math.round(col[0]*lit)},${Math.round(col[1]*lit)},${Math.round(col[2]*lit)},${alpha})`})}}
+const ORANGE=[255,164,92],GREEN=[123,224,160];
+const PAIRS=[['#ffd166',0.3],['#ff7eb6',0.3+TAU/3],['#4fd1d9',0.3+2*TAU/3]];
+const CAPS=[`<b>The disc map.</b> Cut it into a <span class="g">middle disc</span> and an <span class="o">outer ring</span>. The ring's outer edge is the rim, where opposite points are glued (matching dots).`,
+ `<b>Glue the rim to itself</b>, each point to its opposite: the <span class="o">ring</span> curls up into a <b>Möbius strip</b>. The matching dots meet on its middle line, and its single edge is the ring's old inner edge.`,
+ `<b>Sew the <span class="g">disc</span> onto the strip's one edge.</b> In 3D that's impossible without passing through itself: this is a <b>cross-cap</b>, a picture of the projective plane.`,
+ `<b>On the globe everything appears twice:</b> the two <span class="g">polar caps</span> are copies of the disc, and the <span class="o">belt</span> round the middle is a doubled Möbius strip. Glue opposite points and you're back to one disc and one strip.`];
+let T=0,play=true,last=performance.now();const DUR=22;
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(play&&!drag){T=Math.min(1,T+dt/DUR);document.getElementById('t').value=Math.round(T*1000);if(T>=1){play=false;document.getElementById('pp').textContent='▶'}}
+  const st=T<0.2?0:T<0.5?1:T<0.8?2:3;document.getElementById('st').textContent=(st+1)+' / 4';document.getElementById('cap').innerHTML=CAPS[st];
+  if(!userCam){pitch=1.4-0.85*seg(T,0.12,0.35);yaw=0.5+0.9*seg(T,0.2,0.5)+(TAU-1.2)*seg(T,0.55,0.8)+(T>0.85?(T-0.85)*3:0)}
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  const g=seg(T,0.82,0.95),sc=Math.min(W*(1-0.45*g),H)*0.26*(1-0.25*g),ox=W/2-W*0.22*g;
+  const items=[];quads((r,phi)=>ringPos(r,phi,T),A,1,6,96,ORANGE,items,ox,sc,0.8);quads((r,phi)=>discPos(r,phi,T),0,A,5,96,GREEN,items,ox,sc,0.85);
+  // the globe, on the right at the end
+  if(g>0){const gs=Math.min(W*0.5,H)*0.22,gx=W/2+W*0.24,S=(th,phi)=>[Math.sin(th)*Math.cos(phi),Math.sin(th)*Math.sin(phi),Math.cos(th)];
+    quads((r,phi)=>S(r*Math.PI/2*A/A*0.5,phi),0,1,4,48,GREEN,items,gx,gs,0.85*g);
+    quads((r,phi)=>S(Math.PI-r*Math.PI/4,phi),0,1,4,48,GREEN,items,gx,gs,0.85*g);
+    quads((r,phi)=>S(Math.PI/4+r*Math.PI/2,phi),0,1,6,48,ORANGE,items,gx,gs,0.8*g)}
+  items.sort((a,b)=>a.z-b.z);for(const it of items){const s=it.s;cx.beginPath();cx.moveTo(s[0][0],s[0][1]);for(let k=1;k<4;k++)cx.lineTo(s[k][0],s[k][1]);cx.closePath();cx.fillStyle=it.col;cx.fill();cx.strokeStyle='rgba(255,255,255,0.08)';cx.lineWidth=0.6;cx.stroke()}
+  // matching rim dots: opposite points of the rim, which meet once the strip is glued
+  const dots=seg(T,0,0.05)*(1-seg(T,0.5,0.56));if(dots>0)PAIRS.forEach(([c,phi])=>{for(const o of[0,Math.PI]){const p=cam(ringPos(1,phi+o,T),ox,sc);cx.globalAlpha=dots;cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],6,0,TAU);cx.fill();cx.strokeStyle='#0b1a2c';cx.lineWidth=1.5;cx.stroke()}});cx.globalAlpha=1;
+  // the strip's single edge (the ring's inner edge), highlighted while it's a strip
+  const ed=seg(T,0.38,0.46)*(1-seg(T,0.6,0.7));if(ed>0){cx.globalAlpha=ed;cx.strokeStyle='#ffffff';cx.lineWidth=2.5;cx.setLineDash([6,5]);cx.beginPath();for(let j=0;j<=192;j++){const p=cam(ringPos(A,TAU*j/192,T),ox,sc);j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}cx.stroke();cx.setLineDash([]);
+    const p=cam(ringPos(A,0.8,T),ox,sc);cx.font='700 13px system-ui';cx.fillStyle='#fff';cx.fillText('one edge',p[0]+8,p[1]-8);cx.globalAlpha=1}
+  // where the cross-cap passes through itself: the points (x,0,z) and (x,0,-z) of the globe land on the same spot, a line up the middle
+  const sl=seg(T,0.7,0.78);if(sl>0){const a=cam([0,0,0],ox,sc),b=cam([0,0,XS*0.9],ox,sc);cx.globalAlpha=sl;cx.strokeStyle='#ff4d6d';cx.lineWidth=3;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+    if(g<0.3){cx.font='700 13px system-ui';cx.fillStyle='#ff8fa3';cx.textAlign='left';cx.fillText('← passes through itself here',(a[0]+b[0])/2+sc*0.25,(a[1]+b[1])/2)}cx.globalAlpha=1}
+  if(g>0.3){cx.globalAlpha=g;cx.font='700 13px system-ui';cx.textAlign='center';cx.fillStyle='#9fb3c8';cx.fillText('projective plane (cross-cap)',ox,H*0.45+sc*1.55);cx.fillText('globe: every place twice',W/2+W*0.24,H*0.45+Math.min(W*0.5,H)*0.22*1.4);cx.globalAlpha=1;cx.textAlign='left'}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const pp=document.getElementById('pp');pp.onclick=()=>{if(T>=1)T=0;play=!play;pp.textContent=play?'❚❚':'▶'};
+document.getElementById('rs').onclick=()=>{T=0;play=true;userCam=false;pp.textContent='❚❚'};
+document.getElementById('t').oninput=(e)=>{T=e.target.value/1000;play=false;pp.textContent='▶'};
+cv.addEventListener('pointerdown',(e)=>{userCam=true;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',(e)=>{if(!drag)return;yaw-=(e.clientX-drag.x)*0.008;pitch=clamp(pitch+(e.clientY-drag.y)*0.006,0.05,1.55);drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',()=>{drag=null});
+addEventListener('keydown',(e)=>{if(e.key===' '){e.preventDefault();pp.onclick()}});
+window.__dbg={set:(x)=>{T=x;play=false}};
+</script>
+</body>
+</html>
