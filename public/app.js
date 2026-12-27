@@ -555,8 +555,9 @@ const YEARS = [
         { href: '/antiauto', title: ['Anti- y auto-', 'Anti- and auto-'], blurb: ['14 palabras: juegos de ortografía.', '14 words: spelling games.'] }] },
     { id: 'lengua3', title: ['Lengua', 'Spanish language'], blurb: ['Ortografía: los acentos', 'Spelling: accents'], icon: 'Ñ',
       units: [{ href: '/acentos?n=3prim', title: ['Los acentos', 'Accents'], blurb: ['Sílaba tónica, agudas, llanas, esdrújulas y la tilde.', 'Stressed syllable, agudas, llanas, esdrújulas and the tilde.'] }] },
-    { id: 'math3', title: ['Matemáticas', 'Maths'], blurb: ['Un reto cada día', 'A challenge every day'], icon: '+×',
-      units: [{ href: '/maths-day', title: ['Reto de mates del día', 'Maths question of the day'], blurb: ['Una pregunta nueva cada día, con calendario.', 'A new question every day, with a calendar.'] }] },
+    { id: 'math3', title: ['Matemáticas', 'Maths'], blurb: ['Tablas y un reto cada día', 'Times tables and a challenge every day'], icon: '+×',
+      units: [{ href: '/tables', title: ['Las tablas de multiplicar', 'Times tables'], blurb: ['Práctica adaptable, juegos, ronda de 60 segundos y hojas para imprimir (hasta el 12).', 'Adaptive practice, games, a 60-second round and printable sheets (up to 12).'] },
+        { href: '/maths-day', title: ['Reto de mates del día', 'Maths question of the day'], blurb: ['Una pregunta nueva cada día, con calendario.', 'A new question every day, with a calendar.'] }] },
     { id: 'pe', title: ['Educación Física', 'Physical Education'], blurb: ['El cuerpo humano', 'The human body'], icon: 'EF',
       units: [{ href: '/huesos', title: ['Los huesos', 'The bones'], blurb: ['14 huesos del esqueleto: arrastrar, encontrar y escribir.', '14 skeleton bones: drag, find and spell.'] }] }] },
   { id: '5prim', title: ['5º Primaria', '5th Primary'], subjects: [
