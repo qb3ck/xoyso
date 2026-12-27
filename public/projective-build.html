@@ -57,7 +57,7 @@ function quads(map,r0,r1,nr,nphi,col,items,ox,sc,alpha){const P=[];for(let i=0;i
 const ORANGE=[255,164,92],GREEN=[123,224,160];
 const PAIRS=[['#ffd166',0.3],['#ff7eb6',0.3+TAU/3],['#4fd1d9',0.3+2*TAU/3]];
 const CAPS=[`<b>The disc map.</b> Cut it into a <span class="g">middle disc</span> and an <span class="o">outer ring</span>. The ring's outer edge is the rim, where opposite points are glued (matching dots).`,
- `<b>Glue the rim to itself</b>, each point to its opposite: the <span class="o">ring</span> curls up into a <b>Möbius strip</b>. The matching rim dots meet on its middle line; the two dashed spokes join into one line across the strip; 1 and 4 end up on opposite sides of the same spot. Its single edge is the ring's old inner edge.`,
+ `<b>Glue the rim to itself</b>, each point to its opposite: the <span class="o">ring</span> curls up into a <b>Möbius strip</b>. The matching rim dots meet on its middle line, and its single edge is the ring's old inner edge. The dotted threads show where each point of the <span class="g">disc's</span> edge will be sewn: once round the disc is twice round the strip.`,
  `<b>Sew the <span class="g">disc</span> onto the strip's one edge.</b> In 3D that's impossible without passing through itself: this is a <b>cross-cap</b>, a picture of the projective plane.`,
  `<b>On the globe everything appears twice:</b> the two <span class="g">polar caps</span> are copies of the disc, and the <span class="o">belt</span> round the middle is a doubled Möbius strip. Glue opposite points and you're back to one disc and one strip.`];
 let T=0,play=true,last=performance.now();const DUR=22;
@@ -73,14 +73,12 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(play&&!d
     quads((r,phi)=>S(Math.PI-r*Math.PI/4,phi),0,1,4,48,GREEN,items,gx,gs,0.85*g);
     quads((r,phi)=>S(Math.PI/4+r*Math.PI/2,phi),0,1,6,48,ORANGE,items,gx,gs,0.8*g)}
   items.sort((a,b)=>a.z-b.z);for(const it of items){const s=it.s;cx.beginPath();cx.moveTo(s[0][0],s[0][1]);for(let k=1;k<4;k++)cx.lineTo(s[k][0],s[k][1]);cx.closePath();cx.fillStyle=it.col;cx.fill();cx.strokeStyle='rgba(255,255,255,0.08)';cx.lineWidth=0.6;cx.stroke()}
-  // points to follow: six numbered dots half-way across the ring (1 and 4, 2 and 5, 3 and 6 start on opposite sides and end up
-  // on opposite sides of the same cross-section of the strip), two spokes from the rim to the inner edge on opposite sides
-  // (glued at the rim, they join into one line straight across the strip), and three lettered dots on the disc
-  const fol=1-seg(T,0.8,0.86);if(fol>0){cx.globalAlpha=fol;
-    for(const [ph,col] of [[0.0,'#ffffff'],[Math.PI,'#ffffff']]){cx.strokeStyle=col;cx.lineWidth=2.5;cx.setLineDash([4,4]);cx.beginPath();for(let k=0;k<=24;k++){const p=cam(ringPos(1-k/24*(1-A),ph,T),ox,sc);k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}cx.stroke();cx.setLineDash([])}
-    const lab=(p,txt,fill,ink)=>{cx.fillStyle=fill;cx.beginPath();cx.arc(p[0],p[1],10,0,TAU);cx.fill();cx.strokeStyle='#0b1a2c';cx.lineWidth=2;cx.stroke();cx.fillStyle=ink;cx.font='800 11px system-ui';cx.textAlign='center';cx.fillText(txt,p[0],p[1]+4);cx.textAlign='left'};
-    const NC=['#ff7eb6','#ffd166','#4fd1d9'];for(let k=0;k<6;k++){const ph=0.5+k*Math.PI/3,p=cam(ringPos((1+A)/2,ph,T),ox,sc);lab(p,String(k+1),NC[k%3],'#0b1a2c')}
-    [['A',0.25,1.2],['B',0.4,3.4],['C',0.15,5.2]].forEach(([t,r,ph])=>lab(cam(discPos(r*A/0.5,ph,T),ox,sc),t,'#e8eefb','#0b1a2c'));cx.globalAlpha=1}
+  // sewing threads: dotted lines from points on the disc's edge to the matching points on the hoop's edge (the ring's inner
+  // edge, which becomes the Möbius strip's one edge). Coloured round the rainbow: once round the disc's edge is twice round
+  // the strip. When the disc is sewn on the threads shrink to nothing.
+  const th=seg(T,0.08,0.16)*(1-seg(T,0.7,0.76));if(th>0){for(let k=0;k<16;k++){const ph=k*TAU/16,a=cam(discPos(A,ph,T),ox,sc),b=cam(ringPos(A,ph,T),ox,sc),col=`hsl(${k*360/16} 85% 65%)`;
+    cx.globalAlpha=th;cx.strokeStyle=col;cx.lineWidth=2;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+    for(const p of [a,b]){cx.fillStyle=col;cx.beginPath();cx.arc(p[0],p[1],3.5,0,TAU);cx.fill()}}cx.globalAlpha=1}
   // matching rim dots: opposite points of the rim, which meet once the strip is glued
   const dots=seg(T,0,0.05)*(1-seg(T,0.5,0.56));if(dots>0)PAIRS.forEach(([c,phi])=>{for(const o of[0,Math.PI]){const p=cam(ringPos(1,phi+o,T),ox,sc);cx.globalAlpha=dots;cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],6,0,TAU);cx.fill();cx.strokeStyle='#0b1a2c';cx.lineWidth=1.5;cx.stroke()}});cx.globalAlpha=1;
   // the strip's single edge (the ring's inner edge), highlighted while it's a strip
