@@ -105,7 +105,7 @@ figcaption{font-size:.9rem;color:var(--muted)}
 .wallw .nm{position:absolute;left:8px;top:8px;font-weight:800;font-size:.85rem;background:rgba(255,255,255,.85);padding:1px 10px;border-radius:99px;z-index:3;color:#13233f}
 .ind{position:absolute;left:50%;transform:translateX(-50%);background:rgba(19,35,63,.88);color:#fff;font-weight:800;font-size:.85rem;padding:3px 12px;border-radius:99px;z-index:3}.ind:empty{display:none}.ind.top{top:38px}.ind.bot{bottom:8px}
 .hd{cursor:pointer}.hd:hover path:nth-child(2){filter:brightness(1.12)}.hd.okh path:nth-child(2){stroke:#2ecc71;stroke-width:6}.hd.noh path:nth-child(2){stroke:#e74c3c;stroke-width:6}
-.clm.slip{animation:slip2 .55s}@keyframes slip2{25%{filter:brightness(.8)}}
+.clm{pointer-events:none}.clm.slip{animation:slip2 .55s}@keyframes slip2{25%{filter:brightness(.8)}}
 .hd:focus{outline:none}
 #sheet{display:none}
 @media print{body>#app{display:none}#sheet{display:block;color:#000;font:14pt/1.9 'Nunito',sans-serif}#sheet h1{font-size:20pt}#sheet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}#sheet .pb{break-before:page}body{background:#fff;padding:0}}
@@ -361,7 +361,7 @@ function wallSVG(k,shirt,ghost){const N=CL.N;const top=-N*LV-110;
   <rect x="0" y="${top-200}" width="400" height="${-top+200+140}" fill="url(#pn${k})"/>
   <rect x="0" y="${top-200}" width="400" height="${200+120}" fill="#3a4658"/><text x="200" y="${top+30}" text-anchor="middle" font-size="40" font-weight="700" fill="#f5c542">★ TOP ★</text>
   <rect x="0" y="102" width="400" height="400" fill="#2f5d8a"/><rect x="0" y="102" width="400" height="10" fill="#4f86bd"/>
-  <g id="hl${k}"></g>${climberSVG(shirt,'cm'+k,ghost)}${ghost?climberSVG('#2f8fd8','gh1',true).replace(/class="clm"/,'class="clm"'):''}
+  ${ghost?climberSVG('#2f8fd8','gh1',true):''}<g id="hl${k}"></g>${climberSVG(shirt,'cm'+k,false)}
  </g></svg>`}
 function climbStart(N){climbStop();const wide=matchMedia('(min-width:700px)').matches;
   const w=[];let tot=0;for(let i=0;i<N;i++){const x=.35+Math.random()*1.5+(Math.random()<.2?1.5:0);w.push(x);tot+=x}
