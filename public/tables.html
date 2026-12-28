@@ -599,9 +599,9 @@ function calm2(kind){climbStop();ASK=null;GSEL=GSEL||[SEL[0]||2];
 /* treasure map */
 const MAPP=[[14,104],[30,98],[46,101],[62,95],[78,86],[84,72],[70,62],[50,65],[32,58],[24,44],[38,32],[56,26],[74,15]];
 const MAPT=[
- {id:'pirate',n:'Pirate island',start:'⛵',sea:'#8fd0ec',land:'#f3dfa2',end:'💰',it:['🌴','🪨','🛖','🦜','🌺','🐚','🌉','🦀','⛰️','🌋','🏴‍☠️']},
- {id:'jungle',n:'Jungle',start:'🛶',sea:'#7fc8c0',land:'#8cc66b',end:'🏺',it:['🌴','🐒','🦜','🌺','🐍','🦎','🛖','🌿','🐘','🦋','🗿']},
- {id:'snow',n:'Snowy mountain',start:'🛷',sea:'#b9d7ef',land:'#f4f9ff',end:'🎁',it:['🌲','⛄','🐧','🦭','⛺','🏔️','🧊','🦌','❄️','🐻‍❄️','🎿']}];
+ {id:'pirate',n:'Pirate island',start:'⛵',sea:'#8fd0ec',land:'#f3dfa2',end:'💰',it:['🌴','🗻','⛺','🦜','🌺','🐚','🌉','🦀','⛰️','🌋','🏴']},
+ {id:'jungle',n:'Jungle',start:'🛶',sea:'#7fc8c0',land:'#8cc66b',end:'🏺',it:['🌴','🐒','🦜','🌺','🐍','🦎','⛺','🌿','🐘','🦋','🗿']},
+ {id:'snow',n:'Snowy mountain',start:'🎿',sea:'#b9d7ef',land:'#f4f9ff',end:'🎁',it:['🌲','⛄','🐧','🐳','⛺','🏔️','🏂','🦌','❄️','🐻','🎿']}];
 let MP=null;
 function mapStart(i){const m=MAPT[i],sv=store.get('tables.map',{});MP={m,pos:Math.min(12,sv[m.id]||0)};mapDraw()}
 function mapDraw(){const {m,pos}=MP,done=pos>=12,P=MAPP,pl=a=>a.map(q=>q.join(',')).join(' ');
@@ -620,7 +620,7 @@ function mapDraw(){const {m,pos}=MP,done=pos>=12,P=MAPP,pl=a=>a.map(q=>q.join(',
   const go=()=>ask($('#abx'),askQ(),CH,ok=>{if(ok){MP.pos++;mapSave();ASK=null;mapDraw()}else go()});go()}
 function mapSave(){const s=store.get('tables.map',{});s[MP.m.id]=MP.pos;store.set('tables.map',s)}
 /* garden and town */
-const GSET=[['🌷','🌻','🌼','🌸','🌹','🌳','🌲','🍄','🦋','🐝','🐞','🐇','🐿️','🐦','🪴','🥕'],['🏠','🏡','🏫','⛪','🏪','🌉','🚗','🚌','🛝','⛲','🚦','🌈'],['🏰','🎡','🎠','🦄','🐉','🛸','🎈','🌋']];
+const GSET=[['🌷','🌻','🌼','🌸','🌹','🌳','🌲','🍄','🦋','🐝','🐞','🐇','🐿️','🐦','🌱','🥕'],['🏠','🏡','🏫','⛪','🏪','🌉','🚗','🚌','🎪','⛲','🚦','🌈'],['🏰','🎡','🎠','🦄','🐉','🚀','🎈','🌋']];
 let GD=null;
 function gardenStart(){GD={g:store.get('tables.garden',{items:[]}),stage:'q',pick:null,opts:null};gardenDraw()}
 function gardenSave(){store.set('tables.garden',GD.g)}
