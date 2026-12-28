@@ -88,7 +88,7 @@ figcaption{font-size:.9rem;color:var(--muted)}
 .arr{display:grid;gap:3px;justify-content:center}.arr i{width:15px;height:15px;border-radius:50%;background:var(--hi);display:block}.arr i.alt{background:var(--warm)}
 .trick{background:var(--hi-soft);border:2px solid var(--hi);border-radius:14px;padding:10px 14px}
 .lane{position:relative;height:46px;border-radius:12px;background:var(--bg);border:2px solid var(--line);margin:6px 0}
-.lane span{position:absolute;top:2px;font-size:1.9rem;line-height:1;transition:left .35s ease}.lane .fin{position:absolute;right:6px;top:6px;font-size:1.4rem}
+.lane span{position:absolute;top:2px;transform:scaleX(-1);font-size:1.9rem;line-height:1;transition:left .35s ease}.lane .fin{position:absolute;right:6px;top:6px;font-size:1.4rem}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.stat div{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-family:var(--display);font-size:1.7rem}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;max-width:480px;margin:0 auto;width:100%}.choices .opt{min-height:72px;font-size:1.7rem;text-align:center}
 .larr{display:grid;gap:5px;justify-content:center;margin:6px auto}.lr{display:flex;gap:5px;justify-content:center;transition:opacity .4s}
@@ -113,7 +113,7 @@ figcaption{font-size:.9rem;color:var(--muted)}
 @keyframes pls{50%{r:3.8}}@media(prefers-reduced-motion:reduce){.dotsvg .dt.on{animation:none}}
 .mos{display:grid;gap:3px;max-width:460px;margin:0 auto;width:100%}.mos button{aspect-ratio:1;border:0;border-radius:6px;background:var(--line);color:var(--muted);font-family:var(--display);font-size:1rem;padding:0}
 .mos button.bg{background:#e8f0f8;cursor:default}.mos button.sel{outline:3px solid var(--ink);outline-offset:1px}.mos button.fill{animation:pop .35s}.mos.peek button:not(.fill):not(.bg){opacity:.9}
-@keyframes pop{50%{transform:scale(1.18)}}
+@keyframes glw{from{filter:brightness(2.2)}to{filter:none}}.dotsvg .glow{animation:glw .8s}@keyframes pop{50%{transform:scale(1.18)}}
 .picc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 #sheet{display:none}
 @media print{body>#app{display:none}#sheet{display:block;color:#000;font:14pt/1.9 'Nunito',sans-serif}#sheet h1{font-size:20pt}#sheet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}#sheet .pb{break-before:page}body{background:#fff;padding:0}}
@@ -215,7 +215,7 @@ function home(){RUN=null;LS=null;PLAN=null;ASK=null;climbStop();clearInterval(wi
   <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>An interactive lesson for each table: watch the trick with dots, then try it yourself.</p></button>
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
   <button class="act" data-m="dots"><span class="ic">•–•</span><h3>Join the dots</h3><p>No timer. Answer each question to draw the next line and reveal a picture.</p></button>
-  <button class="act" data-m="mosaic"><span class="ic">▦</span><h3>Colour mosaic</h3><p>No timer. Answer a question to colour in a square. What is the mystery picture?</p></button>
+  <button class="act" data-m="mosaic"><span class="ic">▦</span><h3>Stained glass</h3><p>No timer. Light up the panes of a church window. Some need an answer, some are free.</p></button>
   <button class="act" data-m="climb"><span class="ic">🧗</span><h3>Climbing wall</h3><p>Pick the right hold to climb. A wrong hold and you slip down a step! Beat the climber behind you.${BEST.climb?` <b class="best good">Wins: ${BEST.climb}</b>`:''}</p></button>
   <button class="act" data-m="race"><span class="ic">🐇</span><h3>Race the tortoise</h3><p>Answer 15 questions before the tortoise gets to the finish!${BEST.race?` <b class="best good">Wins: ${BEST.race}</b>`:''}</p></button>
   <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, a few seconds each (it adjusts to your speed).${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
@@ -506,19 +506,36 @@ const DPIC=[
  {id:'fish',n:'Fish',e:'🐟',fill:'#5bb3e8',pts:dens([[10,50],[25,33],[45,25],[65,30],[78,45],[92,26],[92,74],[78,55],[65,70],[45,75],[25,67]],28),deco:'<circle cx="28" cy="45" r="5" fill="#fff"/><circle cx="27" cy="45" r="2.4" fill="#222"/><path d="M20 58q6 4 12 0" stroke="#2f6b94" stroke-width="2" fill="none"/>'},
  {id:'rocket',n:'Rocket',e:'🚀',fill:'#d5dce8',pts:dens([[50,5],[63,20],[67,45],[67,68],[82,86],[82,95],[66,88],[58,95],[50,88],[42,95],[34,88],[18,95],[18,86],[33,68],[33,45],[37,20]],40),deco:'<circle cx="50" cy="42" r="8" fill="#7cc6f2" stroke="#4a6fa5" stroke-width="2"/><path d="M42 90q8 12 16 0z" fill="#ff8a3d"/>'},
  {id:'cat',n:'Cat',e:'🐱',fill:'#f0a04b',pts:dens([[20,15],[35,32],[65,32],[80,15],[88,55],[80,80],[50,92],[20,80],[12,55]],26),deco:'<circle cx="36" cy="52" r="4" fill="#222"/><circle cx="64" cy="52" r="4" fill="#222"/><path d="M46 62l4 4 4-4z" fill="#e0575f"/><path d="M50 66q-5 6-10 3M50 66q5 6 10 3" stroke="#222" stroke-width="1.5" fill="none"/><path d="M22 62l-14-3M22 66l-14 4M78 62l14-3M78 66l14 4" stroke="#222" stroke-width="1.2"/>'}];
-const MPAL={R:'#e0575f',B:'#2f8fd8',Y:'#f5c542',G:'#33a06a',K:'#222',W:'#ffffff',P:'#e86bb0',D:'#8a5a2b',O:'#ff8a3d',p:'#ffc2d6',g:'#9aa8bd',S:'#7cc6f2'};
+const PO=(cx,cy,r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+function sec(cx,cy,r0,r1,a0,a1){const n=Math.max(2,Math.ceil((a1-a0)/12)),o=[];for(let i=0;i<=n;i++)o.push(PO(cx,cy,r1,a0+(a1-a0)*i/n));if(r0>0)for(let i=n;i>=0;i--)o.push(PO(cx,cy,r0,a0+(a1-a0)*i/n));else if(a1-a0<360)o.push([cx,cy]);return o}
+function lens(x0,y0,x1,y1,w){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,u=[],d=[];for(let i=0;i<=8;i++){const t=i/8,k=w*Math.sin(Math.PI*t);u.push([x0+dx*t+nx*k,y0+dy*t+ny*k]);d.push([x0+dx*t-nx*k,y0+dy*t-ny*k])}return u.concat(d.reverse())}
+function mkWin(id,n,e,k,clip,panes){panes.forEach((q,i)=>q.q=Math.floor((i+1)*k/panes.length)>Math.floor(i*k/panes.length));return{id,n,e,k,clip,panes}}
 const MPIC=[
- {id:'heart',n:'Heart',e:'❤️',g:['..........','.RR....RR.','RRpR..RRRR','RRRRRRRRRR','RRRRRRRRRR','.RRRRRRRR.','..RRRRRR..','...RRRR...','....RR....','..........']},
- {id:'smile',n:'Smiley',e:'😀',g:['...YYYY...','..YYYYYY..','.YYYYYYYY.','.YBYYYYBY.','YYBYYYYBYY','YYYYYYYYYY','YYKYYYYKYY','.YYKKKKYY.','..YYYYYY..','...YYYY...']},
- {id:'house',n:'House',e:'🏠',g:['.....R....','....RRR...','...RRRRR..','..RRRRRRR.','.RRRRRRRRR','..YYYYYYY.','..YSYYYSY.','..YSYYYSY.','..YYYDYYY.','GGGGGGGGGG']},
- {id:'fish',n:'Fish',e:'🐟',g:['..........','....BBB...','..BBBBBB.B','.BBWKBBBBB','BBBBBBBBBB','.BBBBBBBBB','..BBBBBB.B','...BBB....','..........','..........']},
- {id:'flower',n:'Flower',e:'🌸',g:['...P..P...','..PPPPPP..','..PPYYPP..','..PPYYPP..','..PPPPPP..','...P.G.P..','.....G....','..GG.G.GG.','...GGGGG..','.....G....']},
- {id:'rocket',n:'Rocket',e:'🚀',g:['....gg....','...gggg...','...gSSg...','...gSSg...','...gggg...','..RgggRR..','..R.gg.R..','....OO....','...OOOO...','....OO....']}];
-const MCOUNT=p=>p.g.join('').replace(/\./g,'').length;
+ mkWin('rose','Rose window','🌹',13,'M0 0H100V100H0Z',(()=>{const P=[],c=50,A=['#d8343f','#2f8fd8'],B=['#3aa66a','#f08a24'],C=['#7a4fb8','#e86bb0'];
+  P.push({p:sec(c,c,0,10,0,360),c:'#f5c542'});
+  for(let i=0;i<8;i++)P.push({p:sec(c,c,10,24,-90+45*i,-45+45*i),c:A[i%2]});
+  for(let i=0;i<8;i++)P.push({p:sec(c,c,24,38,-90+45*i-22.5,-90+45*i+22.5),c:B[i%2]});
+  for(let i=0;i<8;i++)P.push({p:sec(c,c,38,50,-90+45*i,-45+45*i),c:C[i%2]});
+  [[[0,0],[50,0],-90,-180,[0,50]],[[100,0],[100,50],0,-90,[50,0]],[[100,100],[50,100],90,0,[100,50]],[[0,100],[0,50],180,90,[50,100]]].forEach((q,i)=>{const pts=[q[0],q[1]],n=8;for(let j=0;j<=n;j++)pts.push(PO(50,50,50,q[2]+(q[3]-q[2])*j/n));pts.push(q[4]);P.push({p:[q[0]].concat(Array.from({length:9},(_,j)=>PO(50,50,50,q[2]+(q[3]-q[2])*j/8))),c:i%2?'#f5c542':'#2aa9a0'})});
+  return P})()),
+ mkWin('sunrise','Sunrise window','🌅',13,'M8 98V50A42 42 0 0 1 92 50V98Z',(()=>{const P=[],x=50,y=62,A=['#ff9a3d','#ffd23d'],B=['#ffc9a0','#ffb3c1'],C=['#6fb7e9','#4a8fd6'];
+  P.push({p:sec(x,y,0,11,0,360),c:'#ff5a3d'});
+  for(let i=0;i<8;i++)P.push({p:sec(x,y,11,24,-90+45*i,-45+45*i),c:A[i%2]});
+  for(let i=0;i<8;i++)P.push({p:sec(x,y,24,46,-90+45*i,-45+45*i),c:B[i%2]});
+  for(let i=0;i<8;i++)P.push({p:sec(x,y,46,100,-90+45*i,-45+45*i),c:C[i%2]});
+  P.push({p:[[8,99],[8,78],[22,70],[38,78],[52,90],[52,99]],c:'#2f8a4f'},{p:[[52,99],[52,90],[68,76],[92,72],[92,99]],c:'#4aa860'},{p:[[30,99],[44,86],[64,86],[78,99]],c:'#1f6b3d'});
+  return P})()),
+ mkWin('flower','Flower window','🌸',12,'M2 2H98V98H2Z',(()=>{const P=[],c=50,A=['#bfe6f7','#fbe6a2'],B=['#8fd0ec','#f9cf6a'];
+  for(let i=0;i<8;i++)P.push({p:sec(c,c,9,36,-90+45*i,-45+45*i),c:A[i%2]});
+  for(let i=0;i<8;i++)P.push({p:sec(c,c,36,75,-90+45*i,-45+45*i),c:B[i%2]});
+  for(let i=0;i<8;i++){const a=-67.5+45*i,s=PO(c,c,9,a),e=PO(c,c,38,a);P.push({p:lens(s[0],s[1],e[0],e[1],7),c:i%2?'#b05fd0':'#e86bb0'})}
+  P.push({p:sec(c,c,0,9,0,360),c:'#f5c542'});
+  [[4,4,24,24],[96,4,76,24],[96,96,76,76],[4,96,24,76]].forEach(l=>P.push({p:lens(...l,6),c:'#2f9a55'}));
+  return P})())];
 function calmSetup(kind){climbStop();ASK=null;const pics=kind==='dots'?DPIC:MPIC;const ms=[[0,'Type the answer'],[2,'2 choices'],[3,'3 choices'],[4,'4 choices']];
-  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${kind==='dots'?'Join the dots':'Colour mosaic'}</h1><p>${kind==='dots'?'Every dot has a question. Answer it to draw the next line. When the last line is drawn, the picture comes to life!':'Every grey square has a question. Answer it to colour the square in. Can you guess the mystery picture?'} There is no timer. Tables: <b>${SEL.join(', ')}</b></p></div>
+  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${kind==='dots'?'Join the dots':'Stained glass window'}</h1><p>${kind==='dots'?'Every dot has a question. Answer it to draw the next line. When the last line is drawn, the picture comes to life!':'Tap a pane of glass. Panes marked ? ask a question. Answer it to light the pane up. Plain panes just light up when you tap them. Can you finish the window?'} There is no timer. Tables: <b>${SEL.join(', ')}</b></p></div>
   <div class="panel"><p class="eyebrow">1. How do you want to answer?</p><div class="chips" id="ms">${ms.map(([n,t])=>`<button class="chip" data-c="${n}" style="padding:8px 16px;border-radius:99px;border:2px solid var(--ink);font-weight:800;background:${n===CH?'var(--ink)':'var(--card)'};color:${n===CH?'var(--bg)':'var(--ink)'}">${t}</button>`).join('')}</div></div>
-  <p class="sec">2. Choose a picture</p><div class="grid">${pics.map((p,i)=>`<button class="act" data-p="${i}"><span class="ic">${p.e}</span><h3>${kind==='dots'?'A mystery shape':p.n}</h3><p>${kind==='dots'?p.pts.length+' dots':MCOUNT(p)+' squares'}${kind==='mosaic'?(()=>{const f=(store.get('tables.mosaic',{})[p.id]||[]).length;return f?` · ${f} done`:''})():''}</p></button>`).join('')}</div>`;
+  <p class="sec">2. Choose a picture</p><div class="grid">${pics.map((p,i)=>`<button class="act" data-p="${i}"><span class="ic">${p.e}</span><h3>${kind==='dots'?'A mystery shape':p.n}</h3><p>${kind==='dots'?p.pts.length+' dots':p.panes.length+' panes, '+p.k+' questions'}${kind==='mosaic'?(()=>{const f=(store.get('tables.mosaic',{})[p.id]||[]).length;return f?` · ${f} done`:''})():''}</p></button>`).join('')}</div>`;
   $('#hm').onclick=home;$('#ms').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CH=+b.dataset.c;store.set('tables.ch',CH);calmSetup(kind)}};
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>kind==='dots'?dotsStart(+b.dataset.p):mosaicStart(+b.dataset.p))}
 /* join the dots */
@@ -537,26 +554,29 @@ function dotsDraw(){const D=DT,p=D.p,n=p.pts.length,done=D.k>n;
   const to=D.k;// answering unlocks line from point k-1 to k (k=1 unlocks nothing -> go on)
   ask($('#abx'),askQ(),CH,ok=>{if(ok){D.k++;D.ok++;dotsDraw()}else dotsAgain()})}
 function dotsAgain(){const D=DT;const b=$('#abx');ask(b,askQ(),CH,ok=>{if(ok){D.k++;dotsDraw()}else dotsAgain()})}
-/* colour mosaic */
+/* stained glass window */
 let MS=null;
+const pth=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
 function mosaicStart(i){const p=MPIC[i];const saved=store.get('tables.mosaic',{})[p.id]||[];MS={p,i,fill:new Set(saved),sel:null,peek:false};mosaicDraw()}
-function mosaicDraw(){const M=MS,g=M.p.g,tot=MCOUNT(M.p);const done=M.fill.size>=tot;
-  const cells=[];for(let r=0;r<10;r++)for(let c=0;c<10;c++){const ch=g[r][c],id=r*10+c;
-    if(ch==='.')cells.push(`<button class="bg" disabled aria-hidden="true"></button>`);
-    else if(M.fill.has(id))cells.push(`<button class="fill" disabled style="background:${MPAL[ch]}"></button>`);
-    else cells.push(`<button data-c="${id}" class="${M.sel===id?'sel':''}" ${M.peek?`style="background:${MPAL[ch]};opacity:.35"`:''}>?</button>`)}
-  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${M.fill.size} of ${tot}</span></div><div class="track"><i style="width:${M.fill.size/tot*100}%"></i></div>
-  <div class="mos" id="mos" style="grid-template-columns:repeat(10,1fr)">${cells.join('')}</div>
-  ${done?`<div class="panel" style="text-align:center;margin-top:12px"><h2>It's a ${M.p.n.toLowerCase()}! ${M.p.e}</h2><div class="row"><button class="btn primary" id="nw">Another picture</button><button class="btn" id="rs">Colour it again</button></div></div>`
-  :`<div class="row" style="margin:10px 0"><button class="btn" id="nx">Next square</button><button class="btn" id="pk">${M.peek?'Hide the picture':'Peek at the picture'}</button></div><div class="panel" id="mb" style="display:${M.sel==null?'none':'grid'}"><div id="mbx"></div></div>`}`;
+function mosaicSave(){const s=store.get('tables.mosaic',{});s[MS.p.id]=[...MS.fill];store.set('tables.mosaic',s)}
+function mosaicDraw(keep){const M=MS,P=M.p,n=P.panes.length,done=M.fill.size>=n,left=P.panes.filter((q,i)=>q.q&&!M.fill.has(i)).length;
+  const cen=q=>{const a=q.p;return[a.reduce((s,v)=>s+v[0],0)/a.length,a.reduce((s,v)=>s+v[1],0)/a.length]};
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${M.fill.size} of ${n} panes</span></div><div class="track"><i style="width:${M.fill.size/n*100}%"></i></div>
+  <svg class="dotsvg" id="win" viewBox="0 0 100 100" style="background:#fff" role="img" aria-label="Stained glass window"><defs><clipPath id="wc"><path d="${P.clip}"/></clipPath></defs>
+   <g clip-path="url(#wc)"><rect width="100" height="100" fill="#23232f"/>${P.panes.map((q,i)=>{const on=M.fill.has(i);
+    return `<path data-i="${i}" d="${pth(q.p)}" fill="${on?q.c:M.peek?q.c:'#cdd6e2'}" fill-opacity="${on?1:M.peek?.35:1}" stroke="${M.sel===i?'#fff':'#23232f'}" stroke-width="${M.sel===i?1.8:1.1}" stroke-linejoin="round" class="${on&&M.last===i?'glow':''}" style="cursor:${on?'default':'pointer'}"/>`}).join('')}
+   ${P.panes.map((q,i)=>{if(!q.q||M.fill.has(i))return '';const c=cen(q);return `<text x="${c[0].toFixed(1)}" y="${(c[1]+2.2).toFixed(1)}" style="font-size:6.5px;fill:#23232f;font-weight:800;pointer-events:none">?</text>`}).join('')}</g>
+   <path d="${P.clip}" fill="none" stroke="#23232f" stroke-width="3.2"/></svg>
+  ${done?`<div class="panel" style="text-align:center;margin-top:12px"><h2>The window is finished! ${P.e}</h2><div class="row"><button class="btn primary" id="nw">Another window</button><button class="btn" id="rs">Start it again</button></div></div>`
+  :`<p style="text-align:center;margin:8px 0;color:var(--muted)">${left} question${left===1?'':'s'} left. Panes with ? need an answer.</p><div class="row" style="margin:6px 0"><button class="btn" id="nx">Next question pane</button><button class="btn" id="pk">${M.peek?'Hide the colours':'Peek at the colours'}</button></div><div class="panel" id="mb" style="display:${M.sel==null?'none':'grid'}"><div id="mbx"></div></div>`}`;
   $('#hm').onclick=()=>{ASK=null;home()};
-  if(done){$('#nw').onclick=()=>calmSetup('mosaic');$('#rs').onclick=()=>{const s=store.get('tables.mosaic',{});delete s[M.p.id];store.set('tables.mosaic',s);mosaicStart(M.i)};return}
-  $('#mos').onclick=e=>{const b=e.target.closest('[data-c]');if(b)mosaicPick(+b.dataset.c)};
-  $('#pk').onclick=()=>{M.peek=!M.peek;mosaicDraw()};
-  $('#nx').onclick=()=>{let n=null;for(let r=0;r<10&&n==null;r++)for(let c=0;c<10;c++)if(g[r][c]!=='.'&&!M.fill.has(r*10+c)){n=r*10+c;break}if(n!=null)mosaicPick(n)};
-  if(M.sel!=null)mosaicAsk()}
-function mosaicPick(id){MS.sel=id;mosaicDraw();$('#mb').scrollIntoView({block:'nearest'})}
-function mosaicAsk(){const M=MS;ask($('#mbx'),askQ(),CH,ok=>{if(ok){M.fill.add(M.sel);const s=store.get('tables.mosaic',{});s[M.p.id]=[...M.fill];store.set('tables.mosaic',s);M.sel=null;ASK=null;mosaicDraw()}else{M.sel=null;ASK=null;mosaicDraw()}})}
+  if(done){$('#nw').onclick=()=>calmSetup('mosaic');$('#rs').onclick=()=>{const s=store.get('tables.mosaic',{});delete s[P.id];store.set('tables.mosaic',s);mosaicStart(M.i)};return}
+  $('#win').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(M.fill.has(i))return;
+    if(!P.panes[i].q){M.fill.add(i);M.last=i;M.sel=null;ASK=null;mosaicSave();mosaicDraw()}else{M.sel=i;ASK=null;mosaicDraw();mosaicAsk();$('#mb').scrollIntoView({block:'nearest'})}};
+  $('#pk').onclick=()=>{M.peek=!M.peek;mosaicDraw();if(M.sel!=null)mosaicAsk()};
+  $('#nx').onclick=()=>{const i=P.panes.findIndex((q,j)=>q.q&&!M.fill.has(j));if(i>=0){M.sel=i;ASK=null;mosaicDraw();mosaicAsk();$('#mb').scrollIntoView({block:'nearest'})}};
+  if(M.sel!=null&&!keep&&!ASK)mosaicAsk()}
+function mosaicAsk(){const M=MS;ask($('#mbx'),askQ(),CH,ok=>{if(ok){M.fill.add(M.sel);M.last=M.sel;M.sel=null;ASK=null;mosaicSave();mosaicDraw()}else mosaicAsk()})}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
