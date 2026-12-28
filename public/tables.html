@@ -511,26 +511,21 @@ function sec(cx,cy,r0,r1,a0,a1){const n=Math.max(2,Math.ceil((a1-a0)/12)),o=[];f
 function lens(x0,y0,x1,y1,w){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,u=[],d=[];for(let i=0;i<=8;i++){const t=i/8,k=w*Math.sin(Math.PI*t);u.push([x0+dx*t+nx*k,y0+dy*t+ny*k]);d.push([x0+dx*t-nx*k,y0+dy*t-ny*k])}return u.concat(d.reverse())}
 function mkWin(id,n,e,k,clip,panes){panes.forEach((q,i)=>q.q=Math.floor((i+1)*k/panes.length)>Math.floor(i*k/panes.length));return{id,n,e,k,clip,panes}}
 const MPIC=[
- mkWin('rose','Rose window','🌹',13,'M0 0H100V100H0Z',(()=>{const P=[],c=50,A=['#d8343f','#2f8fd8'],B=['#3aa66a','#f08a24'],C=['#7a4fb8','#e86bb0'];
+ mkWin('rose','Rose window','🌹',7,'M50 2A48 48 0 1 0 50.01 2Z',(()=>{const P=[],c=50,A=['#d8343f','#2f8fd8'],B=['#3aa66a','#f08a24'];
+  P.push({p:sec(c,c,0,14,0,360),c:'#f5c542'});
+  for(let i=0;i<6;i++)P.push({p:sec(c,c,14,31,-90+60*i,-30+60*i),c:A[i%2]});
+  for(let i=0;i<6;i++)P.push({p:sec(c,c,31,52,-120+60*i,-60+60*i),c:i%2?'#e86bb0':'#7a4fb8'});
+  return P})()),
+ mkWin('sunrise','Sunrise window','🌅',8,'M8 98V50A42 42 0 0 1 92 50V98Z',(()=>{const P=[],x=50,y=62,A=['#ff9a3d','#ffd23d'],C=['#ffb3c1','#6fb7e9'];
+  P.push({p:sec(x,y,0,12,0,360),c:'#ff5a3d'});
+  for(let i=0;i<6;i++)P.push({p:sec(x,y,12,30,-90+60*i,-30+60*i),c:A[i%2]});
+  for(let i=0;i<6;i++)P.push({p:sec(x,y,30,110,-90+60*i,-30+60*i),c:i%2?'#6fb7e9':'#ffc9a0'});
+  P.push({p:[[8,99],[8,76],[24,66],[40,76],[54,90],[54,99]],c:'#2f8a4f'},{p:[[54,99],[54,90],[70,74],[92,70],[92,99]],c:'#4aa860'},{p:[[28,99],[44,84],[66,84],[80,99]],c:'#1f6b3d'});
+  return P})()),
+ mkWin('flower','Flower window','🌸',7,'M2 2H98V98H2Z',(()=>{const P=[],c=50;
+  for(let i=0;i<6;i++)P.push({p:sec(c,c,10,80,-120+60*i,-60+60*i),c:['#bfe6f7','#fbe6a2'][i%2]});
+  for(let i=0;i<6;i++){const a=-90+60*i,s=PO(c,c,10,a),e=PO(c,c,42,a);P.push({p:lens(s[0],s[1],e[0],e[1],11),c:i%2?'#b05fd0':'#e86bb0'})}
   P.push({p:sec(c,c,0,10,0,360),c:'#f5c542'});
-  for(let i=0;i<8;i++)P.push({p:sec(c,c,10,24,-90+45*i,-45+45*i),c:A[i%2]});
-  for(let i=0;i<8;i++)P.push({p:sec(c,c,24,38,-90+45*i-22.5,-90+45*i+22.5),c:B[i%2]});
-  for(let i=0;i<8;i++)P.push({p:sec(c,c,38,50,-90+45*i,-45+45*i),c:C[i%2]});
-  [[[0,0],[50,0],-90,-180,[0,50]],[[100,0],[100,50],0,-90,[50,0]],[[100,100],[50,100],90,0,[100,50]],[[0,100],[0,50],180,90,[50,100]]].forEach((q,i)=>{const pts=[q[0],q[1]],n=8;for(let j=0;j<=n;j++)pts.push(PO(50,50,50,q[2]+(q[3]-q[2])*j/n));pts.push(q[4]);P.push({p:[q[0]].concat(Array.from({length:9},(_,j)=>PO(50,50,50,q[2]+(q[3]-q[2])*j/8))),c:i%2?'#f5c542':'#2aa9a0'})});
-  return P})()),
- mkWin('sunrise','Sunrise window','🌅',13,'M8 98V50A42 42 0 0 1 92 50V98Z',(()=>{const P=[],x=50,y=62,A=['#ff9a3d','#ffd23d'],B=['#ffc9a0','#ffb3c1'],C=['#6fb7e9','#4a8fd6'];
-  P.push({p:sec(x,y,0,11,0,360),c:'#ff5a3d'});
-  for(let i=0;i<8;i++)P.push({p:sec(x,y,11,24,-90+45*i,-45+45*i),c:A[i%2]});
-  for(let i=0;i<8;i++)P.push({p:sec(x,y,24,46,-90+45*i,-45+45*i),c:B[i%2]});
-  for(let i=0;i<8;i++)P.push({p:sec(x,y,46,100,-90+45*i,-45+45*i),c:C[i%2]});
-  P.push({p:[[8,99],[8,78],[22,70],[38,78],[52,90],[52,99]],c:'#2f8a4f'},{p:[[52,99],[52,90],[68,76],[92,72],[92,99]],c:'#4aa860'},{p:[[30,99],[44,86],[64,86],[78,99]],c:'#1f6b3d'});
-  return P})()),
- mkWin('flower','Flower window','🌸',12,'M2 2H98V98H2Z',(()=>{const P=[],c=50,A=['#bfe6f7','#fbe6a2'],B=['#8fd0ec','#f9cf6a'];
-  for(let i=0;i<8;i++)P.push({p:sec(c,c,9,36,-90+45*i,-45+45*i),c:A[i%2]});
-  for(let i=0;i<8;i++)P.push({p:sec(c,c,36,75,-90+45*i,-45+45*i),c:B[i%2]});
-  for(let i=0;i<8;i++){const a=-67.5+45*i,s=PO(c,c,9,a),e=PO(c,c,38,a);P.push({p:lens(s[0],s[1],e[0],e[1],7),c:i%2?'#b05fd0':'#e86bb0'})}
-  P.push({p:sec(c,c,0,9,0,360),c:'#f5c542'});
-  [[4,4,24,24],[96,4,76,24],[96,96,76,76],[4,96,24,76]].forEach(l=>P.push({p:lens(...l,6),c:'#2f9a55'}));
   return P})())];
 function calmSetup(kind){climbStop();ASK=null;const pics=kind==='dots'?DPIC:MPIC;const ms=[[0,'Type the answer'],[2,'2 choices'],[3,'3 choices'],[4,'4 choices']];
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${kind==='dots'?'Join the dots':'Stained glass window'}</h1><p>${kind==='dots'?'Every dot has a question. Answer it to draw the next line. When the last line is drawn, the picture comes to life!':'Tap a pane of glass. Panes marked ? ask a question. Answer it to light the pane up. Plain panes just light up when you tap them. Can you finish the window?'} There is no timer. Tables: <b>${SEL.join(', ')}</b></p></div>
@@ -560,7 +555,9 @@ const pth=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
 function mosaicStart(i){const p=MPIC[i];const saved=store.get('tables.mosaic',{})[p.id]||[];MS={p,i,fill:new Set(saved),sel:null,peek:false};mosaicDraw()}
 function mosaicSave(){const s=store.get('tables.mosaic',{});s[MS.p.id]=[...MS.fill];store.set('tables.mosaic',s)}
 function mosaicDraw(keep){const M=MS,P=M.p,n=P.panes.length,done=M.fill.size>=n,left=P.panes.filter((q,i)=>q.q&&!M.fill.has(i)).length;
-  const cen=q=>{const a=q.p;return[a.reduce((s,v)=>s+v[0],0)/a.length,a.reduce((s,v)=>s+v[1],0)/a.length]};
+  const inP=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+  const dE=(x,y,p)=>{let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const ax=p[j][0],ay=p[j][1],bx=p[i][0],by=p[i][1],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(x-ax-t*dx,y-ay-t*dy))}return m};
+  const cen=q=>{if(q.lab)return q.lab;const k=P.panes.indexOf(q);const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),cp=document.createElementNS(NS,'path');cp.setAttribute('d',P.clip);sv.style.cssText='position:absolute;width:0;height:0';sv.append(cp);document.body.append(sv);let best=null,bd=-1;for(let x=3;x<=97;x+=1)for(let y=3;y<=97;y+=1){if(!inP(x,y,q.p)||!cp.isPointInFill(new DOMPoint(x,y)))continue;let hid=false;for(let j=k+1;j<P.panes.length;j++)if(inP(x,y,P.panes[j].p)){hid=true;break}if(hid)continue;let d=Math.min(dE(x,y,q.p),dE(x,y,[[2,2],[98,2],[98,98],[2,98]]));for(let j=k+1;j<P.panes.length;j++)d=Math.min(d,dE(x,y,P.panes[j].p));if(d>bd){for(let r=1;r<=10&&d>r;r++){let out=false;for(let a=0;a<8;a++)if(!cp.isPointInFill(new DOMPoint(x+r*Math.cos(a*.785),y+r*Math.sin(a*.785)))){out=true;break}if(out){d=Math.min(d,r);break}}}if(d>bd){bd=d;best=[x,y]}}sv.remove();return q.lab=best||[50,50]};
   $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${M.fill.size} of ${n} panes</span></div><div class="track"><i style="width:${M.fill.size/n*100}%"></i></div>
   <svg class="dotsvg" id="win" viewBox="0 0 100 100" style="background:#fff" role="img" aria-label="Stained glass window"><defs><clipPath id="wc"><path d="${P.clip}"/></clipPath></defs>
    <g clip-path="url(#wc)"><rect width="100" height="100" fill="#23232f"/>${P.panes.map((q,i)=>{const on=M.fill.has(i);
