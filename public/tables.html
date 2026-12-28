@@ -91,6 +91,14 @@ figcaption{font-size:.9rem;color:var(--muted)}
 .lane span{position:absolute;top:2px;font-size:1.9rem;line-height:1;transition:left .35s ease}.lane .fin{position:absolute;right:6px;top:6px;font-size:1.4rem}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.stat div{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-family:var(--display);font-size:1.7rem}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;max-width:480px;margin:0 auto;width:100%}.choices .opt{min-height:72px;font-size:1.7rem;text-align:center}
+.larr{display:grid;gap:5px;justify-content:center;margin:6px auto}.lr{display:flex;gap:5px;justify-content:center;transition:opacity .4s}
+.lr i{width:clamp(11px,3.6vw,17px);aspect-ratio:1;border-radius:50%;display:block}
+.lr.g0 i{background:var(--hi)}.lr.g1 i{background:var(--warm)}.lr.g2 i{background:#7c4dff}.lr.g3 i{background:#d6336c}
+.lr.new{animation:rowin .6s ease both}@keyframes rowin{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
+.lr.x{opacity:.4;position:relative}.lr.x::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:var(--bad)}
+@media(prefers-reduced-motion:reduce){.lr.new{animation:none}}
+.eqb{font-family:var(--display);font-size:clamp(1.3rem,5vw,1.8rem);text-align:center;margin:6px 0}
+.stepsay{font-size:1.1rem;font-weight:700;text-align:center;min-height:2.8em}
 #sheet{display:none}
 @media print{body>#app{display:none}#sheet{display:block;color:#000;font:14pt/1.9 'Nunito',sans-serif}#sheet h1{font-size:20pt}#sheet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}#sheet .pb{break-before:page}body{background:#fff;padding:0}}
 </style></head><body>
@@ -139,7 +147,7 @@ function mkOpts(q,n){const A=q.ans,c=new Set();
 let RUN=null,RENDER=null;
 const esc=s=>s;
 /* ---------- home ---------- */
-function home(){RUN=null;clearInterval(window._tm);
+function home(){RUN=null;LS=null;clearInterval(window._tm);
   const next=ORDER.find(t=>!mastered(t));
   const tabs=[...Array(11)].map((_,i)=>i+2).map(t=>`<button class="tchip ${SEL.includes(t)?'on':''} ${mastered(t)?'done':''}" data-t="${t}" aria-pressed="${SEL.includes(t)}">${t}<span class="pc"><i style="width:${pct(t)}%"></i></span></button>`).join('');
   const seen=Object.keys(BOX).length,secure=Object.values(BOX).filter(x=>x>=3).length;
@@ -149,7 +157,7 @@ function home(){RUN=null;clearInterval(window._tm);
   <br><button class="link" id="all">All tables</button> <button class="link" id="sug">Just the suggested one</button></p></div>
   <div class="grid" style="margin-top:14px">
   <button class="act" data-m="practice"><span class="ic">✓</span><h3>Practice</h3><p>10 questions. It asks the facts you find hard more often.</p></button>
-  <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>Tricks, patterns, dot pictures and a “cover and test” mode.</p></button>
+  <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>An interactive lesson for each table: watch the trick with dots, then try it yourself.</p></button>
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
   <button class="act" data-m="race"><span class="ic">🐇</span><h3>Race the tortoise</h3><p>Answer 15 questions before the tortoise gets to the finish!${BEST.race?` <b class="best good">Wins: ${BEST.race}</b>`:''}</p></button>
   <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, 8 seconds each.${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
@@ -168,7 +176,7 @@ function play(o){clearInterval(window._tm);const name=o.speed?MODE.speed:o.race?
   <div class="grid">${bs.map(([n,t,d])=>`<button class="act" data-n="${n}"><span class="ic">${n||'123'}</span><h3>${t}</h3><p>${d}${n===CH?' · last time':''}</p></button>`).join('')}</div>
   <p class="note" style="margin-top:12px">Best scores are only kept when you type the answers.</p>`;
   $('#hm').onclick=home;document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;CH=n;store.set('tables.ch',CH);start(n?{...o,choices:n}:o)})}
-function start(o){const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
+function start(o){LS=null;const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
   if(o.race)RUN.tortTimer=setInterval(()=>{if(!RUN||RUN.o!==o)return clearInterval(RUN&&RUN.tortTimer);RUN.tort++;lanes();if(RUN.tort>=15)endRun('lose')},8000);
   if(o.speed)window._tm=setInterval(()=>{const left=60-(Date.now()-RUN.startAt)/1000;const bar=$('#tbar');if(bar)bar.style.width=Math.max(0,left/60*100)+'%';const c=$('#cnt');if(c)c.textContent=Math.max(0,Math.ceil(left))+'s';if(left<=0)endRun()},200);
   next()}
@@ -220,19 +228,94 @@ function endRun(res){const r=RUN;if(!r)return;clearInterval(r.tortTimer);clearIn
   $('#again').onclick=()=>start(o);$('#hm').onclick=home;flush();scrollTo(0,0)}
 /* ---------- learn ---------- */
 let LT=2,COVER=false,SELF=null;
-function learn(t,f){LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
+function learn(t,f){LS=null;LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
   const lines=[...Array(12)].map((_,i)=>{const k=i+1,b=box(t,k);return `<button data-k="${k}" class="${SELF===k?'sel':''}"><span>${k} × ${t}</span><span class="${COVER&&!SHOWN.has(k)?'hid':''}">= ${t*k}</span></button>`}).join('');
   let arr='';if(SELF){const k=SELF;arr=`<div class="panel"><p class="eyebrow">${k} rows of ${t}</p><div class="arr" style="grid-template-columns:repeat(${t},15px)">${[...Array(k*t)].map((_,i)=>`<i class="${Math.floor(i/t)%2?'alt':''}"></i>`).join('')}</div><p class="note" style="text-align:center">${k} × ${t} = ${k*t} · it is the same as ${t} × ${k}</p></div>`}
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Learn the ${t} times table</h1></div>
   <div class="tabs" id="tabs">${tabs}</div>
   <div class="trick"><b>Trick:</b> ${TRICK[t]}</div>
+  <div class="row" style="margin:12px 0"><button class="btn primary" id="les">▶ Interactive lesson: see the trick step by step</button></div>
   <div class="panel" style="margin-top:14px"><div class="top"><p class="eyebrow">The ${t} times table</p><button class="link" id="cov">${COVER?'Show answers':'Cover answers'}</button></div><div class="lines" id="lines">${lines}</div><p class="note">${COVER?'Say each answer out loud, then tap the line to check it.':'Tap a line to see it as dots.'}</p></div>${arr}
   <div class="row" style="margin-top:14px"><button class="btn primary" id="pr">Practise the ${t}s</button></div>`;
   $('#hm').onclick=home;$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){SHOWN.clear();SELF=null;learn(+b.dataset.t)}};
+  $('#les').onclick=()=>lesson(t);
   $('#cov').onclick=()=>{COVER=!COVER;SHOWN.clear();learn(t)};
   $('#lines').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;SHOWN.add(k);SELF=k;learn(t,k)};
   $('#pr').onclick=()=>{SEL=[t];store.set('tables.sel',SEL);play({n:10})}}
 const SHOWN=new Set();
+
+/* ---------- interactive lessons ---------- */
+let LS=null;
+const KDEF={2:7,3:6,4:6,5:8,6:7,7:6,8:7,9:7,10:7,11:4,12:7};
+function STG(t,k){const p=t*k,r=(n)=>n*k;
+ const T={
+ 2:[{g:[[1,0]],text:`Here is 1 row of ${k} dots.`,eq:`1 × ${k} = ${k}`},{btn:'Double it! ×2',g:[[1,0],[1,1]],text:`Doubling means adding a second row of ${k}.`,eq:`${k} + ${k} = ${p}, so 2 × ${k} = ${p}`}],
+ 3:[{g:[[2,0]],text:`First do 2 × ${k}: two rows of ${k}.`,eq:`2 × ${k} = ${r(2)}`},{btn:'Add one more row',g:[[2,0],[1,1]],text:`3 times is 2 times plus one more row of ${k}.`,eq:`${r(2)} + ${k} = ${p}, so 3 × ${k} = ${p}`}],
+ 4:[{g:[[2,0]],text:`First do 2 × ${k}: two rows of ${k}.`,eq:`2 × ${k} = ${r(2)}`},{btn:'Double it! ×2',g:[[2,0],[2,1]],text:`Now double it: add two more rows. Four rows is 4 × ${k}!`,eq:`${r(2)} + ${r(2)} = ${p}, so 4 × ${k} = ${p}`}],
+ 5:[{g:[[5,0],[5,1]],text:`10 × ${k} is ten rows of ${k}. That is easy: ${r(10)}.`,eq:`10 × ${k} = ${r(10)}`},{btn:'Cut it in half',g:[[5,0],[5,'x']],text:`5 is half of 10, so take half the rows away.`,eq:`half of ${r(10)} = ${p}, so 5 × ${k} = ${p}`}],
+ 6:[{g:[[5,0]],text:`Start with 5 × ${k}: five rows of ${k}.`,eq:`5 × ${k} = ${r(5)}`},{btn:'Add one more row',g:[[5,0],[1,1]],text:`6 is 5 plus 1, so add one more row of ${k}.`,eq:`${r(5)} + ${k} = ${p}, so 6 × ${k} = ${p}`}],
+ 7:[{g:[[5,0]],text:`Start with 5 × ${k}: five rows of ${k}.`,eq:`5 × ${k} = ${r(5)}`},{btn:'Add 2 more rows',g:[[5,0],[2,1]],text:`7 is 5 plus 2, so add two more rows of ${k}.`,eq:`${r(5)} + ${r(2)} = ${p}, so 7 × ${k} = ${p}`}],
+ 8:[{g:[[1,0]],text:`Here is 1 row of ${k}.`,eq:`1 × ${k} = ${k}`},{btn:'Double it! ×2',g:[[1,0],[1,1]],text:`Double: 2 rows.`,eq:`2 × ${k} = ${r(2)}`},{btn:'Double again! ×2',g:[[2,0],[2,1]],text:`Double again: 4 rows.`,eq:`4 × ${k} = ${r(4)}`},{btn:'Double once more! ×2',g:[[4,0],[4,1]],text:`Double a third time: 8 rows. 8 = 2 × 2 × 2.`,eq:`8 × ${k} = ${p}`}],
+ 9:[{g:[[10,0]],text:`Start with 10 × ${k}: ten rows of ${k}.`,eq:`10 × ${k} = ${r(10)}`},{btn:'Take away 1 row',g:[[9,0],[1,'x']],text:`9 is 10 minus 1, so take away one row of ${k}.`,eq:`${r(10)} − ${k} = ${p}, so 9 × ${k} = ${p}`}],
+ 10:[{g:[[1,0]],text:`Here is 1 row of ${k}.`,eq:`1 × ${k} = ${k}`},{btn:'Make it 10 rows',g:[[10,0]],text:`Ten rows of ${k}. Each ${k} turns into ${k}0: just put a zero on the end!`,eq:`10 × ${k} = ${p}`}],
+ 11:[{g:[[10,0]],text:`Start with 10 × ${k}: ten rows of ${k}.`,eq:`10 × ${k} = ${r(10)}`},{btn:'Add one more row',g:[[10,0],[1,1]],text:`11 is 10 plus 1, so add one more row of ${k}.`,eq:`${r(10)} + ${k} = ${p}, so 11 × ${k} = ${p}${k<=9?' (look: the digit repeats!)':''}`}],
+ 12:[{g:[[10,0]],text:`Start with 10 × ${k}: ten rows of ${k}.`,eq:`10 × ${k} = ${r(10)}`},{btn:'Add 2 more rows',g:[[10,0],[2,1]],text:`12 is 10 plus 2, so add two more rows of ${k}.`,eq:`${r(10)} + ${r(2)} = ${p}, so 12 × ${k} = ${p}`}]};
+ return T[t]}
+function GUIDE(t,k){const p=t*k,r=n=>n*k;return {
+ 2:[[`Double ${k}: ${k} + ${k} =`,p]],
+ 3:[[`2 × ${k} =`,r(2)],[`Add one more ${k}: ${r(2)} + ${k} =`,p]],
+ 4:[[`2 × ${k} =`,r(2)],[`Double it: ${r(2)} + ${r(2)} =`,p]],
+ 5:[[`10 × ${k} =`,r(10)],[`Half of ${r(10)} =`,p]],
+ 6:[[`5 × ${k} =`,r(5)],[`Add one more ${k}: ${r(5)} + ${k} =`,p]],
+ 7:[[`5 × ${k} =`,r(5)],[`2 × ${k} =`,r(2)],[`Add them: ${r(5)} + ${r(2)} =`,p]],
+ 8:[[`2 × ${k} =`,r(2)],[`Double it: 4 × ${k} =`,r(4)],[`Double again: 8 × ${k} =`,p]],
+ 9:[[`10 × ${k} =`,r(10)],[`Take away one ${k}: ${r(10)} − ${k} =`,p]],
+ 10:[[`Put a zero on the end of ${k}:`,p]],
+ 11:[[`10 × ${k} =`,r(10)],[`Add one more ${k}: ${r(10)} + ${k} =`,p]],
+ 12:[[`10 × ${k} =`,r(10)],[`2 × ${k} =`,r(2)],[`Add them: ${r(10)} + ${r(2)} =`,p]]}[t]}
+function arrHTML(stg,prevRows){let h='',n=0;for(const [rows,c] of stg.g){for(let i=0;i<rows;i++){const isNew=n>=prevRows&&c!==0&&c!=='x';h+=`<div class="lr ${c==='x'?'x':'g'+c} ${isNew?'new':''}">${'<i></i>'.repeat(LS.k)}</div>`;n++}}return h}
+function lesson(t,k){if(!LS||LS.t!==t||k){LS={t,k:k||KDEF[t],stage:0,prev:0,mode:'watch',ti:0,si:0,done:0,typed:'',msg:'',used:[k||KDEF[t]]}}
+  const L=LS,stages=STG(t,L.k);
+  const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
+  if(L.mode==='watch'){const st=stages[L.stage],last=L.stage===stages.length-1;
+    const kc=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="chip ${x===L.k?'sel':''}" data-k="${x}" style="padding:6px 12px;border-radius:99px;border:2px solid var(--ink);background:${x===L.k?'var(--ink)':'var(--card)'};color:${x===L.k?'var(--bg)':'var(--ink)'};font-weight:800">${x}</button>`).join(' ');
+    $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>The ${t} times table: lesson</h1></div><div class="tabs" id="tabs">${tabs}</div>
+    <div class="panel" style="margin-top:12px"><p class="eyebrow">Watch the trick</p>
+      <div>Try it with: <span id="ks" style="display:inline-flex;flex-wrap:wrap;gap:6px">${kc}</span></div>
+      <div class="stepsay" aria-live="polite">${st.text}</div>
+      <div class="larr" id="arr">${arrHTML(st,L.prev)}</div>
+      <div class="eqb">${st.eq}</div>
+      <div class="row">${L.stage>0?'<button class="btn" id="bk">← Back</button>':''}${!last?`<button class="btn primary" id="nx">${stages[L.stage+1].btn}</button>`:`<button class="btn" id="rp">↺ Watch again</button><button class="btn primary" id="try">Now you try it →</button>`}</div></div>
+    <p class="note" style="margin-top:10px">${TRICK[t]}</p>`;
+    $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)lesson(+b.dataset.t,KDEF[+b.dataset.t])};
+    $('#ks').onclick=e=>{const b=e.target.closest('[data-k]');if(b){L.k=+b.dataset.k;L.stage=0;L.prev=0;lesson(t)}};
+    $('#hm').onclick=()=>learn(t);
+    const nx=$('#nx');if(nx)nx.onclick=()=>{L.prev=stages[L.stage].g.reduce((a,x)=>a+x[0],0);L.stage++;lesson(t)};
+    const bk=$('#bk');if(bk)bk.onclick=()=>{L.stage--;L.prev=L.stage?stages[L.stage-1].g.reduce((a,x)=>a+x[0],0):0;lesson(t)};
+    const rp=$('#rp');if(rp)rp.onclick=()=>{L.stage=0;L.prev=0;lesson(t)};
+    const tr=$('#try');if(tr)tr.onclick=()=>{L.mode='try';L.ti=0;L.si=0;L.done=0;L.msg='';L.typed='';L.used=[L.k];L.k=pickK(t,L.used);lesson(t)};
+    return}
+  // try mode
+  if(L.done>=3){$('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">Lesson complete</p><h2>You can do the ${t} times table trick! ⭐</h2><p>Now practise it to make it fast.</p><div class="row"><button class="btn primary" id="pr">Practise the ${t}s</button><button class="btn" id="again">Try the lesson again</button><button class="btn" id="hm">Back</button></div></div>`;
+    $('#pr').onclick=()=>{SEL=[t];store.set('tables.sel',SEL);play({n:10})};$('#again').onclick=()=>{LS=null;lesson(t,KDEF[t])};$('#hm').onclick=()=>learn(t);return}
+  const G=GUIDE(t,L.k),[prompt,ans]=G[L.si],hasPrev=L.si>0;
+  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Your turn: ${t} × ${L.k}</h1><p>Question ${L.done+1} of 3 · use the trick one step at a time.</p></div>
+  <div class="track"><i style="width:${(L.done+L.si/G.length)/3*100}%"></i></div>
+  <div class="panel"><div class="larr" id="arr">${arrHTML({g:STG(t,L.k)[STG(t,L.k).length-1].g},99)}</div>
+  <p class="eyebrow">Step ${L.si+1} of ${G.length}</p><div class="big" id="q" style="font-size:clamp(1.6rem,7vw,2.6rem)">${prompt} <span class="ans">${L.typed||'?'}</span></div>
+  <div class="fb ${L.msg.startsWith('✓')?'good':'bad'}" id="fb" aria-live="polite" style="text-align:center;min-height:2.4em">${L.msg}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b">⌫</button><button data-k="0">0</button><button class="go" data-k="go">OK</button></div></div>`;
+  $('#hm').onclick=()=>{LS.mode='watch';LS.stage=0;LS.prev=0;lesson(t)};
+  $('.pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)lkey(b.dataset.k)}}
+function pickK(t,used){const c=[2,3,4,5,6,7,8,9,11,12].filter(x=>!used.includes(x)&&x!==t);return c[Math.floor(Math.random()*c.length)]||KDEF[t]}
+function lkey(k){const L=LS;if(!L||L.mode!=='try'||L.done>=3||L.lock)return;const G=GUIDE(L.t,L.k),ans=G[L.si][1];
+  if(k==='b')L.typed=L.typed.slice(0,-1);else if(k==='go'){if(L.typed)return lcheck()}else if(L.typed.length<4)L.typed+=k;
+  if(k!=='go'&&k!=='b'&&L.typed.length===String(ans).length){const q=$('#q');if(q)q.innerHTML=q.innerHTML.replace(/<span class="ans">.*?<\/span>/,`<span class="ans">${L.typed}</span>`);return lcheck()}
+  const q=$('#q');if(q)q.innerHTML=q.innerHTML.replace(/<span class="ans[^"]*">.*?<\/span>/,`<span class="ans">${L.typed||'?'}</span>`)}
+function lcheck(){const L=LS,G=GUIDE(L.t,L.k),ans=G[L.si][1];
+  if(+L.typed===ans){L.lock=true;L.msg='✓ Yes!';const q=$('#q');q.innerHTML=q.innerHTML.replace(/<span class="ans[^"]*">.*?<\/span>/,`<span class="ans ok">${ans}</span>`);const fb=$('#fb');fb.className='fb good';fb.innerHTML='<span class="v">✓ Yes!</span>';
+    setTimeout(()=>{if(LS!==L)return;L.lock=false;L.typed='';L.msg='';if(L.si+1<G.length)L.si++;else{L.done++;L.si=0;if(L.done<3){L.used.push(L.k);L.k=pickK(L.t,L.used)}}lesson(L.t)},L.si+1<G.length?600:1000)}
+  else{L.typed='';L.msg='Not quite. Look at the dots and try again.';lesson(L.t)}}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
@@ -249,6 +332,6 @@ function printSheet(){const S=SEL.slice(),qs=[];const used=new Set();while(qs.le
   const ans=q=>q.t==='div'?`${q.a*q.b} ÷ ${q.a} = ${q.b}`:`${q.a} × ${q.b} = ${q.a*q.b}`;
   $('#sheet').innerHTML=`<h1>Times tables: ${S.join(', ')}</h1><p>Name: ______________________ &nbsp; Date: ____________ &nbsp; Time: ________ &nbsp; Score: ____ / 40</p><div class="g">${qs.map(line).map(x=>`<div>${x}</div>`).join('')}</div><div class="pb"><h1>Answers</h1><div class="g">${qs.map(ans).map(x=>`<div>${x}</div>`).join('')}</div></div>`;
   window.print()}
-addEventListener('keydown',e=>{if(!RUN||!RUN.q)return;if(RUN.o.choices){if(/^[1-4]$/.test(e.key)&&!RUN.locked&&RUN.q.opts[e.key-1]!=null){RUN.typed=String(RUN.q.opts[e.key-1]);submit()}else if(e.key==='Enter'&&RUN.locked)afterQ();return}if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('b');else if(e.key==='Enter'){if(RUN.locked){if(!RUN.o.speed&&!RUN.o.race&&!RUN.o.check)afterQ()}else key('go')}});
+addEventListener('keydown',e=>{if(LS&&LS.mode==='try'&&!RUN){if(/^[0-9]$/.test(e.key))lkey(e.key);else if(e.key==='Backspace')lkey('b');else if(e.key==='Enter')lkey('go');return}if(!RUN||!RUN.q)return;if(RUN.o.choices){if(/^[1-4]$/.test(e.key)&&!RUN.locked&&RUN.q.opts[e.key-1]!=null){RUN.typed=String(RUN.q.opts[e.key-1]);submit()}else if(e.key==='Enter'&&RUN.locked)afterQ();return}if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('b');else if(e.key==='Enter'){if(RUN.locked){if(!RUN.o.speed&&!RUN.o.race&&!RUN.o.check)afterQ()}else key('go')}});
 home();loadSrv();
 </script></body></html>
