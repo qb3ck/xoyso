@@ -333,8 +333,8 @@ function lcheck(){const L=LS,G=GUIDE(L.t,L.k),ans=G[L.si][1];
   else{L.typed='';L.msg='Not quite. Look at the dots and try again.';lesson(L.t)}}
 
 /* ---------- climbing wall ---------- */
-let CL=null;const OPP0=1/8,OPPMIN=1/14,OPPMAX=1/2.5;
-const oppSpeed=()=>Math.min(OPPMAX,Math.max(OPPMIN,store.get('tables.opp',OPP0)));
+let CL=null;const OPP0=1/8;
+const oppSpeed=()=>{const v=store.get('tables.opp',OPP0);return v>0&&isFinite(v)?v:OPP0};
 function climbStop(){if(CL){clearInterval(CL.tm);clearTimeout(CL.to)}CL=null}
 function climbSetup(){climbStop();const sp=oppSpeed();
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Climbing wall 🧗</h1><p>Tables: <b>${SEL.join(', ')}</b>. Pick the right hold to climb one step. Pick the wrong one and you slip down a step, and you have to climb it again. Get to the top before the other climber!</p></div>
@@ -372,7 +372,7 @@ function climbPick(v,btn){const c=CL;if(!c||c.lock||c.done)return;c.lock=true;co
     fb.className='fb bad';fb.innerHTML=`<span class="v">Slipped! ${q.txt.replace('?',q.ans)}</span>${c.pos>=0?' Climb it again.':''}`;
     $('#cpos').textContent=`Step ${c.pos} / ${c.N}`;c.to=setTimeout(()=>CL===c&&climbQ(),1700)}}
 function climbEnd(){const c=CL;if(!c)return;climbStop();const el=(Date.now()-c.t0)/1000,mine=c.N/el,opp=c.sp;const oppT=c.N/opp,win=el<=oppT;
-  let nxt=(mine+opp)/2*1.05;nxt=Math.min(OPPMAX,Math.max(OPPMIN,nxt));store.set('tables.opp',nxt);
+  let nxt=(mine+opp)/2*1.05;if(!(nxt>0&&isFinite(nxt)))nxt=opp;store.set('tables.opp',nxt);
   if(win){BEST.climb=(BEST.climb||0)+1;}const bk='climbT'+c.N;const nb=!BEST[bk]||el<BEST[bk];if(nb)BEST[bk]=Math.round(el);store.set('tables.best',BEST);
   $('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">${c.N}-step wall</p><h2>${win?'You got to the top first! 🏁🧗':'The rival got there first this time 🧗'}</h2>
   <div class="stat"><div><b>${Math.round(el)} s</b>your time</div><div><b>${Math.round(oppT)} s</b>rival's time</div><div><b>${c.falls}</b>slips</div><div><b>${(1/mine).toFixed(1)}</b>your s/step</div></div>
