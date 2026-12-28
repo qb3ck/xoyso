@@ -123,7 +123,11 @@ const fkey=(a,b)=>a<=b?a+'x'+b:b+'x'+a;
 let CH=store.get('tables.ch',0);
 let BOX=store.get('tables.boxes',{}),SEL=store.get('tables.sel',[2]),BEST=store.get('tables.best',{});
 const box=(a,b)=>BOX[fkey(a,b)]??-1;   // -1 = never asked
-function grade(a,b,ok,ms,mc){const k=fkey(a,b);let x=BOX[k]??0;
+let SPD=store.get('tables.spd',{});
+function trackSpeed(t,ms,mc){if(ms>20000||ms<600)return;const k=mc?'mc':'ty';const o=SPD[t]||{};o[k]=o[k]?Math.round(o[k]*.75+ms*.25):Math.round(ms);SPD[t]=o;store.set('tables.spd',SPD)}
+const spdOf=t=>{const o=SPD[t]||{};return o.ty?o.ty:o.mc?o.mc*1.35:6500};
+function paceFor(S){const m=S.reduce((a,t)=>a+spdOf(t),0)/S.length;return m*Math.min(1.4,1+.06*(S.length-1))}   // ms per question
+function grade(a,b,ok,ms,mc){const k=fkey(a,b);let x=BOX[k]??0;if(ok)trackSpeed(a,ms,mc);
   if(ok){if(mc){if(x<3)x++}else x=ms<=4000?x+1:(x<2?x+1:x)}else x=Math.max(0,x-2);BOX[k]=Math.min(5,x);store.set('tables.boxes',BOX);
   if(session()){const q=store.get('tables.q',[]);q.push({id:'tab:'+k,c:!!ok});store.set('tables.q',q);flush()}}
 async function loadSrv(){const u=session();if(!u)return;try{await flush();const r=await rpc('get_progress',{p_token:u.token});let ch=false;
@@ -155,12 +159,47 @@ function mkOpts(q,n){const A=q.ans,c=new Set();
 let RUN=null,RENDER=null;
 const esc=s=>s;
 /* ---------- home ---------- */
-function home(){RUN=null;LS=null;climbStop();clearInterval(window._tm);
+/* ---------- guide me ---------- */
+let PLAN=null;let LESSONS=store.get('tables.lessons',{});
+const today=()=>new Date().toISOString().slice(0,10);
+const avgBox=t=>{let s=0;for(let k=1;k<=12;k++)s+=Math.max(0,box(t,k));return s/12};
+function describe(it){const S=it.S.join(', ');
+  if(it.kind==='lesson')return `Lesson: the ${it.S[0]} times table`;
+  if(it.kind==='practice')return `Practise the ${S}${it.choices?` (pick the answer, ${it.choices} choices)`:''}`;
+  return `${{climb:'Climbing wall',race:'Race the tortoise',speed:'60-second round',check:'Check'}[it.g]}: ${S}`}
+function buildPlan(){const f=ORDER.find(t=>!mastered(t));const gi=store.get('tables.gi',0);store.set('tables.gi',gi+1);const G=['climb','race','speed'];let items=[];
+  if(f==null){const all=ORDER.slice().sort((a,b)=>a-b);items=[{kind:'practice',S:all,choices:0},{kind:'game',g:G[gi%3],S:all},{kind:'game',g:'check',S:all}]}
+  else{const low=avgBox(f)<1.5,ch=low?3:0;
+    const review=ORDER.filter(t=>t!==f&&pct(t)>=50).sort((a,b)=>avgBox(a)-avgBox(b)).slice(0,2);
+    const S2=[f,...review].sort((a,b)=>a-b);
+    items.push(!LESSONS[f]&&pct(f)<50?{kind:'lesson',S:[f]}:{kind:'practice',S:[f],choices:ch});
+    items.push({kind:'practice',S:S2,choices:ch});
+    items.push({kind:'game',g:G[gi%3],S:S2})}
+  const p={date:today(),items:items.map(x=>({...x,done:false}))};store.set('tables.plan',p);return p}
+function getPlan(){let p=store.get('tables.plan',null);if(!p||p.date!==today())p=buildPlan();return p}
+function savePlan(){if(PLAN)store.set('tables.plan',PLAN.p)}
+function runStep(i){const p=getPlan();PLAN={p,cur:p.items[i]};const it=PLAN.cur;SEL=it.S.slice();store.set('tables.sel',SEL);
+  if(it.kind==='lesson')return lesson(it.S[0],KDEF[it.S[0]]);
+  if(it.kind==='practice')return start(it.choices?{n:10,choices:it.choices}:{n:10});
+  if(it.g==='climb')return climbStart(12);
+  if(it.g==='race')return start(it.choices?{race:1,choices:it.choices}:{race:1});
+  if(it.g==='speed')return start(it.choices?{speed:1,choices:it.choices}:{speed:1});
+  return start({check:1})}
+function planNext(){if(!PLAN||!PLAN.cur)return '';PLAN.cur.done=true;savePlan();const nx=PLAN.p.items.find(x=>!x.done);
+  return nx?`<p class="note" style="margin:4px 0">Your plan: ${PLAN.p.items.filter(x=>x.done).length} of ${PLAN.p.items.length} done</p><button class="btn primary" data-plan="1">Next: ${describe(nx)} →</button>`:'<p><b>Your plan for today is complete! 🎉</b></p>'}
+function wirePlan(){document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>runStep(PLAN.p.items.findIndex(x=>!x.done)))}
+function guideHTML(){const p=getPlan(),nx=p.items.findIndex(x=>!x.done);
+  return `<div class="panel" style="border-color:var(--hi);margin-bottom:14px"><p class="eyebrow">Guide me</p><h2 style="color:var(--hi)">${nx<0?'Today’s plan is done! 🎉':'What to do next'}</h2>
+  <ol class="steps" style="margin:0;padding-left:1.3em;display:grid;gap:6px">${p.items.map((x,i)=>`<li style="${x.done?'opacity:.6;text-decoration:line-through':i===nx?'font-weight:800':''}">${describe(x)}${x.done?' ✓':''}</li>`).join('')}</ol>
+  <div class="row" style="justify-content:flex-start"><button class="btn primary" id="gd">${nx<0?'Make another plan':nx===0&&!p.items.some(x=>x.done)?'▶ Start today’s plan':'▶ Next: '+describe(p.items[nx])}</button></div>
+  <p class="note" style="margin:0">The plan picks the next table for you, mixes in older tables to keep them fresh, and uses your answer speeds to set the pace in the games.</p></div>`}
+
+function home(){RUN=null;LS=null;PLAN=null;climbStop();clearInterval(window._tm);
   const next=ORDER.find(t=>!mastered(t));
   const tabs=[...Array(11)].map((_,i)=>i+2).map(t=>`<button class="tchip ${SEL.includes(t)?'on':''} ${mastered(t)?'done':''}" data-t="${t}" aria-pressed="${SEL.includes(t)}">${t}<span class="pc"><i style="width:${pct(t)}%"></i></span></button>`).join('');
   const seen=Object.keys(BOX).length,secure=Object.values(BOX).filter(x=>x>=3).length;
-  $('#app').innerHTML=`<div class="hero"><a class="link" href="/">← Home</a><h1>Times tables ✖️</h1><p>Short, fast practice works best: 5 minutes a day. Pick the tables you are learning, then play.</p></div>
-  <div class="panel"><p class="eyebrow">My tables</p><div class="tabs" id="tabs">${tabs}</div>
+  $('#app').innerHTML=`<div class="hero"><a class="link" href="/">← Home</a><h1>Times tables ✖️</h1><p>Short, fast practice works best: 5 minutes a day. Follow the guide, or pick your own tables and play.</p></div>
+  ${guideHTML()}<div class="panel"><p class="eyebrow">My tables</p><div class="tabs" id="tabs">${tabs}</div>
   <p class="note">${next?`Suggested next table: <b>${next}</b> (a good order is 2, 10, 5, 11, 4, 3, 9, 6, 7, 8, 12). Tap tables to switch them on or off.`:'You have mastered every table! 🎉'}
   <br><button class="link" id="all">All tables</button> <button class="link" id="sug">Just the suggested one</button></p></div>
   <div class="grid" style="margin-top:14px">
@@ -169,10 +208,11 @@ function home(){RUN=null;LS=null;climbStop();clearInterval(window._tm);
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
   <button class="act" data-m="climb"><span class="ic">🧗</span><h3>Climbing wall</h3><p>Pick the right hold to climb. A wrong hold and you slip down a step! Beat the climber behind you.${BEST.climb?` <b class="best good">Wins: ${BEST.climb}</b>`:''}</p></button>
   <button class="act" data-m="race"><span class="ic">🐇</span><h3>Race the tortoise</h3><p>Answer 15 questions before the tortoise gets to the finish!${BEST.race?` <b class="best good">Wins: ${BEST.race}</b>`:''}</p></button>
-  <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, 8 seconds each.${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
+  <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, a few seconds each (it adjusts to your speed).${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
   <button class="act" data-m="facts"><span class="ic">▦</span><h3>My facts</h3><p>A 12 × 12 map: ${secure} of 78 facts are secure${seen?'':' (nothing yet)'}.</p></button>
   <a class="act" href="/tables-guide" style="text-decoration:none;color:inherit"><span class="ic">🖨</span><h3>Trick sheets to print</h3><p>3 pages: why × 10 adds a zero, building from a fact you know, and the 9s.</p></a>
   <button class="act" data-m="print"><span class="ic">🖨</span><h3>Print a worksheet</h3><p>40 questions from your chosen tables, with an answer sheet.</p></button></div>`;
+  $('#gd').onclick=()=>{const p=getPlan();const i=p.items.findIndex(x=>!x.done);if(i<0){store.set('tables.plan',null);const q=buildPlan();return home()}runStep(i)};
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};
   $('#sug').onclick=()=>{SEL=[next||2];store.set('tables.sel',SEL);home()};
@@ -184,10 +224,10 @@ function play(o){climbStop();clearInterval(window._tm);const name=o.speed?MODE.s
   const bs=[[0,'Type the answer','Use the number pad'],[2,'2 choices','Pick one of two'],[3,'3 choices','Pick one of three'],[4,'4 choices','Pick one of four']];
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${name}</h1><p>Tables: <b>${SEL.join(', ')}</b>. How do you want to answer?</p></div>
   <div class="grid">${bs.map(([n,t,d])=>`<button class="act" data-n="${n}"><span class="ic">${n||'123'}</span><h3>${t}</h3><p>${d}${n===CH?' · last time':''}</p></button>`).join('')}</div>
-  <p class="note" style="margin-top:12px">Best scores are only kept when you type the answers.</p>`;
+  <p class="note" style="margin-top:12px">Best scores are only kept when you type the answers.${o.race?` The tortoise moves at about ${(Math.max(2500,paceFor(SEL)*1.1)/1000).toFixed(1)} seconds per step for these tables.`:''}${o.check?` You get about ${Math.round(Math.min(12000,Math.max(6000,paceFor(SEL)*1.4))/1000)} seconds for each question.`:''}</p>`;
   $('#hm').onclick=home;document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;CH=n;store.set('tables.ch',CH);start(n?{...o,choices:n}:o)})}
 function start(o){LS=null;const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
-  if(o.race)RUN.tortTimer=setInterval(()=>{if(!RUN||RUN.o!==o)return clearInterval(RUN&&RUN.tortTimer);RUN.tort++;lanes();if(RUN.tort>=15)endRun('lose')},8000);
+  if(o.race)RUN.tortTimer=setInterval(()=>{if(!RUN||RUN.o!==o)return clearInterval(RUN&&RUN.tortTimer);RUN.tort++;lanes();if(RUN.tort>=15)endRun('lose')},Math.max(2500,Math.round(paceFor(S)*1.1)));
   if(o.speed)window._tm=setInterval(()=>{const left=60-(Date.now()-RUN.startAt)/1000;const bar=$('#tbar');if(bar)bar.style.width=Math.max(0,left/60*100)+'%';const c=$('#cnt');if(c)c.textContent=Math.max(0,Math.ceil(left))+'s';if(left<=0)endRun()},200);
   next()}
 const total=()=>RUN.o.n||(RUN.o.race?15:RUN.o.check?25:Infinity);
@@ -197,7 +237,7 @@ function next(){const r=RUN;if(!r)return;
   let q;const due=r.retry.findIndex(x=>x.at<=r.i);
   if(due>=0){q=r.retry.splice(due,1)[0].q;q=fixQ({...q})}else{if(r.o.n&&r.i>=r.o.n&&r.retry.length){q=r.retry.shift().q}else q=mk(r.S,r.o.speed||r.o.race||r.o.check?false:false)}
   if(r.o.choices)q.opts=q.opts||mkOpts(q,r.o.choices);r.q=q;r.typed='';r.locked=false;r.t0=Date.now();draw();
-  if(r.o.check){clearTimeout(r.ct);r.ct=setTimeout(()=>{if(RUN===r&&!r.locked)submit(true)},8000);const b=$('#tbar');if(b){b.style.transition='none';b.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width 8s linear';b.style.width='0%'}))}}}
+  if(r.o.check){clearTimeout(r.ct);r.lim=Math.min(12000,Math.max(6000,Math.round(paceFor(r.S)*1.4)));r.ct=setTimeout(()=>{if(RUN===r&&!r.locked)submit(true)},r.lim);const b=$('#tbar');if(b){b.style.transition='none';b.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition=`width ${r.lim}ms linear`;b.style.width='0%'}))}}}
 function lanes(){const l=$('#lanes');if(!l||!RUN)return;const r=RUN;l.innerHTML=`<div class="lane"><span style="left:calc(${Math.min(r.hare,15)/15*88}% )">🐇</span><i class="fin">🏁</i></div><div class="lane"><span style="left:calc(${Math.min(r.tort,15)/15*88}% )">🐢</span><i class="fin">🏁</i></div>`}
 function draw(){const r=RUN,q=r.q,o=r.o;
   const head=o.speed?`<div class="top"><span class="count" id="cnt">60s</span><span class="count">${r.ok} correct</span><button class="link" id="quit">Stop</button></div><div class="timer"><i id="tbar" style="width:${Math.max(0,100-(Date.now()-r.startAt)/600)}%"></i></div>`
@@ -225,7 +265,7 @@ function submit(timeout){const r=RUN,q=r.q;if(r.locked)return;r.locked=true;clea
   else{fb.className='fb bad';fb.innerHTML=`<span class="v">${timeout?'Time’s up. ':''}${fact}</span><br><small>${TRICK[Math.max(q.a,q.b)>9&&Math.min(q.a,q.b)>1?Math.min(q.a,q.b):(q.a>1?q.a:q.b)]||''}</small>`;
     if(o.speed||o.race||o.check)setTimeout(()=>RUN===r&&afterQ(),o.speed?700:o.race?1600:1400);else{const b=document.createElement('button');b.className='btn primary';b.textContent='Next';b.onclick=afterQ;fb.append(' ',b);b.focus()}}}
 function afterQ(){const r=RUN;if(!r)return;if(r.o.race&&r.hare>=15)return endRun('win');next()}
-function endRun(res){const r=RUN;if(!r)return;clearInterval(r.tortTimer);clearInterval(window._tm);clearTimeout(r.ct);RUN=null;const o=r.o,done=r.i;let title,extra='';
+function endRun(res){const r=RUN;if(!r)return;const PN=planNext();clearInterval(r.tortTimer);clearInterval(window._tm);clearTimeout(r.ct);RUN=null;const o=r.o,done=r.i;let title,extra='';
   if(o.speed){title=`${r.ok} correct in 60 seconds`;if(!o.choices&&(!BEST.speed||r.ok>BEST.speed)){if(BEST.speed)extra='🎉 New best!';BEST.speed=r.ok}}
   else if(o.race){const win=res==='win';title=win?'You beat the tortoise! 🐇🏁':'The tortoise won this time 🐢';if(win&&!o.choices)BEST.race=(BEST.race||0)+1}
   else if(o.check){title=`${r.ok} out of 25`;if(!o.choices&&(BEST.check==null||r.ok>BEST.check)){if(BEST.check!=null)extra='🎉 New best!';BEST.check=r.ok}}
@@ -234,11 +274,11 @@ function endRun(res){const r=RUN;if(!r)return;clearInterval(r.tortTimer);clearIn
   const miss=[...new Set(r.wrong)];
   $('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">Finished</p><h2>${title}</h2>${extra?`<p><b>${extra}</b></p>`:''}
   ${miss.length?`<div class="miss" style="text-align:left"><b>Facts to look at again</b>${miss.map(m=>`<div>${m}</div>`).join('')}</div>`:'<p>No mistakes! ⭐</p>'}
-  <div class="row"><button class="btn primary" id="again">Play again</button><button class="btn" id="hm">Back</button></div></div>`;
-  $('#again').onclick=()=>start(o);$('#hm').onclick=home;flush();scrollTo(0,0)}
+  ${PN}<div class="row"><button class="btn primary" id="again">Play again</button><button class="btn" id="hm">Back</button></div></div>`;
+  $('#again').onclick=()=>start(o);$('#hm').onclick=home;wirePlan();flush();scrollTo(0,0)}
 /* ---------- learn ---------- */
 let LT=2,COVER=false,SELF=null;
-function learn(t,f){LS=null;climbStop();LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
+function learn(t,f){LS=null;PLAN=null;climbStop();LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
   const lines=[...Array(12)].map((_,i)=>{const k=i+1,b=box(t,k);return `<button data-k="${k}" class="${SELF===k?'sel':''}"><span>${k} × ${t}</span><span class="${COVER&&!SHOWN.has(k)?'hid':''}">= ${t*k}</span></button>`}).join('');
   let arr='';if(SELF){const k=SELF;arr=`<div class="panel"><p class="eyebrow">${k} rows of ${t}</p><div class="arr" style="grid-template-columns:repeat(${t},15px)">${[...Array(k*t)].map((_,i)=>`<i class="${Math.floor(i/t)%2?'alt':''}"></i>`).join('')}</div><p class="note" style="text-align:center">${k} × ${t} = ${k*t} · it is the same as ${t} × ${k}</p></div>`}
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Learn the ${t} times table</h1></div>
@@ -306,8 +346,8 @@ function lesson(t,k){if(!LS||LS.t!==t||k){LS={t,k:k||KDEF[t],stage:0,prev:0,mode
     const tr=$('#try');if(tr)tr.onclick=()=>{L.mode='try';L.ti=0;L.si=0;L.done=0;L.msg='';L.typed='';L.used=[L.k];L.k=pickK(t,L.used);lesson(t)};
     return}
   // try mode
-  if(L.done>=3){$('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">Lesson complete</p><h2>You can do the ${t} times table trick! ⭐</h2><p>Now practise it to make it fast.</p><div class="row"><button class="btn primary" id="pr">Practise the ${t}s</button><button class="btn" id="again">Try the lesson again</button><button class="btn" id="hm">Back</button></div></div>`;
-    $('#pr').onclick=()=>{SEL=[t];store.set('tables.sel',SEL);play({n:10})};$('#again').onclick=()=>{LS=null;lesson(t,KDEF[t])};$('#hm').onclick=()=>learn(t);return}
+  if(L.done>=3){$('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">Lesson complete</p><h2>You can do the ${t} times table trick! ⭐</h2><p>Now practise it to make it fast.</p>${(LESSONS[t]=1,store.set('tables.lessons',LESSONS),planNext())}<div class="row"><button class="btn primary" id="pr">Practise the ${t}s</button><button class="btn" id="again">Try the lesson again</button><button class="btn" id="hm">Back</button></div></div>`;
+    $('#pr').onclick=()=>{PLAN=null;SEL=[t];store.set('tables.sel',SEL);play({n:10})};$('#again').onclick=()=>{LS=null;lesson(t,KDEF[t])};$('#hm').onclick=()=>learn(t);wirePlan();return}
   const G=GUIDE(t,L.k),[prompt,ans]=G[L.si],hasPrev=L.si>0;
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Your turn: ${t} × ${L.k}</h1><p>Question ${L.done+1} of 3 · use the trick one step at a time.</p></div>
   <div class="track"><i style="width:${(L.done+L.si/G.length)/3*100}%"></i></div>
@@ -329,13 +369,14 @@ function lcheck(){const L=LS,G=GUIDE(L.t,L.k),ans=G[L.si][1];
 
 /* ---------- climbing wall ---------- */
 let CL=null;const OPP0=1/8,LV=100;
-const oppSpeed=()=>{const v=store.get('tables.opp',OPP0);return v>0&&isFinite(v)?v:OPP0};
+const oppKey=S=>S.join('-');
+const oppSpeed=(S=SEL)=>{const m=store.get('tables.opp2',{}),v=m[oppKey(S)];return v>0&&isFinite(v)?v:1000/(paceFor(S)*1.15)};
 function climbStop(){if(CL){clearInterval(CL.tm);clearTimeout(CL.to);(CL.tos||[]).forEach(clearTimeout)}CL=null}
 function climbSetup(){climbStop();const sp=oppSpeed();
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Climbing wall 🧗</h1><p>Tables: <b>${SEL.join(', ')}</b>. Tap the hold with the right answer to climb a step. Tap the wrong one and you slip back down a step and have to climb it again. Get to the top before the rival!</p></div>
   <div class="grid">${[10,12,15].map(n=>`<button class="act" data-n="${n}"><span class="ic">${n}</span><h3>${n} steps</h3><p>${n===10?'A short wall':n===12?'A medium wall':'A tall wall'}</p></button>`).join('')}</div>
-  <p class="note" style="margin-top:12px">The rival's pace: <b>${(1/sp).toFixed(1)} seconds per step</b> on average. They climb in bursts and pauses, but get to the top at the time that pace gives. After each climb, their pace becomes the average of yours and theirs, plus 5%. <button class="link" id="rs">Reset their pace</button></p>`;
-  $('#hm').onclick=home;$('#rs').onclick=()=>{store.set('tables.opp',OPP0);climbSetup()};
+  <p class="note" style="margin-top:12px">The rival's pace for these tables: <b>${(1/sp).toFixed(1)} seconds per step</b> on average (based on how fast you answer them; more tables at once means a little slower). They climb in bursts and pauses, but get to the top at the time that pace gives. After each climb, their pace becomes the average of yours and theirs, plus 5%. <button class="link" id="rs">Reset their pace</button></p>`;
+  $('#hm').onclick=home;$('#rs').onclick=()=>{const m=store.get('tables.opp2',{});delete m[oppKey(SEL)];store.set('tables.opp2',m);climbSetup()};
   document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>climbStart(+b.dataset.n))}
 const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const HCOL=['#e0575f','#2f8fd8','#e0a21a','#33a06a','#9b59b6','#ff8a3d'];
@@ -365,8 +406,8 @@ function wallSVG(k,shirt,ghost){const N=CL.N;const top=-N*LV-110;
  </g></svg>`}
 function climbStart(N){climbStop();const wide=matchMedia('(min-width:700px)').matches;
   const w=[];let tot=0;for(let i=0;i<N;i++){const x=.35+Math.random()*1.5+(Math.random()<.2?1.5:0);w.push(x);tot+=x}
-  const sp=oppSpeed(),T=N/sp;let c=0;const sched=w.map(x=>(c+=x/tot*T));
-  CL={N,pos:0,falls:0,wide,t0:Date.now(),sp,lock:false,q:null,done:false,oppDone:false,HX:[200],HR:[200],r:0,sched,tos:[],holds:[]};
+  const S0=SEL.slice(),sp=oppSpeed(S0),T=N/sp;let c=0;const sched=w.map(x=>(c+=x/tot*T));
+  CL={S:S0,N,pos:0,falls:0,wide,t0:Date.now(),sp,lock:false,q:null,done:false,oppDone:false,HX:[200],HR:[200],r:0,sched,tos:[],holds:[]};
   $('#app').innerHTML=`<div class="top"><span class="count" id="cpos">Step 0 / ${N}</span><span class="count" id="ctime">0 s</span><button class="link" id="quit">Stop</button></div>
   <div class="panel" style="padding:10px"><div class="big" id="cq" style="font-size:clamp(2rem,8vw,3rem);margin:0"></div><div class="fb" id="cfb" aria-live="polite" style="text-align:center;min-height:1.6em"></div></div>
   <div class="walls ${wide?'two':''}" style="margin-top:10px"><div class="wallw">${wallSVG(1,'#e0575f',!wide)}<div class="ind top" id="i1t"></div><div class="ind bot" id="i1b"></div><span class="nm">You${wide?'':' (rival = ghost)'}</span></div>
@@ -416,15 +457,15 @@ function climbPick(v,el){const c=CL;if(!c||c.lock||c.done)return;c.lock=true;con
     c.tos.push(setTimeout(()=>{if(CL!==c)return;if(c.pos>0)c.pos--;const e=document.getElementById('cm1');e.classList.add('slip');setTimeout(()=>e.classList.remove('slip'),600);
       setClm('cm1',c.HX[c.pos],cy(c.pos),550,'cubic-bezier(.5,0,1,.6)');climbCam();$('#cpos').textContent=`Step ${c.pos} / ${c.N}`},420));
     c.to=setTimeout(()=>{if(CL!==c)return;c.holds=[];climbDraw();climbQ()},1900)}}
-function climbEnd(){const c=CL;if(!c)return;climbStop();const el=(Date.now()-c.t0)/1000,mine=c.N/el,opp=c.sp;const oppT=c.sched[c.N-1],win=el<=oppT;
-  let nxt=(mine+opp)/2*1.05;if(!(nxt>0&&isFinite(nxt)))nxt=opp;store.set('tables.opp',nxt);
+function climbEnd(){const c=CL;if(!c)return;climbStop();const PN=planNext();const el=(Date.now()-c.t0)/1000,mine=c.N/el,opp=c.sp;const oppT=c.sched[c.N-1],win=el<=oppT;
+  let nxt=(mine+opp)/2*1.05;if(!(nxt>0&&isFinite(nxt)))nxt=opp;{const m=store.get('tables.opp2',{});m[oppKey(c.S)]=nxt;store.set('tables.opp2',m)}
   if(win){BEST.climb=(BEST.climb||0)+1;}const bk='climbT'+c.N;const nb=!BEST[bk]||el<BEST[bk];if(nb)BEST[bk]=Math.round(el);store.set('tables.best',BEST);
   $('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">${c.N}-step wall</p><h2>${win?'You got to the top first! 🏁🧗':'The rival got there first this time 🧗'}</h2>
   <div class="stat"><div><b>${Math.round(el)} s</b>your time</div><div><b>${Math.round(oppT)} s</b>rival's time</div><div><b>${c.falls}</b>slips</div><div><b>${(1/mine).toFixed(1)}</b>your s/step</div></div>
   ${nb&&BEST[bk]===Math.round(el)?'<p><b>🎉 Your fastest time on this wall!</b></p>':''}
   <p class="note">Next time the rival averages <b>${(1/nxt).toFixed(1)} seconds per step</b> (was ${(1/opp).toFixed(1)}).</p>
-  <div class="row"><button class="btn primary" id="again">Climb again</button><button class="btn" id="hm">Back</button></div></div>`;
-  $('#again').onclick=()=>climbStart(c.N);$('#hm').onclick=home;flush();scrollTo(0,0)}
+  ${PN}<div class="row"><button class="btn primary" id="again">Climb again</button><button class="btn" id="hm">Back</button></div></div>`;
+  $('#again').onclick=()=>climbStart(c.N);$('#hm').onclick=home;wirePlan();flush();scrollTo(0,0)}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
