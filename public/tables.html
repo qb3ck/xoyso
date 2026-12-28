@@ -162,6 +162,7 @@ function home(){RUN=null;LS=null;clearInterval(window._tm);
   <button class="act" data-m="race"><span class="ic">🐇</span><h3>Race the tortoise</h3><p>Answer 15 questions before the tortoise gets to the finish!${BEST.race?` <b class="best good">Wins: ${BEST.race}</b>`:''}</p></button>
   <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, 8 seconds each.${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
   <button class="act" data-m="facts"><span class="ic">▦</span><h3>My facts</h3><p>A 12 × 12 map: ${secure} of 78 facts are secure${seen?'':' (nothing yet)'}.</p></button>
+  <a class="act" href="/tables-guide" style="text-decoration:none;color:inherit"><span class="ic">🖨</span><h3>Trick sheets to print</h3><p>3 pages: why × 10 adds a zero, building from a fact you know, and the 9s.</p></a>
   <button class="act" data-m="print"><span class="ic">🖨</span><h3>Print a worksheet</h3><p>40 questions from your chosen tables, with an answer sheet.</p></button></div>`;
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};

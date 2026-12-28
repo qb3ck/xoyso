@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Times tables · trick sheets to print</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{font:15px/1.5 'Nunito',system-ui,sans-serif;color:#13233f;background:#eef4f8;margin:0;padding:16px}
+.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar a{color:#56677f;font-weight:800}.bar button{font:inherit;font-weight:800;padding:10px 20px;border-radius:12px;border:2px solid #13233f;background:#13233f;color:#fff;cursor:pointer}
+.page{max-width:800px;margin:0 auto 18px;background:#fff;border:2px solid #d3dfeb;border-radius:14px;padding:22px 26px;break-after:page}
+h1{font:600 26px 'Fredoka',sans-serif;margin:0 0 4px}h2{font:600 18px 'Fredoka',sans-serif;margin:16px 0 6px;color:#0a7c86}
+.sub{margin:0 0 10px;color:#56677f}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.row>*{flex:1 1 220px}
+.box{border:2px solid #0a7c86;border-radius:12px;padding:8px 12px;background:#e9f7f8}
+.eq{font:600 20px 'Fredoka',sans-serif}
+table{border-collapse:collapse}td,th{border:2px solid #13233f;padding:4px 12px;text-align:center;font-weight:800;min-width:64px}th{background:#d8f1f3}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;margin:1px}
+.g0{background:#0a7c86}.g1{background:#e06a14}.xx{background:#bbb}
+.line{display:inline-block;border-bottom:2px solid #13233f;min-width:46px;height:1.1em;vertical-align:bottom}
+.you li{margin:7px 0}
+.arr{display:inline-block;line-height:0}.arr div{white-space:nowrap}
+.cap{font-weight:800;margin-top:4px}
+.big{font:600 22px 'Fredoka',sans-serif}
+.sol{font-size:12px;color:#56677f;margin-top:8px;border-top:1px dashed #aaa;padding-top:6px}
+@media print{body{background:#fff;padding:0;font-size:12.5px;line-height:1.38}h1{font-size:22px}h2{font-size:15px;margin:10px 0 4px}.dot{width:11px;height:11px;margin:1px}.eq{font-size:17px}.eq,.box p{margin:3px 0}.you li{margin:4px 0}td,th{padding:2px 9px}.page{break-inside:avoid}.bar{display:none}.page{border:0;border-radius:0;padding:0;margin:0}.page:last-of-type{break-after:auto}}
+</style></head><body>
+<div class="bar"><a href="/tables">← Times tables</a><button onclick="print()">🖨 Print all 3 sheets</button><span>(Each sheet is one A4 page. Choose “Save as PDF” to keep them.)</span></div>
+
+<!-- SHEET 1 -->
+<section class="page">
+<h1>Sheet 1 · Why does × 10 just add a zero?</h1>
+<p class="sub">It is not a magic trick. Here is what really happens.</p>
+<h2>A bundle of ten is worth 10</h2>
+<p>Take 7 single cubes: that is 7. Now we need <b>10 × 7</b>: ten lots of 7. Every single cube becomes a bundle (a “ten”). 7 cubes → 7 tens.</p>
+<div class="row">
+ <div><div class="cap">7 ones = 7</div><div id="s1a"></div></div>
+ <div><div class="cap">× 10 → 7 tens = 70</div><div id="s1b"></div></div>
+</div>
+<h2>Every digit slides one place to the left</h2>
+<div class="row"><div>
+<table><tr><th>Hundreds</th><th>Tens</th><th>Ones</th></tr>
+<tr><td></td><td></td><td>7</td></tr>
+<tr><td></td><td>7</td><td class="" style="color:#e06a14">0</td></tr></table>
+<p class="note">7 moved from the ones place to the tens place. The ones place is now empty, so we fill it with <b>0</b>. That is the zero!</p></div>
+<div>
+<table><tr><th>Hundreds</th><th>Tens</th><th>Ones</th></tr>
+<tr><td></td><td>2</td><td>3</td></tr>
+<tr><td>2</td><td>3</td><td style="color:#e06a14">0</td></tr></table>
+<p class="note">10 × 23 = 230. Both digits slid one place left, and a 0 holds the empty ones place.</p></div></div>
+<h2>Ten rows of seven (or seven rows of ten)</h2>
+<div class="row"><div><div id="s1c"></div></div><div class="box"><p class="eq">10 × 7 = 70</p><p>Ten rows of 7 dots. Count the rows in tens: 7, 14, 21… or flip it round: <b>7 rows of 10</b> is 10, 20, 30, 40, 50, 60, 70. Same dots!</p></div></div>
+<h2>Your turn</h2>
+<ol class="you"><li>10 × 4 = <span class="line"></span> &nbsp; (4 ones become 4 <span class="line"></span>)</li><li>10 × 9 = <span class="line"></span></li><li>10 × 15 = <span class="line"></span> &nbsp; (the 1 and the 5 each slide one place to the left)</li><li>10 × 36 = <span class="line"></span></li><li>Why is 10 × 8 not “80 because you add a zero”, but because… <span class="line" style="min-width:280px"></span></li></ol>
+<p class="sol">Answers: 40 (4 tens), 90, 150, 360. Because 8 ones become 8 tens, and the ones place needs a 0 to hold it.</p>
+</section>
+
+<!-- SHEET 2 -->
+<section class="page">
+<h1>Sheet 2 · Use a fact you already know</h1>
+<p class="sub">You do not need to know every fact. Start from one you know and move.</p>
+<h2>Example: you do not know 7 × 5, but you know 5 × 5 = 25</h2>
+<div class="row"><div><div id="s2a"></div></div><div class="box"><p class="eq">5 × 5 = 25</p><p class="eq">+ 2 × 5 = 10</p><p class="eq" style="color:#e06a14">7 × 5 = 35</p><p>7 rows is 5 rows <b>plus 2 more rows</b>. Teal rows are the fact in your head, orange rows are the ones you add.</p></div></div>
+<h2>Moving down works too</h2>
+<div class="row"><div><div id="s2b"></div></div><div class="box"><p class="eq">5 × 8 = 40</p><p class="eq">− 1 × 8 = 8</p><p class="eq" style="color:#e06a14">4 × 8 = 32</p><p>4 rows is 5 rows <b>take away 1 row</b>. The grey row is taken away.</p></div></div>
+<h2>Three moves to remember</h2>
+<ul><li><b>One more row</b>: add the number once. 6 × 7 = 5 × 7 + 7 = 35 + 7 = 42.</li><li><b>One fewer row</b>: take the number away once. 4 × 7 = 5 × 7 − 7 = 35 − 7 = 28.</li><li><b>Two more rows</b>: add the 2 times table. 7 × 6 = 5 × 6 + 2 × 6 = 30 + 12 = 42.</li></ul>
+<p>Good facts to hold in your head: <b>2s, 5s, 10s</b> and the doubles (3 × 3 = 9, 4 × 4 = 16, 5 × 5 = 25, 6 × 6 = 36).</p>
+<h2>Your turn</h2>
+<ol class="you">
+<li>You know 5 × 6 = 30. So 6 × 6 = 30 + <span class="line"></span> = <span class="line"></span></li>
+<li>You know 5 × 7 = 35. So 7 × 7 = 35 + <span class="line"></span> = <span class="line"></span> (hint: two more rows of 7)</li>
+<li>You know 5 × 8 = 40. So 6 × 8 = <span class="line"></span> + <span class="line"></span> = <span class="line"></span></li>
+<li>You know 5 × 9 = 45. So 4 × 9 = 45 − <span class="line"></span> = <span class="line"></span></li>
+<li>You know 6 × 6 = 36. So 7 × 6 = 36 + <span class="line"></span> = <span class="line"></span></li>
+<li>You know 4 × 4 = 16. So 5 × 4 = 16 + <span class="line"></span> = <span class="line"></span></li>
+</ol>
+<p class="sol">Answers: 6 → 36; 14 → 49; 40 + 8 = 48; 9 → 36; 6 → 42; 4 → 20.</p>
+</section>
+
+<!-- SHEET 3 -->
+<section class="page">
+<h1>Sheet 3 · The 9 times table</h1>
+<p class="sub">9 is just one less than 10. So 9 lots of a number is 10 lots <b>take away</b> 1 lot.</p>
+<h2>Example: 9 × 4</h2>
+<div class="row"><div><div id="s3a"></div></div><div class="box"><p class="eq">10 × 4 = 40</p><p class="eq">− 1 × 4 = 4</p><p class="eq" style="color:#e06a14">9 × 4 = 36</p><p><b>Why it works:</b> 9 rows of 4 is the same as 10 rows of 4 with the last row crossed out. Ten rows is easy (40). Cross one row out (take away 4) and 36 are left.</p></div></div>
+<h2>Do it for every 9</h2>
+<table><tr><th>9 ×</th><th>10 × that</th><th>take away</th><th>answer</th></tr>
+<tr><td>2</td><td>20</td><td>2</td><td>18</td></tr><tr><td>3</td><td>30</td><td>3</td><td>27</td></tr><tr><td>5</td><td>50</td><td>5</td><td>45</td></tr><tr><td>6</td><td>60</td><td>6</td><td>54</td></tr><tr><td>7</td><td>70</td><td>7</td><td>63</td></tr><tr><td>8</td><td>80</td><td>8</td><td>72</td></tr></table>
+<h2>Patterns (so you can check your answer)</h2>
+<div class="row"><div class="box"><p>The <b>digits of every answer add up to 9</b>: 18 → 1+8, 27 → 2+7, 36 → 3+6, 45 → 4+5, 54, 63, 72, 81, 90.</p><p>The tens digit goes <b>up</b> by one each time while the ones digit goes <b>down</b> by one: 09, 18, 27, 36, 45, 54, 63, 72, 81, 90.</p><p><i>Why?</i> Each step adds 10 and takes away 1, so the tens go up 1 and the ones go down 1.</p></div>
+<div><div class="cap">The finger trick (9 × 4)</div><div id="s3b"></div><p>Hold up all 10 fingers. Bend down finger number <b>4</b>. Fingers on the left of it = <b>3</b> tens. Fingers on the right = <b>6</b> ones. So 9 × 4 = <b>36</b>.</p></div></div>
+<h2>Your turn</h2>
+<ol class="you"><li>9 × 6 = 10 × 6 − 6 = <span class="line"></span> − 6 = <span class="line"></span></li><li>9 × 7 = 10 × 7 − 7 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>9 × 8 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>9 × 9 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>9 × 11 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>Check each answer: do the digits add up to 9?</li></ol>
+<p class="sol">Answers: 60 − 6 = 54; 70 − 7 = 63; 80 − 8 = 72; 90 − 9 = 81; 110 − 11 = 99 (digits 9 + 9 = 18, then 1 + 8 = 9).</p>
+</section>
+<script>
+function dots(rows,cols,spec){ // spec: array of colour classes per row
+  let h='<div class="arr">';for(let r=0;r<rows;r++){h+='<div>'+`<span class="dot ${spec[r]||'g0'}"></span>`.repeat(cols)+'</div>'}return h+'</div>'}
+const $=s=>document.querySelector(s);
+// sheet 1
+$('#s1a').innerHTML=dots(1,7,[]);
+$('#s1b').innerHTML='<div class="arr">'+[...Array(7)].map(()=>'<div><span style="display:inline-block;width:98px;height:14px;background:#0a7c86;border-radius:4px;margin:1px"></span></div>').join('')+'</div><div style="font-size:12px;color:#56677f">each bar is a ten (10)</div>';
+$('#s1c').innerHTML=dots(10,7,[]);
+// sheet 2
+$('#s2a').innerHTML=dots(7,5,['g0','g0','g0','g0','g0','g1','g1']);
+$('#s2b').innerHTML=dots(5,8,['g0','g0','g0','g0','xx']);
+// sheet 3
+$('#s3a').innerHTML=dots(10,4,['g0','g0','g0','g0','g0','g0','g0','g0','g0','xx']);
+let f='<svg viewBox="0 0 300 120" width="300">';
+for(let i=1;i<=10;i++){const x=15+(i-1)*29,bent=i===4,h=bent?30:70;f+=`<rect x="${x}" y="${100-h}" width="20" height="${h}" rx="9" fill="${bent?'#bbb':i<4?'#0a7c86':'#e06a14'}"/><text x="${x+10}" y="115" font-size="11" text-anchor="middle" font-weight="700">${i}</text>`}
+f+='<text x="45" y="14" font-size="12" font-weight="800" fill="#0a7c86">3 tens</text><text x="195" y="14" font-size="12" font-weight="800" fill="#e06a14">6 ones</text></svg>';
+$('#s3b').innerHTML=f;
+</script></body></html>
