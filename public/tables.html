@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Times tables · practice and games</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<link rel="manifest" href="/tables.webmanifest"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
 <style>
 
 :root{--bg:#eef4f8;--card:#fff;--ink:#13233f;--muted:#56677f;--line:#d3dfeb;--hi:#0a7c86;--hi-soft:#d8f1f3;--warm:#b4540a;--warm-soft:#ffe9dc;--good:#1b7f45;--good-soft:#dcf5e5;--bad:#c2362b;--bad-soft:#fde4e1;--display:'Fredoka','Trebuchet MS',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -107,11 +107,19 @@ figcaption{font-size:.9rem;color:var(--muted)}
 .hd{cursor:pointer}.hd:hover path:nth-child(2){filter:brightness(1.12)}.hd.okh path:nth-child(2){stroke:#2ecc71;stroke-width:6}.hd.noh path:nth-child(2){stroke:#e74c3c;stroke-width:6}
 .clm{pointer-events:none}.clm.slip{animation:slip2 .55s}@keyframes slip2{25%{filter:brightness(.8)}}
 .hd:focus{outline:none}
+.dotsvg{display:block;width:100%;max-width:520px;margin:0 auto;background:#fff;border:2px solid var(--line);border-radius:16px;touch-action:manipulation}
+.dotsvg .ln{stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;fill:none}.dotsvg .dt{fill:var(--card);stroke:var(--ink);stroke-width:.8}.dotsvg .dt.on{fill:var(--warm);animation:pls 1s infinite}.dotsvg .dt.dn{fill:var(--ink)}
+.dotsvg text{font-family:var(--display);font-size:3.6px;fill:var(--muted);text-anchor:middle;font-weight:600}
+@keyframes pls{50%{r:3.8}}@media(prefers-reduced-motion:reduce){.dotsvg .dt.on{animation:none}}
+.mos{display:grid;gap:3px;max-width:460px;margin:0 auto;width:100%}.mos button{aspect-ratio:1;border:0;border-radius:6px;background:var(--line);color:var(--muted);font-family:var(--display);font-size:1rem;padding:0}
+.mos button.bg{background:#e8f0f8;cursor:default}.mos button.sel{outline:3px solid var(--ink);outline-offset:1px}.mos button.fill{animation:pop .35s}.mos.peek button:not(.fill):not(.bg){opacity:.9}
+@keyframes pop{50%{transform:scale(1.18)}}
+.picc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 #sheet{display:none}
 @media print{body>#app{display:none}#sheet{display:block;color:#000;font:14pt/1.9 'Nunito',sans-serif}#sheet h1{font-size:20pt}#sheet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}#sheet .pb{break-before:page}body{background:#fff;padding:0}}
 </style></head><body>
 <div id="app"></div><div id="sheet"></div>
-<script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 const $=(s,r=document)=>r.querySelector(s);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const session=()=>{const o=store.get('geo.session',null);return o&&o.token?o:null};
@@ -127,7 +135,7 @@ let SPD=store.get('tables.spd',{});
 function trackSpeed(t,ms,mc){if(ms>20000||ms<600)return;const k=mc?'mc':'ty';const o=SPD[t]||{};o[k]=o[k]?Math.round(o[k]*.75+ms*.25):Math.round(ms);SPD[t]=o;store.set('tables.spd',SPD)}
 const spdOf=t=>{const o=SPD[t]||{};return o.ty?o.ty:o.mc?o.mc*1.35:6500};
 function paceFor(S){const m=S.reduce((a,t)=>a+spdOf(t),0)/S.length;return m*Math.min(1.4,1+.06*(S.length-1))}   // ms per question
-function grade(a,b,ok,ms,mc){const k=fkey(a,b);let x=BOX[k]??0;if(ok)trackSpeed(a,ms,mc);
+function grade(a,b,ok,ms,mc,nt){const k=fkey(a,b);let x=BOX[k]??0;if(ok&&!nt)trackSpeed(a,ms,mc);
   if(ok){if(mc){if(x<3)x++}else x=ms<=4000?x+1:(x<2?x+1:x)}else x=Math.max(0,x-2);BOX[k]=Math.min(5,x);store.set('tables.boxes',BOX);
   if(session()){const q=store.get('tables.q',[]);q.push({id:'tab:'+k,c:!!ok});store.set('tables.q',q);flush()}}
 async function loadSrv(){const u=session();if(!u)return;try{await flush();const r=await rpc('get_progress',{p_token:u.token});let ch=false;
@@ -194,7 +202,7 @@ function guideHTML(){const p=getPlan(),nx=p.items.findIndex(x=>!x.done);
   <div class="row" style="justify-content:flex-start"><button class="btn primary" id="gd">${nx<0?'Make another plan':nx===0&&!p.items.some(x=>x.done)?'▶ Start today’s plan':'▶ Next: '+describe(p.items[nx])}</button></div>
   <p class="note" style="margin:0">The plan picks the next table for you, mixes in older tables to keep them fresh, and uses your answer speeds to set the pace in the games.</p></div>`}
 
-function home(){RUN=null;LS=null;PLAN=null;climbStop();clearInterval(window._tm);
+function home(){RUN=null;LS=null;PLAN=null;ASK=null;climbStop();clearInterval(window._tm);
   const next=ORDER.find(t=>!mastered(t));
   const tabs=[...Array(11)].map((_,i)=>i+2).map(t=>`<button class="tchip ${SEL.includes(t)?'on':''} ${mastered(t)?'done':''}" data-t="${t}" aria-pressed="${SEL.includes(t)}">${t}<span class="pc"><i style="width:${pct(t)}%"></i></span></button>`).join('');
   const seen=Object.keys(BOX).length,secure=Object.values(BOX).filter(x=>x>=3).length;
@@ -206,6 +214,8 @@ function home(){RUN=null;LS=null;PLAN=null;climbStop();clearInterval(window._tm)
   <button class="act" data-m="practice"><span class="ic">✓</span><h3>Practice</h3><p>10 questions. It asks the facts you find hard more often.</p></button>
   <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>An interactive lesson for each table: watch the trick with dots, then try it yourself.</p></button>
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
+  <button class="act" data-m="dots"><span class="ic">•–•</span><h3>Join the dots</h3><p>No timer. Answer each question to draw the next line and reveal a picture.</p></button>
+  <button class="act" data-m="mosaic"><span class="ic">▦</span><h3>Colour mosaic</h3><p>No timer. Answer a question to colour in a square. What is the mystery picture?</p></button>
   <button class="act" data-m="climb"><span class="ic">🧗</span><h3>Climbing wall</h3><p>Pick the right hold to climb. A wrong hold and you slip down a step! Beat the climber behind you.${BEST.climb?` <b class="best good">Wins: ${BEST.climb}</b>`:''}</p></button>
   <button class="act" data-m="race"><span class="ic">🐇</span><h3>Race the tortoise</h3><p>Answer 15 questions before the tortoise gets to the finish!${BEST.race?` <b class="best good">Wins: ${BEST.race}</b>`:''}</p></button>
   <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, a few seconds each (it adjusts to your speed).${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
@@ -216,7 +226,7 @@ function home(){RUN=null;LS=null;PLAN=null;climbStop();clearInterval(window._tm)
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};
   $('#sug').onclick=()=>{SEL=[next||2];store.set('tables.sel',SEL);home()};
-  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({climb:climbSetup,practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({dots:()=>calmSetup('dots'),mosaic:()=>calmSetup('mosaic'),climb:climbSetup,practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
   flush();}
 /* ---------- play (practice, speed, race, check) ---------- */
 const MODE={n:'Practice',speed:'60-second round',race:'Race the tortoise',check:'Check'};
@@ -226,7 +236,7 @@ function play(o){climbStop();clearInterval(window._tm);const name=o.speed?MODE.s
   <div class="grid">${bs.map(([n,t,d])=>`<button class="act" data-n="${n}"><span class="ic">${n||'123'}</span><h3>${t}</h3><p>${d}${n===CH?' · last time':''}</p></button>`).join('')}</div>
   <p class="note" style="margin-top:12px">Best scores are only kept when you type the answers.${o.race?` The tortoise moves at about ${(Math.max(2500,paceFor(SEL)*1.1)/1000).toFixed(1)} seconds per step for these tables.`:''}${o.check?` You get about ${Math.round(Math.min(12000,Math.max(6000,paceFor(SEL)*1.4))/1000)} seconds for each question.`:''}</p>`;
   $('#hm').onclick=home;document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;CH=n;store.set('tables.ch',CH);start(n?{...o,choices:n}:o)})}
-function start(o){LS=null;const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
+function start(o){LS=null;ASK=null;const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
   if(o.race)RUN.tortTimer=setInterval(()=>{if(!RUN||RUN.o!==o)return clearInterval(RUN&&RUN.tortTimer);RUN.tort++;lanes();if(RUN.tort>=15)endRun('lose')},Math.max(2500,Math.round(paceFor(S)*1.1)));
   if(o.speed)window._tm=setInterval(()=>{const left=60-(Date.now()-RUN.startAt)/1000;const bar=$('#tbar');if(bar)bar.style.width=Math.max(0,left/60*100)+'%';const c=$('#cnt');if(c)c.textContent=Math.max(0,Math.ceil(left))+'s';if(left<=0)endRun()},200);
   next()}
@@ -278,7 +288,7 @@ function endRun(res){const r=RUN;if(!r)return;const PN=planNext();clearInterval(
   $('#again').onclick=()=>start(o);$('#hm').onclick=home;wirePlan();flush();scrollTo(0,0)}
 /* ---------- learn ---------- */
 let LT=2,COVER=false,SELF=null;
-function learn(t,f){LS=null;PLAN=null;climbStop();LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
+function learn(t,f){LS=null;PLAN=null;ASK=null;climbStop();LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
   const lines=[...Array(12)].map((_,i)=>{const k=i+1,b=box(t,k);return `<button data-k="${k}" class="${SELF===k?'sel':''}"><span>${k} × ${t}</span><span class="${COVER&&!SHOWN.has(k)?'hid':''}">= ${t*k}</span></button>`}).join('');
   let arr='';if(SELF){const k=SELF;arr=`<div class="panel"><p class="eyebrow">${k} rows of ${t}</p><div class="arr" style="grid-template-columns:repeat(${t},15px)">${[...Array(k*t)].map((_,i)=>`<i class="${Math.floor(i/t)%2?'alt':''}"></i>`).join('')}</div><p class="note" style="text-align:center">${k} × ${t} = ${k*t} · it is the same as ${t} × ${k}</p></div>`}
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Learn the ${t} times table</h1></div>
@@ -404,7 +414,7 @@ function wallSVG(k,shirt,ghost){const N=CL.N;const top=-N*LV-110;
   <rect x="0" y="102" width="400" height="400" fill="#2f5d8a"/><rect x="0" y="102" width="400" height="10" fill="#4f86bd"/>
   ${ghost?climberSVG('#2f8fd8','gh1',true):''}<g id="hl${k}"></g>${climberSVG(shirt,'cm'+k,false)}
  </g></svg>`}
-function climbStart(N){climbStop();const wide=matchMedia('(min-width:700px)').matches;
+function climbStart(N){climbStop();ASK=null;const wide=matchMedia('(min-width:700px)').matches;
   const w=[];let tot=0;for(let i=0;i<N;i++){const x=.35+Math.random()*1.5+(Math.random()<.2?1.5:0);w.push(x);tot+=x}
   const S0=SEL.slice(),sp=oppSpeed(S0),T=N/sp;let c=0;const sched=w.map(x=>(c+=x/tot*T));
   CL={S:S0,N,pos:0,falls:0,wide,t0:Date.now(),sp,lock:false,q:null,done:false,oppDone:false,HX:[200],HR:[200],r:0,sched,tos:[],holds:[]};
@@ -466,6 +476,87 @@ function climbEnd(){const c=CL;if(!c)return;climbStop();const PN=planNext();cons
   <p class="note">Next time the rival averages <b>${(1/nxt).toFixed(1)} seconds per step</b> (was ${(1/opp).toFixed(1)}).</p>
   ${PN}<div class="row"><button class="btn primary" id="again">Climb again</button><button class="btn" id="hm">Back</button></div></div>`;
   $('#again').onclick=()=>climbStart(c.N);$('#hm').onclick=home;wirePlan();flush();scrollTo(0,0)}
+
+/* ---------- calm (untimed) activities: join the dots, colour mosaic ---------- */
+let ASK=null;
+function askQ(){const [t,k]=pick(SEL);const f=Math.random()<.5;const a1=f?t:k,b1=f?k:t;const kind=Math.random()<.8||box(t,k)<1?'mul':'div';
+  return kind==='mul'?{a:t,b:k,txt:`${a1} × ${b1} = `,ans:t*k,kind:'mul'}:{a:t,b:k,txt:`${t*k} ÷ ${a1} = `,ans:b1,kind:'div'}}
+function ask(box_,q,ch,cb){q.opts=ch?mkOpts(q,ch):null;ASK={q,ch,typed:'',lock:false,cb,t0:Date.now(),el:box_};askDraw()}
+function askDraw(){const A=ASK,q=A.q;if(!A)return;
+  A.el.innerHTML=`<div class="big" id="aq" style="font-size:clamp(2rem,9vw,3.2rem)">${q.txt}<span class="ans">${A.typed||'?'}</span></div><div class="fb" id="afb" aria-live="polite" style="text-align:center;min-height:2.2em"></div>
+  ${A.ch?`<div class="choices">${q.opts.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}</div>`:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b">⌫</button><button data-k="0">0</button><button class="go" data-k="go">OK</button></div>`}`;
+  A.el.onclick=e=>{if(!ASK||ASK.lock)return;const v=e.target.closest('[data-v]'),k=e.target.closest('[data-k]');if(v){ASK.typed=v.dataset.v;askSubmit()}else if(k)askKey(k.dataset.k)}}
+function askKey(k){const A=ASK;if(!A||A.lock)return;if(k==='b')A.typed=A.typed.slice(0,-1);else if(k==='go'){if(A.typed)return askSubmit()}else if(A.typed.length<3)A.typed+=k;
+  const e=$('#aq');if(e)e.innerHTML=`${A.q.txt}<span class="ans">${A.typed||'?'}</span>`;if(k!=='go'&&k!=='b'&&A.typed.length===String(A.q.ans).length)askSubmit()}
+function askSubmit(){const A=ASK;if(!A||A.lock)return;A.lock=true;const q=A.q,ok=+A.typed===q.ans;grade(q.a,q.b,ok,Date.now()-A.t0,!!A.ch,true);
+  const e=$('#aq');e.innerHTML=`${q.txt}<span class="ans ${ok?'ok':'no'}">${q.ans}</span>`;
+  document.querySelectorAll('#'+A.el.id+' .choices .opt').forEach(b=>{b.disabled=true;if(+b.dataset.v===q.ans)b.classList.add('ok');else if(b.dataset.v===A.typed)b.classList.add('no')});
+  const fb=$('#afb');if(ok){fb.className='fb good';fb.innerHTML='<span class="v">'+['Yes!','Great!','Correct!','Nice one!','Spot on!'][Math.floor(Math.random()*5)]+'</span>';setTimeout(()=>{if(ASK===A)A.cb(true)},750)}
+  else{fb.className='fb bad';fb.innerHTML=`<span class="v">${q.a} × ${q.b} = ${q.a*q.b}</span><br><small>${TRICK[Math.max(q.a,q.b)>9&&Math.min(q.a,q.b)>1?Math.min(q.a,q.b):(q.a>1?q.a:q.b)]||''}</small><br>`;
+    const b=document.createElement('button');b.className='btn primary';b.textContent='OK';b.onclick=()=>{if(ASK===A)A.cb(false)};fb.append(b);b.focus()}}
+/* pictures */
+function dens(p,m){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];o.push(a);const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(d/m);for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/(n+1),a[1]+(b[1]-a[1])*k/(n+1)])}return o.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10])}
+function fit(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=76/Math.max(x1-x0,y1-y0);return p.map(q=>[50+(q[0]-(x0+x1)/2)*sc,50+(q[1]-(y0+y1)/2)*sc])}
+const STAR=(()=>{const o=[];for(let i=0;i<10;i++){const a=(-90+36*i)*Math.PI/180,r=i%2?19:46;o.push([50+r*Math.cos(a),54+r*Math.sin(a)])}return o})();
+const HEART=(()=>{const o=[];for(let i=0;i<18;i++){const t=i/18*2*Math.PI;o.push([16*Math.pow(Math.sin(t),3),-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])}return fit(o)})();
+const DPIC=[
+ {id:'star',n:'Star',e:'⭐',fill:'#f5c542',pts:dens(STAR,24),deco:'<path d="M50 30l5 12 12 1-9 8 3 13-11-7-11 7 3-13-9-8 12-1z" fill="#fff4b8"/>'},
+ {id:'heart',n:'Heart',e:'❤️',fill:'#e0575f',pts:HEART,deco:'<path d="M30 34q6-9 14-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'},
+ {id:'house',n:'House',e:'🏠',fill:'#e8b07a',pts:dens([[20,90],[20,52],[8,52],[50,14],[65,27],[65,16],[75,16],[75,36],[92,52],[80,52],[80,90],[60,90],[60,66],[40,66],[40,90]],34),deco:'<rect x="44" y="68" width="12" height="22" fill="#8a5a2b"/><rect x="26" y="58" width="12" height="12" fill="#bfe3f5" stroke="#2f8fd8"/><rect x="62" y="58" width="12" height="12" fill="#bfe3f5" stroke="#2f8fd8"/>'},
+ {id:'fish',n:'Fish',e:'🐟',fill:'#5bb3e8',pts:dens([[10,50],[25,33],[45,25],[65,30],[78,45],[92,26],[92,74],[78,55],[65,70],[45,75],[25,67]],28),deco:'<circle cx="28" cy="45" r="5" fill="#fff"/><circle cx="27" cy="45" r="2.4" fill="#222"/><path d="M20 58q6 4 12 0" stroke="#2f6b94" stroke-width="2" fill="none"/>'},
+ {id:'rocket',n:'Rocket',e:'🚀',fill:'#d5dce8',pts:dens([[50,5],[63,20],[67,45],[67,68],[82,86],[82,95],[66,88],[58,95],[50,88],[42,95],[34,88],[18,95],[18,86],[33,68],[33,45],[37,20]],40),deco:'<circle cx="50" cy="42" r="8" fill="#7cc6f2" stroke="#4a6fa5" stroke-width="2"/><path d="M42 90q8 12 16 0z" fill="#ff8a3d"/>'},
+ {id:'cat',n:'Cat',e:'🐱',fill:'#f0a04b',pts:dens([[20,15],[35,32],[65,32],[80,15],[88,55],[80,80],[50,92],[20,80],[12,55]],26),deco:'<circle cx="36" cy="52" r="4" fill="#222"/><circle cx="64" cy="52" r="4" fill="#222"/><path d="M46 62l4 4 4-4z" fill="#e0575f"/><path d="M50 66q-5 6-10 3M50 66q5 6 10 3" stroke="#222" stroke-width="1.5" fill="none"/><path d="M22 62l-14-3M22 66l-14 4M78 62l14-3M78 66l14 4" stroke="#222" stroke-width="1.2"/>'}];
+const MPAL={R:'#e0575f',B:'#2f8fd8',Y:'#f5c542',G:'#33a06a',K:'#222',W:'#ffffff',P:'#e86bb0',D:'#8a5a2b',O:'#ff8a3d',p:'#ffc2d6',g:'#9aa8bd',S:'#7cc6f2'};
+const MPIC=[
+ {id:'heart',n:'Heart',e:'❤️',g:['..........','.RR....RR.','RRpR..RRRR','RRRRRRRRRR','RRRRRRRRRR','.RRRRRRRR.','..RRRRRR..','...RRRR...','....RR....','..........']},
+ {id:'smile',n:'Smiley',e:'😀',g:['...YYYY...','..YYYYYY..','.YYYYYYYY.','.YBYYYYBY.','YYBYYYYBYY','YYYYYYYYYY','YYKYYYYKYY','.YYKKKKYY.','..YYYYYY..','...YYYY...']},
+ {id:'house',n:'House',e:'🏠',g:['.....R....','....RRR...','...RRRRR..','..RRRRRRR.','.RRRRRRRRR','..YYYYYYY.','..YSYYYSY.','..YSYYYSY.','..YYYDYYY.','GGGGGGGGGG']},
+ {id:'fish',n:'Fish',e:'🐟',g:['..........','....BBB...','..BBBBBB.B','.BBWKBBBBB','BBBBBBBBBB','.BBBBBBBBB','..BBBBBB.B','...BBB....','..........','..........']},
+ {id:'flower',n:'Flower',e:'🌸',g:['...P..P...','..PPPPPP..','..PPYYPP..','..PPYYPP..','..PPPPPP..','...P.G.P..','.....G....','..GG.G.GG.','...GGGGG..','.....G....']},
+ {id:'rocket',n:'Rocket',e:'🚀',g:['....gg....','...gggg...','...gSSg...','...gSSg...','...gggg...','..RgggRR..','..R.gg.R..','....OO....','...OOOO...','....OO....']}];
+const MCOUNT=p=>p.g.join('').replace(/\./g,'').length;
+function calmSetup(kind){climbStop();ASK=null;const pics=kind==='dots'?DPIC:MPIC;const ms=[[0,'Type the answer'],[2,'2 choices'],[3,'3 choices'],[4,'4 choices']];
+  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${kind==='dots'?'Join the dots':'Colour mosaic'}</h1><p>${kind==='dots'?'Every dot has a question. Answer it to draw the next line. When the last line is drawn, the picture comes to life!':'Every grey square has a question. Answer it to colour the square in. Can you guess the mystery picture?'} There is no timer. Tables: <b>${SEL.join(', ')}</b></p></div>
+  <div class="panel"><p class="eyebrow">1. How do you want to answer?</p><div class="chips" id="ms">${ms.map(([n,t])=>`<button class="chip" data-c="${n}" style="padding:8px 16px;border-radius:99px;border:2px solid var(--ink);font-weight:800;background:${n===CH?'var(--ink)':'var(--card)'};color:${n===CH?'var(--bg)':'var(--ink)'}">${t}</button>`).join('')}</div></div>
+  <p class="sec">2. Choose a picture</p><div class="grid">${pics.map((p,i)=>`<button class="act" data-p="${i}"><span class="ic">${p.e}</span><h3>${kind==='dots'?'A mystery shape':p.n}</h3><p>${kind==='dots'?p.pts.length+' dots':MCOUNT(p)+' squares'}${kind==='mosaic'?(()=>{const f=(store.get('tables.mosaic',{})[p.id]||[]).length;return f?` · ${f} done`:''})():''}</p></button>`).join('')}</div>`;
+  $('#hm').onclick=home;$('#ms').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CH=+b.dataset.c;store.set('tables.ch',CH);calmSetup(kind)}};
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>kind==='dots'?dotsStart(+b.dataset.p):mosaicStart(+b.dataset.p))}
+/* join the dots */
+let DT=null;
+function dotsStart(i){const p=DPIC[i];DT={p,i,k:1,ok:0};dotsDraw()}
+function dotsDraw(){const D=DT,p=D.p,n=p.pts.length,done=D.k>n;
+  const lines=[];for(let j=1;j<D.k&&j<n;j++)lines.push([p.pts[j-1],p.pts[j]]);if(D.k>n)lines.push([p.pts[n-1],p.pts[0]]);
+  const poly=done?`<polygon points="${p.pts.map(q=>q.join(',')).join(' ')}" fill="${p.fill}" stroke="#13233f" stroke-width="1.6" stroke-linejoin="round" style="animation:pop .6s"/>${p.deco}`:'';
+  const cur=D.k<=n?(D.k===n?0:D.k):-1; // dot to reach
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${Math.min(D.k,n+1)-1} of ${n} lines</span></div><div class="track"><i style="width:${(D.k-1)/n*100}%"></i></div>
+  <svg class="dotsvg" viewBox="0 0 100 100" role="img" aria-label="Join the dots">${done?poly:lines.map(l=>`<line class="ln" x1="${l[0][0]}" y1="${l[0][1]}" x2="${l[1][0]}" y2="${l[1][1]}"/>`).join('')}
+   ${p.pts.map((q,j)=>`<circle class="dt ${!done&&j===cur?'on':j<D.k-1||done?'dn':''}" cx="${q[0]}" cy="${q[1]}" r="2.3"/>${done?'':`<text x="${q[0]}" y="${q[1]-3.6}">${j+1}</text>`}`).join('')}</svg>
+  ${done?`<div class="panel" style="text-align:center;margin-top:12px"><h2>You made a ${p.n.toLowerCase()}! ${p.e}</h2><div class="row"><button class="btn primary" id="nw">Another picture</button><button class="btn" id="hm2">Back</button></div></div>`
+   :`<div class="panel" id="ab" style="margin-top:12px"><p class="eyebrow" style="text-align:center">${D.k===1?'Start at dot 1, then':'Draw the line to'} dot ${D.k===n+0?1:D.k+1}</p><div id="abx"></div></div>`}`;
+  $('#hm').onclick=home;if(done){$('#nw').onclick=()=>calmSetup('dots');$('#hm2').onclick=home;return}
+  const to=D.k;// answering unlocks line from point k-1 to k (k=1 unlocks nothing -> go on)
+  ask($('#abx'),askQ(),CH,ok=>{if(ok){D.k++;D.ok++;dotsDraw()}else dotsAgain()})}
+function dotsAgain(){const D=DT;const b=$('#abx');ask(b,askQ(),CH,ok=>{if(ok){D.k++;dotsDraw()}else dotsAgain()})}
+/* colour mosaic */
+let MS=null;
+function mosaicStart(i){const p=MPIC[i];const saved=store.get('tables.mosaic',{})[p.id]||[];MS={p,i,fill:new Set(saved),sel:null,peek:false};mosaicDraw()}
+function mosaicDraw(){const M=MS,g=M.p.g,tot=MCOUNT(M.p);const done=M.fill.size>=tot;
+  const cells=[];for(let r=0;r<10;r++)for(let c=0;c<10;c++){const ch=g[r][c],id=r*10+c;
+    if(ch==='.')cells.push(`<button class="bg" disabled aria-hidden="true"></button>`);
+    else if(M.fill.has(id))cells.push(`<button class="fill" disabled style="background:${MPAL[ch]}"></button>`);
+    else cells.push(`<button data-c="${id}" class="${M.sel===id?'sel':''}" ${M.peek?`style="background:${MPAL[ch]};opacity:.35"`:''}>?</button>`)}
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${M.fill.size} of ${tot}</span></div><div class="track"><i style="width:${M.fill.size/tot*100}%"></i></div>
+  <div class="mos" id="mos" style="grid-template-columns:repeat(10,1fr)">${cells.join('')}</div>
+  ${done?`<div class="panel" style="text-align:center;margin-top:12px"><h2>It's a ${M.p.n.toLowerCase()}! ${M.p.e}</h2><div class="row"><button class="btn primary" id="nw">Another picture</button><button class="btn" id="rs">Colour it again</button></div></div>`
+  :`<div class="row" style="margin:10px 0"><button class="btn" id="nx">Next square</button><button class="btn" id="pk">${M.peek?'Hide the picture':'Peek at the picture'}</button></div><div class="panel" id="mb" style="display:${M.sel==null?'none':'grid'}"><div id="mbx"></div></div>`}`;
+  $('#hm').onclick=()=>{ASK=null;home()};
+  if(done){$('#nw').onclick=()=>calmSetup('mosaic');$('#rs').onclick=()=>{const s=store.get('tables.mosaic',{});delete s[M.p.id];store.set('tables.mosaic',s);mosaicStart(M.i)};return}
+  $('#mos').onclick=e=>{const b=e.target.closest('[data-c]');if(b)mosaicPick(+b.dataset.c)};
+  $('#pk').onclick=()=>{M.peek=!M.peek;mosaicDraw()};
+  $('#nx').onclick=()=>{let n=null;for(let r=0;r<10&&n==null;r++)for(let c=0;c<10;c++)if(g[r][c]!=='.'&&!M.fill.has(r*10+c)){n=r*10+c;break}if(n!=null)mosaicPick(n)};
+  if(M.sel!=null)mosaicAsk()}
+function mosaicPick(id){MS.sel=id;mosaicDraw();$('#mb').scrollIntoView({block:'nearest'})}
+function mosaicAsk(){const M=MS;ask($('#mbx'),askQ(),CH,ok=>{if(ok){M.fill.add(M.sel);const s=store.get('tables.mosaic',{});s[M.p.id]=[...M.fill];store.set('tables.mosaic',s);M.sel=null;ASK=null;mosaicDraw()}else{M.sel=null;ASK=null;mosaicDraw()}})}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
@@ -482,6 +573,6 @@ function printSheet(){const S=SEL.slice(),qs=[];const used=new Set();while(qs.le
   const ans=q=>q.t==='div'?`${q.a*q.b} ÷ ${q.a} = ${q.b}`:`${q.a} × ${q.b} = ${q.a*q.b}`;
   $('#sheet').innerHTML=`<h1>Times tables: ${S.join(', ')}</h1><p>Name: ______________________ &nbsp; Date: ____________ &nbsp; Time: ________ &nbsp; Score: ____ / 40</p><div class="g">${qs.map(line).map(x=>`<div>${x}</div>`).join('')}</div><div class="pb"><h1>Answers</h1><div class="g">${qs.map(ans).map(x=>`<div>${x}</div>`).join('')}</div></div>`;
   window.print()}
-addEventListener('keydown',e=>{if(CL&&!CL.done&&!RUN){if(/^[1-4]$/.test(e.key)&&!CL.lock){const hs=[...CL.holds].sort((p,q)=>p.x-q.x),o=hs[e.key-1];if(o){const el=[...document.querySelectorAll('#hl1 .hd')].find(g=>+g.dataset.v===o.v);if(el)climbPick(o.v,el)}}return}if(LS&&LS.mode==='try'&&!RUN){if(/^[0-9]$/.test(e.key))lkey(e.key);else if(e.key==='Backspace')lkey('b');else if(e.key==='Enter')lkey('go');return}if(!RUN||!RUN.q)return;if(RUN.o.choices){if(/^[1-4]$/.test(e.key)&&!RUN.locked&&RUN.q.opts[e.key-1]!=null){RUN.typed=String(RUN.q.opts[e.key-1]);submit()}else if(e.key==='Enter'&&RUN.locked)afterQ();return}if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('b');else if(e.key==='Enter'){if(RUN.locked){if(!RUN.o.speed&&!RUN.o.race&&!RUN.o.check)afterQ()}else key('go')}});
+addEventListener('keydown',e=>{if(ASK&&!ASK.lock&&!RUN&&!CL){if(ASK.ch){if(/^[1-9]$/.test(e.key)&&ASK.q.opts[e.key-1]!=null){ASK.typed=String(ASK.q.opts[e.key-1]);askSubmit()}}else if(/^[0-9]$/.test(e.key))askKey(e.key);else if(e.key==='Backspace')askKey('b');else if(e.key==='Enter')askKey('go');return}if(CL&&!CL.done&&!RUN){if(/^[1-4]$/.test(e.key)&&!CL.lock){const hs=[...CL.holds].sort((p,q)=>p.x-q.x),o=hs[e.key-1];if(o){const el=[...document.querySelectorAll('#hl1 .hd')].find(g=>+g.dataset.v===o.v);if(el)climbPick(o.v,el)}}return}if(LS&&LS.mode==='try'&&!RUN){if(/^[0-9]$/.test(e.key))lkey(e.key);else if(e.key==='Backspace')lkey('b');else if(e.key==='Enter')lkey('go');return}if(!RUN||!RUN.q)return;if(RUN.o.choices){if(/^[1-4]$/.test(e.key)&&!RUN.locked&&RUN.q.opts[e.key-1]!=null){RUN.typed=String(RUN.q.opts[e.key-1]);submit()}else if(e.key==='Enter'&&RUN.locked)afterQ();return}if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('b');else if(e.key==='Enter'){if(RUN.locked){if(!RUN.o.speed&&!RUN.o.race&&!RUN.o.check)afterQ()}else key('go')}});
 home();loadSrv();
 </script></body></html>

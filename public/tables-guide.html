@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Times tables · trick sheets to print</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<link rel="manifest" href="/tables.webmanifest"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
 <style>
 @page{size:A4;margin:12mm}
 *{box-sizing:border-box}
@@ -94,7 +94,7 @@ table{border-collapse:collapse}td,th{border:2px solid #13233f;padding:4px 12px;t
 <ol class="you"><li>9 × 6 = 10 × 6 − 6 = <span class="line"></span> − 6 = <span class="line"></span></li><li>9 × 7 = 10 × 7 − 7 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>9 × 8 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>9 × 9 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>9 × 11 = <span class="line"></span> − <span class="line"></span> = <span class="line"></span></li><li>Check each answer: do the digits add up to 9?</li></ol>
 <p class="sol">Answers: 60 − 6 = 54; 70 − 7 = 63; 80 − 8 = 72; 90 − 9 = 81; 110 − 11 = 99 (digits 9 + 9 = 18, then 1 + 8 = 9).</p>
 </section>
-<script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 function dots(rows,cols,spec){ // spec: array of colour classes per row
   let h='<div class="arr">';for(let r=0;r<rows;r++){h+='<div>'+`<span class="dot ${spec[r]||'g0'}"></span>`.repeat(cols)+'</div>'}return h+'</div>'}
 const $=s=>document.querySelector(s);
