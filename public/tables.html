@@ -99,6 +99,19 @@ figcaption{font-size:.9rem;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.lr.new{animation:none}}
 .eqb{font-family:var(--display);font-size:clamp(1.3rem,5vw,1.8rem);text-align:center;margin:6px 0}
 .stepsay{font-size:1.1rem;font-weight:700;text-align:center;min-height:2.8em}
+.walls{display:grid;gap:12px}.walls.two{grid-template-columns:1fr 1fr}
+.wall{position:relative;height:clamp(230px,42vh,400px);border-radius:16px;border:2px solid var(--line);overflow:hidden;background:linear-gradient(180deg,#cfd8e3,#a9b6c6 60%,#8b99ab)}
+.wall .rung{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(19,35,63,.28)}.wall .rung b{position:absolute;left:6px;top:-9px;font-size:.72rem;color:#13233f;background:rgba(255,255,255,.7);border-radius:6px;padding:0 5px}
+.wall .nm{position:absolute;right:8px;top:6px;font-weight:800;font-size:.85rem;background:rgba(255,255,255,.8);padding:1px 8px;border-radius:99px;z-index:3}
+.cl{position:absolute;font-size:2.2rem;line-height:1;transition:bottom .45s ease;z-index:2;transform:translateX(-50%)}
+.cl.me{left:40%}.cl.opp{left:62%;opacity:.45;filter:grayscale(1);transition:bottom .15s linear}.walls.two .cl.me,.walls.two .cl.opp{left:50%;opacity:1;filter:none}.walls.two .cl.opp{filter:hue-rotate(160deg)}
+.cl.fall{animation:slip .5s}@keyframes slip{25%{transform:translateX(-50%) rotate(-25deg)}60%{transform:translateX(-50%) rotate(20deg)}}
+.cl.up{animation:hop .4s}@keyframes hop{50%{transform:translateX(-50%) translateY(-10px)}}
+.holds{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:480px;margin:0 auto;width:100%}
+.hold{min-height:68px;border:0;font-family:var(--display);font-size:1.7rem;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 4px 0 rgba(0,0,0,.25);border-radius:44% 56% 48% 52%/55% 45% 55% 45%}
+.hold:nth-child(1){background:#e0575f}.hold:nth-child(2){background:#2f8fd8}.hold:nth-child(3){background:#e0a21a}.hold:nth-child(4){background:#33a06a}
+.hold:disabled{opacity:.55}.hold.ok{opacity:1;outline:4px solid var(--good)}.hold.no{outline:4px solid var(--bad)}
+@media(prefers-reduced-motion:reduce){.cl.fall,.cl.up{animation:none}}
 #sheet{display:none}
 @media print{body>#app{display:none}#sheet{display:block;color:#000;font:14pt/1.9 'Nunito',sans-serif}#sheet h1{font-size:20pt}#sheet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}#sheet .pb{break-before:page}body{background:#fff;padding:0}}
 </style></head><body>
@@ -147,7 +160,7 @@ function mkOpts(q,n){const A=q.ans,c=new Set();
 let RUN=null,RENDER=null;
 const esc=s=>s;
 /* ---------- home ---------- */
-function home(){RUN=null;LS=null;clearInterval(window._tm);
+function home(){RUN=null;LS=null;climbStop();clearInterval(window._tm);
   const next=ORDER.find(t=>!mastered(t));
   const tabs=[...Array(11)].map((_,i)=>i+2).map(t=>`<button class="tchip ${SEL.includes(t)?'on':''} ${mastered(t)?'done':''}" data-t="${t}" aria-pressed="${SEL.includes(t)}">${t}<span class="pc"><i style="width:${pct(t)}%"></i></span></button>`).join('');
   const seen=Object.keys(BOX).length,secure=Object.values(BOX).filter(x=>x>=3).length;
@@ -159,6 +172,7 @@ function home(){RUN=null;LS=null;clearInterval(window._tm);
   <button class="act" data-m="practice"><span class="ic">✓</span><h3>Practice</h3><p>10 questions. It asks the facts you find hard more often.</p></button>
   <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>An interactive lesson for each table: watch the trick with dots, then try it yourself.</p></button>
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
+  <button class="act" data-m="climb"><span class="ic">🧗</span><h3>Climbing wall</h3><p>Pick the right hold to climb. A wrong hold and you slip down a step! Beat the climber behind you.${BEST.climb?` <b class="best good">Wins: ${BEST.climb}</b>`:''}</p></button>
   <button class="act" data-m="race"><span class="ic">🐇</span><h3>Race the tortoise</h3><p>Answer 15 questions before the tortoise gets to the finish!${BEST.race?` <b class="best good">Wins: ${BEST.race}</b>`:''}</p></button>
   <button class="act" data-m="check"><span class="ic">25</span><h3>Check</h3><p>25 questions, 8 seconds each.${BEST.check!=null?` <b class="best">Best: ${BEST.check}/25</b>`:''}</p></button>
   <button class="act" data-m="facts"><span class="ic">▦</span><h3>My facts</h3><p>A 12 × 12 map: ${secure} of 78 facts are secure${seen?'':' (nothing yet)'}.</p></button>
@@ -167,11 +181,11 @@ function home(){RUN=null;LS=null;clearInterval(window._tm);
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};
   $('#sug').onclick=()=>{SEL=[next||2];store.set('tables.sel',SEL);home()};
-  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({climb:climbSetup,practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
   flush();}
 /* ---------- play (practice, speed, race, check) ---------- */
 const MODE={n:'Practice',speed:'60-second round',race:'Race the tortoise',check:'Check'};
-function play(o){clearInterval(window._tm);const name=o.speed?MODE.speed:o.race?MODE.race:o.check?MODE.check:MODE.n;
+function play(o){climbStop();clearInterval(window._tm);const name=o.speed?MODE.speed:o.race?MODE.race:o.check?MODE.check:MODE.n;
   const bs=[[0,'Type the answer','Use the number pad'],[2,'2 choices','Pick one of two'],[3,'3 choices','Pick one of three'],[4,'4 choices','Pick one of four']];
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${name}</h1><p>Tables: <b>${SEL.join(', ')}</b>. How do you want to answer?</p></div>
   <div class="grid">${bs.map(([n,t,d])=>`<button class="act" data-n="${n}"><span class="ic">${n||'123'}</span><h3>${t}</h3><p>${d}${n===CH?' · last time':''}</p></button>`).join('')}</div>
@@ -229,7 +243,7 @@ function endRun(res){const r=RUN;if(!r)return;clearInterval(r.tortTimer);clearIn
   $('#again').onclick=()=>start(o);$('#hm').onclick=home;flush();scrollTo(0,0)}
 /* ---------- learn ---------- */
 let LT=2,COVER=false,SELF=null;
-function learn(t,f){LS=null;LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
+function learn(t,f){LS=null;climbStop();LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
   const lines=[...Array(12)].map((_,i)=>{const k=i+1,b=box(t,k);return `<button data-k="${k}" class="${SELF===k?'sel':''}"><span>${k} × ${t}</span><span class="${COVER&&!SHOWN.has(k)?'hid':''}">= ${t*k}</span></button>`}).join('');
   let arr='';if(SELF){const k=SELF;arr=`<div class="panel"><p class="eyebrow">${k} rows of ${t}</p><div class="arr" style="grid-template-columns:repeat(${t},15px)">${[...Array(k*t)].map((_,i)=>`<i class="${Math.floor(i/t)%2?'alt':''}"></i>`).join('')}</div><p class="note" style="text-align:center">${k} × ${t} = ${k*t} · it is the same as ${t} × ${k}</p></div>`}
   $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Learn the ${t} times table</h1></div>
@@ -317,6 +331,55 @@ function lcheck(){const L=LS,G=GUIDE(L.t,L.k),ans=G[L.si][1];
   if(+L.typed===ans){L.lock=true;L.msg='✓ Yes!';const q=$('#q');q.innerHTML=q.innerHTML.replace(/<span class="ans[^"]*">.*?<\/span>/,`<span class="ans ok">${ans}</span>`);const fb=$('#fb');fb.className='fb good';fb.innerHTML='<span class="v">✓ Yes!</span>';
     setTimeout(()=>{if(LS!==L)return;L.lock=false;L.typed='';L.msg='';if(L.si+1<G.length)L.si++;else{L.done++;L.si=0;if(L.done<3){L.used.push(L.k);L.k=pickK(L.t,L.used)}}lesson(L.t)},L.si+1<G.length?600:1000)}
   else{L.typed='';L.msg='Not quite. Look at the dots and try again.';lesson(L.t)}}
+
+/* ---------- climbing wall ---------- */
+let CL=null;const OPP0=1/8,OPPMIN=1/14,OPPMAX=1/2.5;
+const oppSpeed=()=>Math.min(OPPMAX,Math.max(OPPMIN,store.get('tables.opp',OPP0)));
+function climbStop(){if(CL){clearInterval(CL.tm);clearTimeout(CL.to)}CL=null}
+function climbSetup(){climbStop();const sp=oppSpeed();
+  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>Climbing wall 🧗</h1><p>Tables: <b>${SEL.join(', ')}</b>. Pick the right hold to climb one step. Pick the wrong one and you slip down a step, and you have to climb it again. Get to the top before the other climber!</p></div>
+  <div class="grid">${[10,12,15].map(n=>`<button class="act" data-n="${n}"><span class="ic">${n}</span><h3>${n} steps</h3><p>${n===10?'A short wall':n===12?'A medium wall':'A tall wall'}</p></button>`).join('')}</div>
+  <p class="note" style="margin-top:12px">The other climber's pace: <b>${(1/sp).toFixed(1)} seconds per step</b>. After each climb, their speed becomes the average of yours and theirs, plus 5%, so they keep up with you. <button class="link" id="rs">Reset their pace</button></p>`;
+  $('#hm').onclick=home;$('#rs').onclick=()=>{store.set('tables.opp',OPP0);climbSetup()};
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>climbStart(+b.dataset.n))}
+function climbStart(N){climbStop();const wide=matchMedia('(min-width:700px)').matches;
+  CL={N,pos:0,falls:0,steps:0,wide,t0:Date.now(),sp:oppSpeed(),lock:false,q:null,done:false,oppDone:false};
+  const rungs=[...Array(N+1)].map((_,i)=>`<div class="rung" style="bottom:calc(${i}/${N}*(100% - 52px) + 14px)"><b>${i===N?'🏁':i}</b></div>`).join('');
+  const wall=(id,nm,cls)=>`<div class="wall" id="${id}"><span class="nm">${nm}</span>${rungs}<div class="cl ${cls}" id="${cls}" style="bottom:14px">🧗</div></div>`;
+  $('#app').innerHTML=`<div class="top"><span class="count" id="cpos">Step 0 / ${N}</span><span class="count" id="ctime">0 s</span><button class="link" id="quit">Stop</button></div>
+  <div class="walls ${wide?'two':''}">${wide?wall('w1','You','me')+wall('w2','Rival','opp'):wall('w1','You (and the rival ghost)','me').replace('</div></div>','</div><div class="cl opp" id="opp" style="bottom:14px">🧗</div></div>')}</div>
+  <div class="panel" style="margin-top:12px"><div class="big" id="cq" style="font-size:clamp(2rem,9vw,3.2rem)"></div><div class="fb" id="cfb" aria-live="polite" style="text-align:center;min-height:1.8em"></div><div class="holds" id="holds"></div></div>`;
+  $('#quit').onclick=()=>{climbStop();home()};
+  $('#holds').onclick=e=>{const b=e.target.closest('[data-v]');if(b)climbPick(+b.dataset.v,b)};
+  CL.tm=setInterval(climbTick,100);climbQ()}
+const yOf=(p)=>`calc(${p}/${CL.N}*(100% - 52px) + 14px)`;
+function climbTick(){const c=CL;if(!c||c.done)return;const el=(Date.now()-c.t0)/1000;$('#ctime').textContent=Math.floor(el)+' s';
+  const op=Math.min(c.N,el*c.sp);const o=$('#opp');if(o)o.style.bottom=yOf(op);
+  if(op>=c.N&&!c.oppDone){c.oppDone=true;c.oppTime=c.N/c.sp;const f=$('#cfb');if(f&&!c.lock){f.className='fb bad';f.innerHTML='<span class="v">The rival reached the top! Keep going to finish.</span>'}}}
+function climbQ(){const c=CL;if(!c)return;const [t,k]=pick(SEL);const f=Math.random()<.5;const a1=f?t:k,b1=f?k:t;const kind=Math.random()<.8||box(t,k)<1?'mul':'div';
+  const q=kind==='mul'?{a:t,b:k,txt:`${a1} × ${b1} = ?`,ans:t*k,kind:'mul'}:{a:t,b:k,txt:`${t*k} ÷ ${a1} = ?`,ans:b1,kind:'div'};
+  q.opts=mkOpts(q,4);c.q=q;c.lock=false;c.t0q=Date.now();
+  $('#cq').textContent=q.txt;if(!c.oppDone){const f=$('#cfb');f.className='fb';f.innerHTML=''}
+  $('#holds').innerHTML=q.opts.map(v=>`<button class="hold" data-v="${v}">${v}</button>`).join('')}
+function climbPick(v,btn){const c=CL;if(!c||c.lock||c.done)return;c.lock=true;const q=c.q,ok=v===q.ans;grade(q.a,q.b,ok,Date.now()-c.t0q,true);c.steps++;
+  document.querySelectorAll('#holds .hold').forEach(b=>{b.disabled=true;if(+b.dataset.v===q.ans)b.classList.add('ok');else if(b===btn)b.classList.add('no')});
+  const me=$('#me'),fb=$('#cfb');
+  if(ok){c.pos++;me.style.bottom=yOf(c.pos);me.classList.remove('fall');me.classList.add('up');setTimeout(()=>me&&me.classList.remove('up'),420);if(!c.oppDone){fb.className='fb good';fb.innerHTML='<span class="v">Great hold! ⬆</span>'}
+    $('#cpos').textContent=`Step ${c.pos} / ${c.N}`;
+    if(c.pos>=c.N){c.done=true;clearInterval(c.tm);c.to=setTimeout(()=>climbEnd(),700);return}
+    c.to=setTimeout(()=>CL===c&&climbQ(),600)}
+  else{c.falls++;if(c.pos>0)c.pos--;me.style.bottom=yOf(c.pos);me.classList.add('fall');setTimeout(()=>me&&me.classList.remove('fall'),520);
+    fb.className='fb bad';fb.innerHTML=`<span class="v">Slipped! ${q.txt.replace('?',q.ans)}</span>${c.pos>=0?' Climb it again.':''}`;
+    $('#cpos').textContent=`Step ${c.pos} / ${c.N}`;c.to=setTimeout(()=>CL===c&&climbQ(),1700)}}
+function climbEnd(){const c=CL;if(!c)return;climbStop();const el=(Date.now()-c.t0)/1000,mine=c.N/el,opp=c.sp;const oppT=c.N/opp,win=el<=oppT;
+  let nxt=(mine+opp)/2*1.05;nxt=Math.min(OPPMAX,Math.max(OPPMIN,nxt));store.set('tables.opp',nxt);
+  if(win){BEST.climb=(BEST.climb||0)+1;}const bk='climbT'+c.N;const nb=!BEST[bk]||el<BEST[bk];if(nb)BEST[bk]=Math.round(el);store.set('tables.best',BEST);
+  $('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">${c.N}-step wall</p><h2>${win?'You got to the top first! 🏁🧗':'The rival got there first this time 🧗'}</h2>
+  <div class="stat"><div><b>${Math.round(el)} s</b>your time</div><div><b>${Math.round(oppT)} s</b>rival's time</div><div><b>${c.falls}</b>slips</div><div><b>${(1/mine).toFixed(1)}</b>your s/step</div></div>
+  ${nb&&BEST[bk]===Math.round(el)?'<p><b>🎉 Your fastest time on this wall!</b></p>':''}
+  <p class="note">Next time the rival climbs at <b>${(1/nxt).toFixed(1)} seconds per step</b> (was ${(1/opp).toFixed(1)}).</p>
+  <div class="row"><button class="btn primary" id="again">Climb again</button><button class="btn" id="hm">Back</button></div></div>`;
+  $('#again').onclick=()=>climbStart(c.N);$('#hm').onclick=home;flush();scrollTo(0,0)}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
@@ -333,6 +396,6 @@ function printSheet(){const S=SEL.slice(),qs=[];const used=new Set();while(qs.le
   const ans=q=>q.t==='div'?`${q.a*q.b} ÷ ${q.a} = ${q.b}`:`${q.a} × ${q.b} = ${q.a*q.b}`;
   $('#sheet').innerHTML=`<h1>Times tables: ${S.join(', ')}</h1><p>Name: ______________________ &nbsp; Date: ____________ &nbsp; Time: ________ &nbsp; Score: ____ / 40</p><div class="g">${qs.map(line).map(x=>`<div>${x}</div>`).join('')}</div><div class="pb"><h1>Answers</h1><div class="g">${qs.map(ans).map(x=>`<div>${x}</div>`).join('')}</div></div>`;
   window.print()}
-addEventListener('keydown',e=>{if(LS&&LS.mode==='try'&&!RUN){if(/^[0-9]$/.test(e.key))lkey(e.key);else if(e.key==='Backspace')lkey('b');else if(e.key==='Enter')lkey('go');return}if(!RUN||!RUN.q)return;if(RUN.o.choices){if(/^[1-4]$/.test(e.key)&&!RUN.locked&&RUN.q.opts[e.key-1]!=null){RUN.typed=String(RUN.q.opts[e.key-1]);submit()}else if(e.key==='Enter'&&RUN.locked)afterQ();return}if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('b');else if(e.key==='Enter'){if(RUN.locked){if(!RUN.o.speed&&!RUN.o.race&&!RUN.o.check)afterQ()}else key('go')}});
+addEventListener('keydown',e=>{if(CL&&!CL.done&&!RUN){if(/^[1-4]$/.test(e.key)&&!CL.lock){const b=document.querySelectorAll('#holds .hold')[e.key-1];if(b)climbPick(+b.dataset.v,b)}return}if(LS&&LS.mode==='try'&&!RUN){if(/^[0-9]$/.test(e.key))lkey(e.key);else if(e.key==='Backspace')lkey('b');else if(e.key==='Enter')lkey('go');return}if(!RUN||!RUN.q)return;if(RUN.o.choices){if(/^[1-4]$/.test(e.key)&&!RUN.locked&&RUN.q.opts[e.key-1]!=null){RUN.typed=String(RUN.q.opts[e.key-1]);submit()}else if(e.key==='Enter'&&RUN.locked)afterQ();return}if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('b');else if(e.key==='Enter'){if(RUN.locked){if(!RUN.o.speed&&!RUN.o.race&&!RUN.o.check)afterQ()}else key('go')}});
 home();loadSrv();
 </script></body></html>
