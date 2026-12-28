@@ -113,6 +113,7 @@ figcaption{font-size:.9rem;color:var(--muted)}
 @keyframes pls{50%{r:3.8}}@media(prefers-reduced-motion:reduce){.dotsvg .dt.on{animation:none}}
 .mos{display:grid;gap:3px;max-width:460px;margin:0 auto;width:100%}.mos button{aspect-ratio:1;border:0;border-radius:6px;background:var(--line);color:var(--muted);font-family:var(--display);font-size:1rem;padding:0}
 .mos button.bg{background:#e8f0f8;cursor:default}.mos button.sel{outline:3px solid var(--ink);outline-offset:1px}.mos button.fill{animation:pop .35s}.mos.peek button:not(.fill):not(.bg){opacity:.9}
+#app .gg{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;max-width:520px;margin:0 auto}.gc{aspect-ratio:1;border-radius:4px;background:var(--line);color:var(--muted);font-size:clamp(.55rem,2.6vw,.85rem);display:flex;align-items:center;justify-content:center;font-weight:700}.gc.on{color:#fff;animation:pop .35s;text-shadow:0 0 3px #0008}
 @keyframes glw{from{filter:brightness(2.2)}to{filter:none}}.dotsvg .glow{animation:glw .8s}@keyframes pop{50%{transform:scale(1.18)}}
 .picc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 #sheet{display:none}
@@ -214,6 +215,10 @@ function home(){RUN=null;LS=null;PLAN=null;ASK=null;climbStop();clearInterval(wi
   <button class="act" data-m="practice"><span class="ic">✓</span><h3>Practice</h3><p>10 questions. It asks the facts you find hard more often.</p></button>
   <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>An interactive lesson for each table: watch the trick with dots, then try it yourself.</p></button>
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
+  <button class="act" data-m="map"><span class="ic">🗺️</span><h3>Treasure map</h3><p>No timer. Each answer moves you along the trail to the treasure.</p></button>
+  <button class="act" data-m="garden"><span class="ic">🌻</span><h3>Garden and town</h3><p>No timer. Earn flowers, animals and houses, then place them in your own scene.</p></button>
+  <button class="act" data-m="grid"><span class="ic">🔢</span><h3>Colour the number grid</h3><p>No timer. Colour in the multiples and watch the pattern appear.</p></button>
+  <button class="act" data-m="odd"><span class="ic">🕵️</span><h3>Odd one out</h3><p>No timer. Four numbers, one does not belong. Can you spot it?</p></button>
   <button class="act" data-m="dots"><span class="ic">•–•</span><h3>Join the dots</h3><p>No timer. Answer each question to draw the next line and reveal a picture.</p></button>
   <button class="act" data-m="mosaic"><span class="ic">▦</span><h3>Stained glass</h3><p>No timer. Light up the panes of a church window. Some need an answer, some are free.</p></button>
   <button class="act" data-m="climb"><span class="ic">🧗</span><h3>Climbing wall</h3><p>Pick the right hold to climb. A wrong hold and you slip down a step! Beat the climber behind you.${BEST.climb?` <b class="best good">Wins: ${BEST.climb}</b>`:''}</p></button>
@@ -226,7 +231,7 @@ function home(){RUN=null;LS=null;PLAN=null;ASK=null;climbStop();clearInterval(wi
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};
   $('#sug').onclick=()=>{SEL=[next||2];store.set('tables.sel',SEL);home()};
-  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({dots:()=>calmSetup('dots'),mosaic:()=>calmSetup('mosaic'),climb:climbSetup,practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({map:()=>calm2('map'),garden:()=>calm2('garden'),grid:()=>calm2('grid'),odd:()=>calm2('odd'),dots:()=>calmSetup('dots'),mosaic:()=>calmSetup('mosaic'),climb:climbSetup,practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
   flush();}
 /* ---------- play (practice, speed, race, check) ---------- */
 const MODE={n:'Practice',speed:'60-second round',race:'Race the tortoise',check:'Check'};
@@ -574,6 +579,98 @@ function mosaicDraw(keep){const M=MS,P=M.p,n=P.panes.length,done=M.fill.size>=n,
   $('#nx').onclick=()=>{const i=P.panes.findIndex((q,j)=>q.q&&!M.fill.has(j));if(i>=0){M.sel=i;ASK=null;mosaicDraw();mosaicAsk();$('#mb').scrollIntoView({block:'nearest'})}};
   if(M.sel!=null&&!keep&&!ASK)mosaicAsk()}
 function mosaicAsk(){const M=MS;ask($('#mbx'),askQ(),CH,ok=>{if(ok){M.fill.add(M.sel);M.last=M.sel;M.sel=null;ASK=null;mosaicSave();mosaicDraw()}else mosaicAsk()})}
+
+/* ---------- more untimed games: treasure map, garden and town, number grid, odd one out ---------- */
+const CHIP=a=>`padding:8px 16px;border-radius:99px;border:2px solid var(--ink);font-weight:800;background:${a?'var(--ink)':'var(--card)'};color:${a?'var(--bg)':'var(--ink)'}`;
+const modeChips=()=>`<div class="chips" id="ms">${[[0,'Type the answer'],[2,'2 choices'],[3,'3 choices'],[4,'4 choices']].map(([n,t])=>`<button class="chip" data-c="${n}" style="${CHIP(n===CH)}">${t}</button>`).join('')}</div>`;
+let GSEL=null;
+function calm2(kind){climbStop();ASK=null;GSEL=GSEL||[SEL[0]||2];
+  const T={map:['Treasure map','Pick a map. Every answer moves you one stop along the trail. At the end you find the treasure!'],garden:['Garden and town','Every right answer earns you something to place: flowers, animals, then houses and more. Build your own scene. It is saved for next time.'],grid:['Colour the number grid','Answer each question and its number gets coloured in. Choose up to three tables and see where their patterns meet.'],odd:['Odd one out','Four numbers. Three are in the times table and one is not. Tap the odd one. Ten rounds, no rush.']}[kind];
+  const gm=store.get('tables.map',{}),gd=store.get('tables.garden',{items:[]});
+  let body='';
+  if(kind==='map')body=`<p class="sec">2. Choose a map</p><div class="grid">${MAPT.map((m,i)=>`<button class="act" data-s="${i}"><span class="ic">${m.start}</span><h3>${m.n}</h3><p>${gm[m.id]>=12?'Treasure found!':gm[m.id]>0?'Stop '+gm[m.id]+' of 12':'12 stops'}</p></button>`).join('')}</div>`;
+  else if(kind==='garden')body=`<div class="row"><button class="btn primary" data-s="0">${gd.items.length?'Back to my scene ('+gd.items.length+' things)':'Start my scene'}</button></div>`;
+  else if(kind==='grid')body=`<div class="panel"><p class="eyebrow">2. Which tables? (up to three)</p><div class="chips" id="gt">${[2,3,4,5,6,7,8,9,10,11,12].map(t=>`<button class="chip" data-t="${t}" style="${CHIP(GSEL.includes(t))}">${t}</button>`).join('')}</div></div><div class="row"><button class="btn primary" data-s="0">Start colouring</button></div>`;
+  else body=`<div class="row"><button class="btn primary" data-s="0">Start. Tables: ${SEL.join(', ')}</button></div>`;
+  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${T[0]}</h1><p>${T[1]} There is no timer.</p></div>${kind==='odd'?'':`<div class="panel"><p class="eyebrow">1. How do you want to answer?</p>${modeChips()}</div>`}${body}`;
+  $('#hm').onclick=home;const ms=$('#ms');if(ms)ms.onclick=e=>{const b=e.target.closest('[data-c]');if(b){CH=+b.dataset.c;store.set('tables.ch',CH);calm2(kind)}};
+  const gt=$('#gt');if(gt)gt.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;GSEL=GSEL.includes(t)?GSEL.filter(x=>x!==t):GSEL.concat(t).slice(-3);if(!GSEL.length)GSEL=[t];calm2(kind)};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>({map:mapStart,garden:gardenStart,grid:gridStart,odd:oddStart})[kind](+b.dataset.s))}
+/* treasure map */
+const MAPP=[[14,104],[30,98],[46,101],[62,95],[78,86],[84,72],[70,62],[50,65],[32,58],[24,44],[38,32],[56,26],[74,15]];
+const MAPT=[
+ {id:'pirate',n:'Pirate island',start:'⛵',sea:'#8fd0ec',land:'#f3dfa2',end:'💰',it:['🌴','🪨','🛖','🦜','🌺','🐚','🌉','🦀','⛰️','🌋','🏴‍☠️']},
+ {id:'jungle',n:'Jungle',start:'🛶',sea:'#7fc8c0',land:'#8cc66b',end:'🏺',it:['🌴','🐒','🦜','🌺','🐍','🦎','🛖','🌿','🐘','🦋','🗿']},
+ {id:'snow',n:'Snowy mountain',start:'🛷',sea:'#b9d7ef',land:'#f4f9ff',end:'🎁',it:['🌲','⛄','🐧','🦭','⛺','🏔️','🧊','🦌','❄️','🐻‍❄️','🎿']}];
+let MP=null;
+function mapStart(i){const m=MAPT[i],sv=store.get('tables.map',{});MP={m,pos:Math.min(12,sv[m.id]||0)};mapDraw()}
+function mapDraw(){const {m,pos}=MP,done=pos>=12,P=MAPP,pl=a=>a.map(q=>q.join(',')).join(' ');
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">Stop ${Math.min(pos+1,12)} of 12</span></div><div class="track"><i style="width:${pos/12*100}%"></i></div>
+  <svg class="dotsvg" viewBox="0 0 100 120" style="background:${m.sea}" role="img" aria-label="Treasure map">
+   <path d="M6 108L4 80L10 54L8 30L22 14L48 8L74 6L92 14L96 40L92 70L96 96L80 112L40 114Z" fill="${m.land}" stroke="#7a5a2b" stroke-width="1.2" stroke-linejoin="round"/>
+   <polyline points="${pl(P)}" fill="none" stroke="#7a5a2b" stroke-width="1" stroke-dasharray="2 2.4" stroke-linecap="round"/>
+   <polyline points="${pl(P.slice(0,pos+1))}" fill="none" stroke="#b4540a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+   ${P.map((q,j)=>{if(j===0)return`<text x="${q[0]}" y="${q[1]+3}" style="font-size:9px" text-anchor="middle">${m.start}</text>`;
+     if(j<=pos)return`<text x="${q[0]}" y="${q[1]+3.2}" style="font-size:${j===12?10:8}px" text-anchor="middle">${j===12?m.end:m.it[j-1]}</text>`;
+     return`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="${j===pos+1?'#ffe08a':'#fff'}" stroke="#7a5a2b" stroke-width=".8" ${j===pos+1?'style="animation:pls 1s infinite"':''}/>${j===12?`<text x="${q[0]}" y="${q[1]+1.4}" style="font-size:4px" font-weight="800" text-anchor="middle" fill="#c2362b">X</text>`:''}`}).join('')}
+   <text x="${P[pos][0]+5}" y="${P[pos][1]-4}" style="font-size:8px">🚶</text></svg>
+  ${done?`<div class="panel" style="text-align:center;margin-top:12px"><h2>You found the treasure! ${m.end}</h2><div class="row"><button class="btn primary" id="nw">Another map</button><button class="btn" id="rs">Walk it again</button></div></div>`:`<div class="panel" style="margin-top:12px"><p class="eyebrow" style="text-align:center">${pos===0?'Answer to take your first step':'Answer to reach the next stop'}</p><div id="abx"></div></div>`}`;
+  $('#hm').onclick=()=>{ASK=null;home()};
+  if(done){$('#nw').onclick=()=>calm2('map');$('#rs').onclick=()=>{MP.pos=0;mapSave();mapDraw()};return}
+  const go=()=>ask($('#abx'),askQ(),CH,ok=>{if(ok){MP.pos++;mapSave();ASK=null;mapDraw()}else go()});go()}
+function mapSave(){const s=store.get('tables.map',{});s[MP.m.id]=MP.pos;store.set('tables.map',s)}
+/* garden and town */
+const GSET=[['🌷','🌻','🌼','🌸','🌹','🌳','🌲','🍄','🦋','🐝','🐞','🐇','🐿️','🐦','🪴','🥕'],['🏠','🏡','🏫','⛪','🏪','🌉','🚗','🚌','🛝','⛲','🚦','🌈'],['🏰','🎡','🎠','🦄','🐉','🛸','🎈','🌋']];
+let GD=null;
+function gardenStart(){GD={g:store.get('tables.garden',{items:[]}),stage:'q',pick:null,opts:null};gardenDraw()}
+function gardenSave(){store.set('tables.garden',GD.g)}
+function gardenUnlocked(){const n=GD.g.items.length;return GSET[0].concat(n>=15?GSET[1]:[],n>=30?GSET[2]:[])}
+function gardenDraw(){const G=GD,n=G.g.items.length;
+  const sorted=G.g.items.map((it,i)=>({...it,i})).sort((a,b)=>a.y-b.y);
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${n} thing${n===1?'':'s'} in your scene</span></div>
+  <svg class="dotsvg" id="gs" viewBox="0 0 100 80" role="img" aria-label="Your garden and town" style="${G.stage==='place'?'outline:3px dashed var(--warm);outline-offset:2px;cursor:crosshair':''}"><rect width="100" height="80" fill="#bfe6f7"/><circle cx="86" cy="12" r="7" fill="#ffd23d"/><ellipse cx="22" cy="14" rx="10" ry="3.5" fill="#fff"/><ellipse cx="30" cy="12" rx="7" ry="3" fill="#fff"/><ellipse cx="50" cy="56" rx="80" ry="22" fill="#7fc66b"/><rect y="38" width="100" height="42" fill="#8fd47a"/><path d="M0 60Q50 50 100 62V80H0Z" fill="#79c262"/>
+   ${sorted.map(it=>`<text x="${it.x}" y="${it.y}" style="font-size:${(4+it.y/80*9).toFixed(1)}px" text-anchor="middle">${it.e}</text>`).join('')}</svg>
+  <div class="panel" style="margin-top:12px"><div id="gb"></div></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="gu" ${n?'':'disabled'}>Undo last</button><button class="btn" id="gc" ${n?'':'disabled'}>Clear scene</button></div>`;
+  $('#hm').onclick=()=>{ASK=null;home()};
+  $('#gu').onclick=()=>{G.g.items.pop();gardenSave();gardenDraw()};
+  $('#gc').onclick=e=>{if(e.target.dataset.sure){G.g.items=[];gardenSave();gardenDraw()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to clear everything'}};
+  if(G.stage==='q'){$('#gb').innerHTML='<p class="eyebrow" style="text-align:center">Answer to earn something for your scene</p><div id="abx"></div>';
+    const go=()=>ask($('#abx'),askQ(),CH,ok=>{if(ok){G.stage='pick';const u=gardenUnlocked().slice(),o=[];while(o.length<6&&u.length)o.push(u.splice(Math.floor(Math.random()*u.length),1)[0]);G.opts=o;ASK=null;gardenDraw()}else go()});go()}
+  else if(G.stage==='pick'){$('#gb').innerHTML=`<h3 style="text-align:center;margin-bottom:8px">Well done! Choose something</h3><div class="picc" style="justify-content:center">${G.opts.map(e=>`<button class="btn" data-e="${e}" style="font-size:2.2rem;padding:6px 14px">${e}</button>`).join('')}</div>${n===14?'<p style="text-align:center;color:var(--muted)">One more and the town things unlock!</p>':''}`;
+    $('#gb').onclick=e=>{const b=e.target.closest('[data-e]');if(b){G.pick=b.dataset.e;G.stage='place';gardenDraw()}}}
+  else{$('#gb').innerHTML=`<h3 style="text-align:center">Tap the scene to place your ${G.pick}</h3>`;
+    $('#gs').onclick=e=>{const r=$('#gs').getBoundingClientRect(),x=Math.max(4,Math.min(96,(e.clientX-r.left)/r.width*100)),y=Math.max(30,Math.min(78,(e.clientY-r.top)/r.height*80));G.g.items.push({e:G.pick,x:+x.toFixed(1),y:+y.toFixed(1)});gardenSave();G.stage='q';G.pick=null;gardenDraw()}}}
+/* number grid */
+const GCOL=['#2f8fd8','#e0575f','#33a06a'];
+const GTIP={2:'They are all the even numbers.',3:'Look for the zig-zag going down the grid.',4:'Every second even number. Spot the stripes!',5:'They line up in columns. All end in 0 or 5.',10:'One neat column, all ending in 0.',9:'A diagonal line! The digits of each answer add up to 9.',11:'A diagonal line of doubles: 11, 22, 33...',6:'Look for a pattern in every other row.',12:'Spot the pattern down each column.'};
+let GR=null;
+function gridStart(){const ts=GSEL.slice();let qs=[];ts.forEach((t,ti)=>{for(let k=1;k<=12;k++)qs.push({t,k,ti})});for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}GR={ts,qs,i:0,hit:{}};gridDraw()}
+function gridDraw(){const R=GR,done=R.i>=R.qs.length;
+  const cells=[];for(let n=1;n<=144;n++){const h=R.hit[n];let st='';if(h){st=h.length>1?`background:linear-gradient(135deg,${GCOL[h[0]]} 50%,${GCOL[h[1]]} 50%)`:`background:${GCOL[h[0]]}`;if(h.length>2)st=`background:conic-gradient(${GCOL[h[0]]} 0 33%,${GCOL[h[1]]} 0 66%,${GCOL[h[2]]} 0)`}
+    cells.push(`<div class="gc${h?' on':''}" style="${st}">${n}</div>`)}
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">${R.i} of ${R.qs.length}</span></div><div class="track"><i style="width:${R.i/R.qs.length*100}%"></i></div>
+  <div class="gg">${cells.join('')}</div><p style="text-align:center;margin:6px 0">${R.ts.map((t,i)=>`<b style="color:${GCOL[i]}">■ ${t}s</b>`).join('  ')}</p>
+  ${done?`<div class="panel" style="text-align:center"><h2>Look at the pattern! 🎨</h2><p>${R.ts.map(t=>`<b>${t}s:</b> ${GTIP[t]||'Do you see the lines and zig-zags?'}`).join('<br>')}</p>${R.ts.length>1?'<p>Squares with two colours are in both tables.</p>':''}<div class="row"><button class="btn primary" id="nw">Colour another</button></div></div>`:`<div class="panel"><div id="abx"></div></div>`}`;
+  $('#hm').onclick=()=>{ASK=null;home()};
+  if(done){$('#nw').onclick=()=>calm2('grid');return}
+  const q=R.qs[R.i],go=()=>ask($('#abx'),{a:q.t,b:q.k,txt:`${q.t} × ${q.k} = `,ans:q.t*q.k,kind:'mul'},CH,ok=>{if(ok){const n=q.t*q.k;(R.hit[n]=R.hit[n]||[]).push(q.ti);R.i++;ASK=null;gridDraw()}else go()});go()}
+/* odd one out */
+let OD=null;
+function oddStart(){OD={r:0,first:0,n:10};oddRound()}
+function oddRound(){const O=OD;if(O.r>=O.n){$('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button></div><div class="panel" style="text-align:center;margin-top:12px"><h2>${O.first===O.n?'All found first time! 🌟':'Well done! 🕵️'}</h2><p>You found the odd one first try in <b>${O.first}</b> of ${O.n}.</p><div class="row"><button class="btn primary" id="ag">Play again</button><button class="btn" id="hm2">Back</button></div></div>`;$('#hm').onclick=$('#hm2').onclick=home;$('#ag').onclick=oddStart;return}
+  const t=SEL[Math.floor(Math.random()*SEL.length)],ks=[];while(ks.length<3){const k=2+Math.floor(Math.random()*11);if(!ks.includes(k))ks.push(k)}
+  const mult=ks.map(k=>t*k);let odd,tries=0;do{const base=mult[Math.floor(Math.random()*3)],d=[1,-1,2,-2,t-1,t+1,-(t-1),-(t+1)][Math.floor(Math.random()*8)];odd=base+d;tries++}while((odd%t===0||odd<=0||mult.includes(odd))&&tries<50);
+  if(odd%t===0)odd=mult[0]+1;const opts=mult.concat(odd).sort(()=>Math.random()-.5);O.t=t;O.odd=odd;O.opts=opts;O.miss=0;
+  const near=Math.round(odd/t);
+  $('#app').innerHTML=`<div class="top"><button class="link" id="hm">← Back</button><span class="count">Round ${O.r+1} of ${O.n}</span></div><div class="track"><i style="width:${O.r/O.n*100}%"></i></div>
+  <div class="panel" style="margin-top:12px;text-align:center"><h2>Which one is NOT in the ${t} times table?</h2><div class="choices" id="oc" style="margin-top:12px">${opts.map(v=>`<button class="opt" data-v="${v}" style="font-size:1.8rem">${v}</button>`).join('')}</div><div class="fb" id="ofb" aria-live="polite" style="min-height:3em;margin-top:8px"></div></div>`;
+  $('#hm').onclick=home;
+  $('#oc').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;const v=+b.dataset.v,fb=$('#ofb');
+    if(v===O.odd){document.querySelectorAll('#oc .opt').forEach(x=>{x.disabled=true;if(+x.dataset.v===O.odd)x.classList.add('ok')});if(!O.miss)O.first++;
+      const lo=Math.floor(O.odd/O.t);fb.className='fb good';fb.innerHTML=`<span class="v">Yes!</span> ${O.odd} is not in the ${O.t}s. ${O.t} × ${lo} = ${O.t*lo} and ${O.t} × ${lo+1} = ${O.t*(lo+1)}.<br><button class="btn primary" id="nx" style="margin-top:6px">Next</button>`;
+      $('#nx').onclick=()=>{O.r++;oddRound()};$('#nx').focus()}
+    else{O.miss++;b.disabled=true;b.classList.add('no');const k=v/O.t;fb.className='fb bad';fb.innerHTML=`<span class="v">${O.t} × ${k} = ${v}</span> so that one is in the table. Try another!`}}}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
