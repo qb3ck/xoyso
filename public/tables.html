@@ -328,7 +328,7 @@ function lcheck(){const L=LS,G=GUIDE(L.t,L.k),ans=G[L.si][1];
   else{L.typed='';L.msg='Not quite. Look at the dots and try again.';lesson(L.t)}}
 
 /* ---------- climbing wall ---------- */
-let CL=null;const OPP0=1/8,LV=130;
+let CL=null;const OPP0=1/8,LV=100;
 const oppSpeed=()=>{const v=store.get('tables.opp',OPP0);return v>0&&isFinite(v)?v:OPP0};
 function climbStop(){if(CL){clearInterval(CL.tm);clearTimeout(CL.to);(CL.tos||[]).forEach(clearTimeout)}CL=null}
 function climbSetup(){climbStop();const sp=oppSpeed();
@@ -341,9 +341,9 @@ const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 const HCOL=['#e0575f','#2f8fd8','#e0a21a','#33a06a','#9b59b6','#ff8a3d'];
 function blob(cx,cy,r,seed){const P=[];for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=r*(0.8+rnd(seed*13+k)*.34);P.push([cx+Math.cos(a)*rr*1.12,cy+Math.sin(a)*rr*.92])}
   const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d=`M${m(P[7],P[0]).map(n=>n.toFixed(1))}`;for(let k=0;k<8;k++){const q=m(P[k],P[(k+1)%8]);d+=` Q${P[k].map(n=>n.toFixed(1))} ${q.map(n=>n.toFixed(1))}`}return d+'Z'}
-function holdSVG(x,y,col,seed,label,cls,op){const sh=blob(x+3,y+5,36,seed);const b=blob(x,y,36,seed),hl=blob(x-7,y-9,15,seed+5);
-  return `<g class="${cls||''}" ${label!=null?`data-v="${label}"`:''} opacity="${op??1}"><path d="${sh}" fill="rgba(0,0,0,.28)"/><path d="${b}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="2.5"/><path d="${hl}" fill="rgba(255,255,255,.28)"/>${label!=null?`<text x="${x}" y="${y+10}" text-anchor="middle" font-size="${String(label).length>2?25:30}" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="4" paint-order="stroke" style="pointer-events:none">${label}</text>`:''}</g>`}
-function climberSVG(shirt,id,ghost){return `<g id="${id}" class="clm" style="transform:translate(200px,0px);${ghost?'opacity:.45':''}">
+function holdSVG(x,y,col,seed,label,cls,op){const sh=blob(x+3,y+4,32,seed);const b=blob(x,y,32,seed),hl=blob(x-6,y-8,13,seed+5);
+  return `<g class="${cls||''}" ${label!=null?`data-v="${label}"`:''} opacity="${op??1}"><path d="${sh}" fill="rgba(0,0,0,.28)"/><path d="${b}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="2.5"/><path d="${hl}" fill="rgba(255,255,255,.28)"/>${label!=null?`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="${String(label).length>2?22:27}" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="4" paint-order="stroke" style="pointer-events:none">${label}</text>`:''}</g>`}
+function climberSVG(shirt,id,ghost){return `<g id="${id}" class="clm" style="transform:translate(200px,0px);${ghost?'opacity:.45':''}"><g transform="scale(.8)">
  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
   <path d="M-9 84Q-20 102-14 121" stroke="#2c3e6b" stroke-width="12"/><path d="M9 84Q20 102 14 121" stroke="#2c3e6b" stroke-width="12"/>
   <path d="M-12 40Q-27 22-17 3" stroke="#f2c4a0" stroke-width="8"/><path d="M12 40Q27 22 17 3" stroke="#f2c4a0" stroke-width="8"/></g>
@@ -353,14 +353,14 @@ function climberSVG(shirt,id,ghost){return `<g id="${id}" class="clm" style="tra
  <circle cx="-17" cy="2" r="6" fill="#f2c4a0"/><circle cx="17" cy="2" r="6" fill="#f2c4a0"/>
  <circle cx="0" cy="24" r="17" fill="#f2c4a0" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
  <path d="M-18 21A18 18 0 0 1 18 21Z" fill="#f5c542" stroke="rgba(0,0,0,.3)" stroke-width="2"/><rect x="-19" y="19" width="38" height="4" rx="2" fill="#e0a21a"/>
- <circle cx="-6" cy="28" r="2.3" fill="#222"/><circle cx="6" cy="28" r="2.3" fill="#222"/><path d="M-6 34Q0 40 6 34" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/></g>`}
+ <circle cx="-6" cy="28" r="2.3" fill="#222"/><circle cx="6" cy="28" r="2.3" fill="#222"/><path d="M-6 34Q0 40 6 34" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`}
 function wallSVG(k,shirt,ghost){const N=CL.N;const top=-N*LV-110;
  return `<svg class="cw" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" id="sv${k}" role="img" aria-label="Climbing wall">
  <defs><pattern id="pn${k}" width="200" height="260" patternUnits="userSpaceOnUse"><rect width="200" height="260" fill="#7e8fa6"/><rect width="200" height="260" fill="none" stroke="#5f7089" stroke-width="3"/>${[20,60,100,140,180].flatMap(x=>[20,60,100,140,180,220].map(y=>`<circle cx="${x}" cy="${y}" r="3" fill="#4d5c73"/>`)).join('')}</pattern></defs>
- <g id="cam${k}" style="transform:translate(0px,400px);transition:transform .7s ease">
+ <g id="cam${k}" style="transform:translate(0px,430px);transition:transform .7s ease">
   <rect x="0" y="${top-200}" width="400" height="${-top+200+140}" fill="url(#pn${k})"/>
   <rect x="0" y="${top-200}" width="400" height="${200+120}" fill="#3a4658"/><text x="200" y="${top+30}" text-anchor="middle" font-size="40" font-weight="700" fill="#f5c542">★ TOP ★</text>
-  <rect x="0" y="125" width="400" height="400" fill="#2f5d8a"/><rect x="0" y="125" width="400" height="10" fill="#4f86bd"/>
+  <rect x="0" y="102" width="400" height="400" fill="#2f5d8a"/><rect x="0" y="102" width="400" height="10" fill="#4f86bd"/>
   <g id="hl${k}"></g>${climberSVG(shirt,'cm'+k,ghost)}${ghost?climberSVG('#2f8fd8','gh1',true).replace(/class="clm"/,'class="clm"'):''}
  </g></svg>`}
 function climbStart(N){climbStop();const wide=matchMedia('(min-width:700px)').matches;
@@ -376,14 +376,14 @@ function climbStart(N){climbStop();const wide=matchMedia('(min-width:700px)').ma
   CL.tm=setInterval(climbTick,100);climbDraw();climbQ()}
 const cy=(p)=>-p*LV;
 function setClm(id,x,y,ms,ease){const e=document.getElementById(id);if(!e)return;e.style.transition=`transform ${ms}ms ${ease||'ease'}`;e.style.transform=`translate(${x}px,${y}px)`}
-function climbCam(){const c=CL;const y=400+c.pos*LV;['cam1','cam2'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.transform=`translate(0px,${y}px)`})}
+function climbCam(){const c=CL;const y=430+c.pos*LV;['cam1','cam2'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.transform=`translate(0px,${y}px)`})}
 function climbDraw(){const c=CL;if(!c)return;const {pos,N,HX,HR,r}=c;let h='';
   const mk=(lv,x,seed,op,cls)=>holdSVG(x,cy(lv),HCOL[(seed+lv)%6],seed*7+lv,null,cls,op);
   h+=holdSVG(200,0,'#f5c542',1,null,'',1).replace('<g ','<g transform="scale(1.2) translate(-33,0)" ');
   for(let lv=Math.max(1,pos-2);lv<=pos;lv++)if(lv<=N)h+=mk(lv,HX[lv],3,1);
   if(pos>=N)h+=`<text x="200" y="${cy(N)-60}" text-anchor="middle" font-size="46">🔔</text>`;
   if(pos+1<=N&&c.holds.length)h+=c.holds.map(o=>holdSVG(o.x,o.y,o.col,o.seed,o.v,'hd',1)).join('');
-  if(pos+2<=N)for(let k=0;k<3;k++)h+=holdSVG(80+k*120+rnd(pos*9+k)*30,cy(pos+2)+rnd(pos*5+k)*20-10,'#9aa8bd',pos*3+k,null,'',.55);
+  for(let a=2;a<=4;a++)if(pos+a<=N){const n=2+Math.floor(rnd((pos+a)*3)*3);for(let k=0;k<n;k++)h+=holdSVG(75+(k+.5)*(250/n)+(rnd((pos+a)*9+k)-.5)*30,cy(pos+a)+(rnd((pos+a)*5+k)-.5)*20,'#9aa8bd',(pos+a)*3+k,null,'',.5-a*.05)}
   const l1=document.getElementById('hl1');if(l1)l1.innerHTML=h;
   // rival holds
   let g='';for(let lv=Math.max(1,r-2);lv<=r;lv++)g+=holdSVG(HR[lv],cy(lv),c.wide?HCOL[(lv+2)%6]:'#9fb4d6',lv*11,null,'',c.wide?1:.35);
@@ -394,7 +394,7 @@ function climbQ(){const c=CL;if(!c)return;const [t,k]=pick(SEL);const f=Math.ran
   const q=kind==='mul'?{a:t,b:k,txt:`${a1} × ${b1} = ?`,ans:t*k,kind:'mul'}:{a:t,b:k,txt:`${t*k} ÷ ${a1} = ?`,ans:b1,kind:'div'};
   q.opts=mkOpts(q,4);c.q=q;c.lock=false;c.t0q=Date.now();
   const xs=[80,160,240,320],cols=[...HCOL].sort(()=>Math.random()-.5);
-  c.holds=q.opts.map((v,i)=>({v,x:xs[i]+Math.round((Math.random()-.5)*14),y:cy(c.pos+1)+Math.round((Math.random()-.5)*34),col:cols[i],seed:Math.floor(Math.random()*50)+1}));
+  c.holds=q.opts.map((v,i)=>({v,x:xs[i]+Math.round((Math.random()-.5)*14),y:cy(c.pos+1)+Math.round((Math.random()-.5)*18),col:cols[i],seed:Math.floor(Math.random()*50)+1}));
   $('#cq').textContent=q.txt;if(!c.oppDone){const f=$('#cfb');f.className='fb';f.innerHTML=''}
   climbDraw()}
 function climbTick(){const c=CL;if(!c||c.done)return;const el=(Date.now()-c.t0)/1000;$('#ctime').textContent=Math.floor(el)+' s';
