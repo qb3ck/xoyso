@@ -104,7 +104,7 @@ async function rpc(fn,args){CFG=CFG||await import('/config.js');const r=await fe
 let flushing=false;
 async function flush(){const u=session();if(!u||flushing)return;flushing=true;try{let q=store.get('tables.q',[]);while(q.length){await rpc('record_answer',{p_token:u.token,p_item_id:q[0].id,p_correct:q[0].c});q.shift();store.set('tables.q',q)}}catch{}flushing=false}
 const fkey=(a,b)=>a<=b?a+'x'+b:b+'x'+a;
-let CH=store.get('tables.ch',3);
+let CH=store.get('tables.ch',0);
 let BOX=store.get('tables.boxes',{}),SEL=store.get('tables.sel',[2]),BEST=store.get('tables.best',{});
 const box=(a,b)=>BOX[fkey(a,b)]??-1;   // -1 = never asked
 function grade(a,b,ok,ms,mc){const k=fkey(a,b);let x=BOX[k]??0;
@@ -148,7 +148,6 @@ function home(){RUN=null;clearInterval(window._tm);
   <p class="note">${next?`Suggested next table: <b>${next}</b> (a good order is 2, 10, 5, 11, 4, 3, 9, 6, 7, 8, 12). Tap tables to switch them on or off.`:'You have mastered every table! 🎉'}
   <br><button class="link" id="all">All tables</button> <button class="link" id="sug">Just the suggested one</button></p></div>
   <div class="grid" style="margin-top:14px">
-  <button class="act" data-m="choice"><span class="ic">▣</span><h3>Pick the answer</h3><p>Choose the right answer from ${CH} choices. A gentle way to start. <b class="best">Choices: ${[2,3,4].map(n=>`<span class="cc" data-c="${n}" style="cursor:pointer;padding:2px 8px;border-radius:8px;${n===CH?'background:var(--ink);color:var(--bg)':'border:1px solid var(--line)'}">${n}</span>`).join(' ')}</b></p></button>
   <button class="act" data-m="practice"><span class="ic">✓</span><h3>Practice</h3><p>10 questions. It asks the facts you find hard more often.</p></button>
   <button class="act" data-m="learn"><span class="ic">?</span><h3>Learn a table</h3><p>Tricks, patterns, dot pictures and a “cover and test” mode.</p></button>
   <button class="act" data-m="speed"><span class="ic">⏱</span><h3>60-second round</h3><p>How many can you answer in one minute?${BEST.speed?` <b class="best">Best: ${BEST.speed}</b>`:''}</p></button>
@@ -159,11 +158,17 @@ function home(){RUN=null;clearInterval(window._tm);
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};
   $('#sug').onclick=()=>{SEL=[next||2];store.set('tables.sel',SEL);home()};
-  document.querySelectorAll('.cc').forEach(c=>c.onclick=e=>{e.stopPropagation();CH=+c.dataset.c;store.set('tables.ch',CH);home()});
-  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({choice:()=>play({n:10,choices:CH}),practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
   flush();}
 /* ---------- play (practice, speed, race, check) ---------- */
-function play(o){const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
+const MODE={n:'Practice',speed:'60-second round',race:'Race the tortoise',check:'Check'};
+function play(o){clearInterval(window._tm);const name=o.speed?MODE.speed:o.race?MODE.race:o.check?MODE.check:MODE.n;
+  const bs=[[0,'Type the answer','Use the number pad'],[2,'2 choices','Pick one of two'],[3,'3 choices','Pick one of three'],[4,'4 choices','Pick one of four']];
+  $('#app').innerHTML=`<div class="hero"><button class="link" id="hm">← Back</button><h1>${name}</h1><p>Tables: <b>${SEL.join(', ')}</b>. How do you want to answer?</p></div>
+  <div class="grid">${bs.map(([n,t,d])=>`<button class="act" data-n="${n}"><span class="ic">${n||'123'}</span><h3>${t}</h3><p>${d}${n===CH?' · last time':''}</p></button>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Best scores are only kept when you type the answers.</p>`;
+  $('#hm').onclick=home;document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;CH=n;store.set('tables.ch',CH);start(n?{...o,choices:n}:o)})}
+function start(o){const S=SEL.slice();RUN={o,S,i:0,ok:0,wrong:[],retry:[],t0:0,typed:'',locked:false,q:null,tort:0,hare:0,startAt:Date.now()};
   if(o.race)RUN.tortTimer=setInterval(()=>{if(!RUN||RUN.o!==o)return clearInterval(RUN&&RUN.tortTimer);RUN.tort++;lanes();if(RUN.tort>=15)endRun('lose')},8000);
   if(o.speed)window._tm=setInterval(()=>{const left=60-(Date.now()-RUN.startAt)/1000;const bar=$('#tbar');if(bar)bar.style.width=Math.max(0,left/60*100)+'%';const c=$('#cnt');if(c)c.textContent=Math.max(0,Math.ceil(left))+'s';if(left<=0)endRun()},200);
   next()}
@@ -177,7 +182,7 @@ function next(){const r=RUN;if(!r)return;
   if(r.o.check){clearTimeout(r.ct);r.ct=setTimeout(()=>{if(RUN===r&&!r.locked)submit(true)},8000);const b=$('#tbar');if(b){b.style.transition='none';b.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width 8s linear';b.style.width='0%'}))}}}
 function lanes(){const l=$('#lanes');if(!l||!RUN)return;const r=RUN;l.innerHTML=`<div class="lane"><span style="left:calc(${Math.min(r.hare,15)/15*88}% )">🐇</span><i class="fin">🏁</i></div><div class="lane"><span style="left:calc(${Math.min(r.tort,15)/15*88}% )">🐢</span><i class="fin">🏁</i></div>`}
 function draw(){const r=RUN,q=r.q,o=r.o;
-  const head=o.speed?`<div class="top"><span class="count" id="cnt">60s</span><span class="count">${r.ok} correct</span></div><div class="timer"><i id="tbar" style="width:${Math.max(0,100-(Date.now()-r.startAt)/600)}%"></i></div>`
+  const head=o.speed?`<div class="top"><span class="count" id="cnt">60s</span><span class="count">${r.ok} correct</span><button class="link" id="quit">Stop</button></div><div class="timer"><i id="tbar" style="width:${Math.max(0,100-(Date.now()-r.startAt)/600)}%"></i></div>`
    :o.race?`<div class="top"><span class="count">${r.hare} / 15</span><button class="link" id="quit">Stop</button></div><div id="lanes"></div>`
    :o.check?`<div class="top"><span class="count">${r.i+1} / 25</span><button class="link" id="quit">Stop</button></div><div class="timer"><i id="tbar"></i></div>`
    :`<div class="top"><span class="count">${Math.min(r.i+1,o.n)} / ${o.n}</span><button class="link" id="quit">Stop</button></div><div class="track"><i style="width:${r.i/o.n*100}%"></i></div>`;
@@ -185,7 +190,7 @@ function draw(){const r=RUN,q=r.q,o=r.o;
   $('#app').innerHTML=`${head}<div class="panel"><div class="big" id="q">${shown}</div><div class="fb" id="fb" aria-live="polite" style="text-align:center;min-height:2.6em"></div>
   ${o.choices?`<div class="choices">${q.opts.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}</div>`:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" aria-label="Delete">⌫</button><button data-k="0">0</button><button class="go" data-k="go">OK</button></div>`}</div>`;
   if(o.choices)$('.choices').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&!r.locked){r.typed=b.dataset.v;submit()}};else $('.pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-  const qb=$('#quit');if(qb)qb.onclick=()=>{if(RUN&&RUN.tortTimer)clearInterval(RUN.tortTimer);clearTimeout(RUN&&RUN.ct);home()};
+  const qb=$('#quit');if(qb)qb.onclick=()=>{if(RUN&&RUN.tortTimer)clearInterval(RUN.tortTimer);clearTimeout(RUN&&RUN.ct);clearInterval(window._tm);home()};
   if(o.race)lanes()}
 function key(k){const r=RUN;if(!r||r.locked)return;if(k==='b')r.typed=r.typed.slice(0,-1);else if(k==='go'){if(r.typed)return submit()}else if(r.typed.length<3)r.typed+=k;
   const q=r.q;if(k!=='go'&&k!=='b'&&r.typed.length===String(q.ans).length){upd();return submit()}upd()}
@@ -203,16 +208,16 @@ function submit(timeout){const r=RUN,q=r.q;if(r.locked)return;r.locked=true;clea
     if(o.speed||o.race||o.check)setTimeout(()=>RUN===r&&afterQ(),o.speed?700:o.race?1600:1400);else{const b=document.createElement('button');b.className='btn primary';b.textContent='Next';b.onclick=afterQ;fb.append(' ',b);b.focus()}}}
 function afterQ(){const r=RUN;if(!r)return;if(r.o.race&&r.hare>=15)return endRun('win');next()}
 function endRun(res){const r=RUN;if(!r)return;clearInterval(r.tortTimer);clearInterval(window._tm);clearTimeout(r.ct);RUN=null;const o=r.o,done=r.i;let title,extra='';
-  if(o.speed){title=`${r.ok} correct in 60 seconds`;if(!BEST.speed||r.ok>BEST.speed){if(BEST.speed)extra='🎉 New best!';BEST.speed=r.ok}}
-  else if(o.race){const win=res==='win';title=win?'You beat the tortoise! 🐇🏁':'The tortoise won this time 🐢';if(win)BEST.race=(BEST.race||0)+1}
-  else if(o.check){title=`${r.ok} out of 25`;if(BEST.check==null||r.ok>BEST.check){if(BEST.check!=null)extra='🎉 New best!';BEST.check=r.ok}}
+  if(o.speed){title=`${r.ok} correct in 60 seconds`;if(!o.choices&&(!BEST.speed||r.ok>BEST.speed)){if(BEST.speed)extra='🎉 New best!';BEST.speed=r.ok}}
+  else if(o.race){const win=res==='win';title=win?'You beat the tortoise! 🐇🏁':'The tortoise won this time 🐢';if(win&&!o.choices)BEST.race=(BEST.race||0)+1}
+  else if(o.check){title=`${r.ok} out of 25`;if(!o.choices&&(BEST.check==null||r.ok>BEST.check)){if(BEST.check!=null)extra='🎉 New best!';BEST.check=r.ok}}
   else title=`${r.ok} out of ${o.n} right first time`.replace(/ right first time/,' correct');
   store.set('tables.best',BEST);
   const miss=[...new Set(r.wrong)];
   $('#app').innerHTML=`<div class="panel" style="text-align:center"><p class="eyebrow">Finished</p><h2>${title}</h2>${extra?`<p><b>${extra}</b></p>`:''}
   ${miss.length?`<div class="miss" style="text-align:left"><b>Facts to look at again</b>${miss.map(m=>`<div>${m}</div>`).join('')}</div>`:'<p>No mistakes! ⭐</p>'}
   <div class="row"><button class="btn primary" id="again">Play again</button><button class="btn" id="hm">Back</button></div></div>`;
-  $('#again').onclick=()=>play(o);$('#hm').onclick=home;flush();scrollTo(0,0)}
+  $('#again').onclick=()=>start(o);$('#hm').onclick=home;flush();scrollTo(0,0)}
 /* ---------- learn ---------- */
 let LT=2,COVER=false,SELF=null;
 function learn(t,f){LT=t;if(f)SELF=f;const tabs=[...Array(11)].map((_,i)=>i+2).map(x=>`<button class="tchip ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('');
