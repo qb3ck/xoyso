@@ -230,6 +230,7 @@ function home(){RUN=null;LS=null;PLAN=null;ASK=null;climbStop();clearInterval(wi
   $('#gd').onclick=()=>{const p=getPlan();const i=p.items.findIndex(x=>!x.done);if(i<0){store.set('tables.plan',null);const q=buildPlan();return home()}runStep(i)};
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;SEL=SEL.includes(t)?SEL.filter(x=>x!==t):[...SEL,t].sort((a,b)=>a-b);if(!SEL.length)SEL=[t];store.set('tables.sel',SEL);home()};
   $('#all').onclick=()=>{SEL=[2,3,4,5,6,7,8,9,10,11,12];store.set('tables.sel',SEL);home()};
+  offlineStatus();
   $('#sug').onclick=()=>{SEL=[next||2];store.set('tables.sel',SEL);home()};
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({map:()=>calm2('map'),garden:()=>calm2('garden'),grid:()=>calm2('grid'),odd:()=>calm2('odd'),dots:()=>calmSetup('dots'),mosaic:()=>calmSetup('mosaic'),climb:climbSetup,practice:()=>play({n:10}),learn:()=>learn(SEL[0]),speed:()=>play({speed:1}),race:()=>play({race:1}),check:()=>play({check:1}),facts:facts,print:printSheet})[b.dataset.m]());
   flush();}
@@ -671,6 +672,18 @@ function oddRound(){const O=OD;if(O.r>=O.n){$('#app').innerHTML=`<div class="top
       const lo=Math.floor(O.odd/O.t);fb.className='fb good';fb.innerHTML=`<span class="v">Yes!</span> ${O.odd} is not in the ${O.t}s. ${O.t} × ${lo} = ${O.t*lo} and ${O.t} × ${lo+1} = ${O.t*(lo+1)}.<br><button class="btn primary" id="nx" style="margin-top:6px">Next</button>`;
       $('#nx').onclick=()=>{O.r++;oddRound()};$('#nx').focus()}
     else{O.miss++;b.disabled=true;b.classList.add('no');const k=v/O.t;fb.className='fb bad';fb.innerHTML=`<span class="v">${O.t} × ${k} = ${v}</span> so that one is in the table. Try another!`}}}
+
+/* offline status line at the bottom of the home page */
+async function offlineStatus(){const el=document.createElement('p');el.style.cssText='text-align:center;font-size:.85rem;color:var(--muted);margin:18px 0 4px';$('#app').append(el);
+  const show=(t,retry)=>{el.textContent=t;if(retry){const b=document.createElement('button');b.className='link';b.textContent=' Try again';b.onclick=()=>offlineStatus.go(el);el.append(b)}};
+  offlineStatus.go=async el=>{
+    if(!('serviceWorker' in navigator)||!window.caches)return show('Offline use: this browser cannot save the page for offline use. Use the offline file instead.');
+    try{const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+      const c=await caches.open('tables-v2');let ok=!!(await c.match('/tables',{ignoreSearch:true}));
+      if(!ok){try{const r=await fetch('/tables',{cache:'reload'});if(r.ok){await c.put('/tables',r.redirected?new Response(r.body,{status:200,headers:r.headers}):r);ok=true}}catch(e){}}
+      show(ok&&navigator.serviceWorker.controller?'Offline use: saved ✓ (works without internet)':ok?'Offline use: saved. Close and reopen this page once to switch it on.':'Offline use: not saved yet. Stay online for a moment.',!ok)}
+    catch(e){show('Offline use: could not save ('+(e&&e.message||'error')+').',true)}};
+  offlineStatus.go(el)}
 /* ---------- my facts ---------- */
 let FSEL=null;
 function facts(){let g='<b></b>'+[...Array(12)].map((_,i)=>`<b>${i+1}</b>`).join('');
