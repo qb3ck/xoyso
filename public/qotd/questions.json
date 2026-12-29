@@ -621,21 +621,23 @@
    },
    {
     "d": 1,
-    "q": "There are 8 rows of chairs with 12 chairs in each row. Then 17 chairs are taken away. How many chairs are left?",
-    "a": "79",
+    "q": "A hall has 9 rows of 14 chairs. 36 chairs are taken away. The rest of the chairs are shared equally between 3 rooms. How many chairs go in each room?",
+    "a": "30",
     "work": [
-     "8 × 12 = 96 chairs to begin with.",
-     "96 − 17 = 79 chairs left."
+     "9 × 14 = 126 chairs to begin with. (9 × 10 = 90 and 9 × 4 = 36, so 90 + 36 = 126.)",
+     "126 − 36 = 90 chairs left.",
+     "90 ÷ 3 = 30 chairs in each room."
     ]
    },
    {
     "d": 2,
-    "q": "A pizza is cut into 8 equal slices. Ben eats 3 slices, Ana eats 2 slices and Dad eats 1 slice. What fraction of the pizza is left? Give it in its simplest form.",
-    "a": "1/4",
+    "q": "A pizza is cut into 12 equal slices. Ben eats 1/3 of the pizza and Ana eats 1/4 of the pizza. How many slices are left?",
+    "a": "5",
     "work": [
-     "Slices eaten: 3 + 2 + 1 = 6.",
-     "Slices left: 8 − 6 = 2, so 2/8 of the pizza is left.",
-     "Simplify: 2/8 = 1/4."
+     "1/3 of 12 slices = 12 ÷ 3 = 4 slices for Ben.",
+     "1/4 of 12 slices = 12 ÷ 4 = 3 slices for Ana.",
+     "Slices eaten: 4 + 3 = 7.",
+     "Slices left: 12 − 7 = 5."
     ]
    },
    {
@@ -650,12 +652,13 @@
    },
    {
     "d": 3,
-    "q": "A number pattern goes 3, 7, 11, 15, … What is the 10th number in the pattern?",
-    "a": "39",
+    "q": "Look at this pattern: 2, 5, 10, 17, 26, … What is the 8th number in the pattern?",
+    "a": "65",
     "work": [
-     "The pattern goes up by 4 each time.",
-     "The 1st number is 3. To get to the 10th number we make 9 jumps of 4.",
-     "3 + 9 × 4 = 3 + 36 = 39."
+     "Look at the jumps between the numbers: 3, 5, 7, 9. The jumps go up by 2 each time.",
+     "Continue the jumps: 11, 13, 15.",
+     "The numbers are 26, 37, 50, 65.",
+     "The 8th number is 65. (Shortcut: each number is a square plus 1, like 1×1+1=2, 2×2+1=5, so the 8th is 8×8+1=65.)"
     ]
    },
    {
@@ -671,13 +674,13 @@
    },
    {
     "d": 3,
-    "q": "Use each of the digits 3, 0, 8 and 5 exactly once to make the biggest possible number that is in the 5 times table. What is it?",
-    "a": "8530",
+    "q": "I am a 3-digit number between 500 and 700 in the 9 times table. My hundreds digit is double my ones digit, and my tens digit is bigger than 5. What number am I?",
+    "a": "693",
     "work": [
-     "Numbers in the 5 times table end in 0 or 5.",
-     "If it ends in 0, the biggest we can make is 8530.",
-     "If it ends in 5, the biggest is 8305.",
-     "8530 is bigger, so the answer is 8530."
+     "Numbers in the 9 times table have digits that add up to 9 or 18 (or 27).",
+     "The hundreds digit is 5 or 6. It is double the ones digit, so it must be even: it is 6 and the ones digit is 3.",
+     "So far the digits are 6 _ 3, which add up to 9 plus the tens digit. For the total to be 9 or 18 the tens digit is 0 or 9.",
+     "The tens digit is bigger than 5, so it is 9: 693. (Check: 693 ÷ 9 = 77. ✓)"
     ]
    }
   ],
@@ -1319,11 +1322,13 @@
    },
    {
     "d": 1,
-    "q": "What is 3/5 of 2/3 of 90?",
-    "a": "36",
+    "q": "A number is increased by 20% and the result is then decreased by 25%. The final answer is 135. What was the original number?",
+    "a": "150",
     "work": [
-     "2/3 of 90 = 90 ÷ 3 × 2 = 60.",
-     "3/5 of 60 = 60 ÷ 5 × 3 = 36."
+     "Increasing by 20% means × 1.2, and decreasing by 25% means × 0.75.",
+     "Together: 1.2 × 0.75 = 0.9, so the final answer is 0.9 times the original.",
+     "Original = 135 ÷ 0.9 = 150.",
+     "Check: 150 × 1.2 = 180 and 180 × 0.75 = 135. ✓"
     ]
    },
    {
@@ -1986,11 +1991,12 @@
    },
    {
     "d": 1,
-    "q": "What is 0.7 × 8 + 1.4?",
-    "a": "7",
+    "q": "What is 0.35 × 40 − 1.8 ÷ 3?",
+    "a": "13.4",
     "work": [
-     "0.7 × 8 = 5.6 (7 × 8 = 56, then divide by 10).",
-     "5.6 + 1.4 = 7."
+     "0.35 × 40 = 14. (35 × 4 = 140, then divide by 10.)",
+     "1.8 ÷ 3 = 0.6.",
+     "14 − 0.6 = 13.4."
     ]
    },
    {
