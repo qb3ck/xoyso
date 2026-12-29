@@ -611,12 +611,12 @@
    },
    {
     "d": 1,
-    "q": "Mum has £5. She buys 3 apples at 45p each and a loaf of bread for £1.20. How much change does she get?",
-    "a": "£2.45",
+    "q": "Mum buys 4 notebooks at £1.35 each and a pen for 85p. She pays with a £10 note. How much change does she get?",
+    "a": "£3.75",
     "work": [
-     "3 apples: 3 × 45p = 135p, which is £1.35.",
-     "Total spent: £1.35 + £1.20 = £2.55.",
-     "Change: £5.00 − £2.55 = £2.45."
+     "4 notebooks: 4 × £1.35 = £5.40. (4 × £1 = £4 and 4 × 35p = 140p = £1.40.)",
+     "Add the pen: £5.40 + £0.85 = £6.25.",
+     "Change: £10.00 − £6.25 = £3.75."
     ]
    },
    {
@@ -1312,12 +1312,13 @@
    },
    {
     "d": 1,
-    "q": "Simplify 2(3x + 4) − 3(x − 1).",
-    "a": "3x + 11",
+    "q": "Expand and simplify (x + 3)(x − 2) − x(x − 1).",
+    "a": "2x − 6",
     "work": [
-     "Expand: 6x + 8 − 3x + 3.",
-     "Collect like terms: 6x − 3x = 3x and 8 + 3 = 11.",
-     "The answer is 3x + 11."
+     "Expand the first bracket: (x + 3)(x − 2) = x² − 2x + 3x − 6 = x² + x − 6.",
+     "Expand the second part: x(x − 1) = x² − x.",
+     "Subtract: (x² + x − 6) − (x² − x) = x² + x − 6 − x² + x.",
+     "The x² terms cancel, leaving 2x − 6."
     ]
    },
    {
@@ -1982,11 +1983,12 @@
    },
    {
     "d": 1,
-    "q": "A shop sells 4 notebooks for £6. How much do 10 notebooks cost at the same price?",
-    "a": "£15",
+    "q": "A shop sells 6 pens for £4.50. How much do 14 pens cost at the same price?",
+    "a": "£10.50",
     "work": [
-     "4 notebooks cost £6, so 1 notebook costs £6 ÷ 4 = £1.50.",
-     "10 notebooks cost 10 × £1.50 = £15."
+     "6 pens cost £4.50, so 1 pen costs £4.50 ÷ 6 = 75p.",
+     "14 pens cost 14 × 75p = 1050p.",
+     "1050p = £10.50."
     ]
    },
    {
