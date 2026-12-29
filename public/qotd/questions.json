@@ -608,6 +608,77 @@
      "The numbers are 22, 24, 26, 28.",
      "Check: 22 + 24 + 26 + 28 = 100. ✓"
     ]
+   },
+   {
+    "d": 1,
+    "q": "Mum has £5. She buys 3 apples at 45p each and a loaf of bread for £1.20. How much change does she get?",
+    "a": "£2.45",
+    "work": [
+     "3 apples: 3 × 45p = 135p, which is £1.35.",
+     "Total spent: £1.35 + £1.20 = £2.55.",
+     "Change: £5.00 − £2.55 = £2.45."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "There are 8 rows of chairs with 12 chairs in each row. Then 17 chairs are taken away. How many chairs are left?",
+    "a": "79",
+    "work": [
+     "8 × 12 = 96 chairs to begin with.",
+     "96 − 17 = 79 chairs left."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A pizza is cut into 8 equal slices. Ben eats 3 slices, Ana eats 2 slices and Dad eats 1 slice. What fraction of the pizza is left? Give it in its simplest form.",
+    "a": "1/4",
+    "work": [
+     "Slices eaten: 3 + 2 + 1 = 6.",
+     "Slices left: 8 − 6 = 2, so 2/8 of the pizza is left.",
+     "Simplify: 2/8 = 1/4."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A school trip leaves at 9:25 am. The coach journey takes 1 hour 50 minutes. Then the class spends 45 minutes at the museum before lunch. What time does lunch start?",
+    "a": "12:00 pm",
+    "work": [
+     "9:25 + 1 hour = 10:25, then + 50 minutes = 11:15. They arrive at 11:15.",
+     "11:15 + 45 minutes = 12:00.",
+     "Lunch starts at 12:00 pm (noon)."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "A number pattern goes 3, 7, 11, 15, … What is the 10th number in the pattern?",
+    "a": "39",
+    "work": [
+     "The pattern goes up by 4 each time.",
+     "The 1st number is 3. To get to the 10th number we make 9 jumps of 4.",
+     "3 + 9 × 4 = 3 + 36 = 39."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Ana is taller than Bo. Cy is shorter than Bo. Dev is taller than Ana but shorter than Eli. Who is the 3rd tallest of the five?",
+    "a": "Ana",
+    "work": [
+     "Put them in order, tallest first. Eli is taller than Dev, and Dev is taller than Ana.",
+     "Ana is taller than Bo, and Bo is taller than Cy.",
+     "The order is Eli, Dev, Ana, Bo, Cy.",
+     "The 3rd tallest is Ana."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Use each of the digits 3, 0, 8 and 5 exactly once to make the biggest possible number that is in the 5 times table. What is it?",
+    "a": "8530",
+    "work": [
+     "Numbers in the 5 times table end in 0 or 5.",
+     "If it ends in 0, the biggest we can make is 8530.",
+     "If it ends in 5, the biggest is 8305.",
+     "8530 is bigger, so the answer is 8530."
+    ]
    }
   ],
   "1eso": [
@@ -1235,6 +1306,78 @@
      "Ways to make 8: (2,6), (3,5), (4,4), (5,3), (6,2). That is 5 ways.",
      "Probability = 5/36."
     ]
+   },
+   {
+    "d": 1,
+    "q": "Simplify 2(3x + 4) − 3(x − 1).",
+    "a": "3x + 11",
+    "work": [
+     "Expand: 6x + 8 − 3x + 3.",
+     "Collect like terms: 6x − 3x = 3x and 8 + 3 = 11.",
+     "The answer is 3x + 11."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "What is 3/5 of 2/3 of 90?",
+    "a": "36",
+    "work": [
+     "2/3 of 90 = 90 ÷ 3 × 2 = 60.",
+     "3/5 of 60 = 60 ÷ 5 × 3 = 36."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A jacket costs £80. The price is first reduced by 30%. Then the new price is reduced by a further 10%. What is the final price?",
+    "a": "£50.40",
+    "work": [
+     "After 30% off: 0.7 × 80 = £56.",
+     "After a further 10% off: 0.9 × 56 = £50.40.",
+     "(Note that this is not the same as 40% off, which would give £48.)"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "Solve 5 − 2(x − 3) = 3x − 4.",
+    "a": "x = 3",
+    "work": [
+     "Expand the bracket: 5 − 2x + 6 = 3x − 4.",
+     "Tidy the left side: 11 − 2x = 3x − 4.",
+     "Add 2x and add 4 to both sides: 15 = 5x, so x = 3.",
+     "Check: left 5 − 2(0) = 5 and right 9 − 4 = 5. ✓"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "Five friends sit in a row of five seats. Two of them, Ana and Ben, insist on sitting next to each other. How many different seating arrangements are there?",
+    "a": "48",
+    "work": [
+     "Treat Ana and Ben as one block. Now there are 4 things to arrange: the block and 3 other people.",
+     "4 things can be arranged in 4! = 24 ways.",
+     "Inside the block, Ana and Ben can swap, giving 2 ways.",
+     "Total: 24 × 2 = 48."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "What is the smallest positive whole number n such that 540 × n is a perfect square?",
+    "a": "15",
+    "work": [
+     "Write 540 as a product of primes: 540 = 2² × 3³ × 5.",
+     "A perfect square needs every prime to appear an even number of times.",
+     "3 appears 3 times and 5 appears once, so we need one more 3 and one more 5.",
+     "n = 3 × 5 = 15. (Check: 540 × 15 = 8100 = 90².)"
+    ]
+   },
+   {
+    "d": 3,
+    "q": "A positive whole number has exactly three factors. How many such numbers are less than 50?",
+    "a": "4",
+    "work": [
+     "A number with exactly 3 factors must be the square of a prime number. (For example 9 has factors 1, 3, 9.)",
+     "The primes whose squares are below 50 are 2, 3, 5 and 7.",
+     "Their squares are 4, 9, 25 and 49. That is 4 numbers."
+    ]
    }
   ],
   "5primaria": [
@@ -1830,6 +1973,76 @@
      "We need the smallest number that is in both the 12 and the 18 times table.",
      "12, 24, 36 ... and 18, 36 ... The first number in both lists is 36.",
      "36 minutes after 08:00 is 08:36."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "A shop sells 4 notebooks for £6. How much do 10 notebooks cost at the same price?",
+    "a": "£15",
+    "work": [
+     "4 notebooks cost £6, so 1 notebook costs £6 ÷ 4 = £1.50.",
+     "10 notebooks cost 10 × £1.50 = £15."
+    ]
+   },
+   {
+    "d": 1,
+    "q": "What is 0.7 × 8 + 1.4?",
+    "a": "7",
+    "work": [
+     "0.7 × 8 = 5.6 (7 × 8 = 56, then divide by 10).",
+     "5.6 + 1.4 = 7."
+    ]
+   },
+   {
+    "d": 2,
+    "q": "A rectangular room is 5.5 m long and 4 m wide. Carpet costs £12 for each square metre. How much does it cost to carpet the whole room?",
+    "a": "£264",
+    "work": [
+     "Area = 5.5 × 4 = 22 square metres.",
+     "Cost = 22 × £12 = £264. (22 × 10 = 220 and 22 × 2 = 44, so 220 + 44 = 264.)"
+    ]
+   },
+   {
+    "d": 2,
+    "q": "Three friends share a prize in the ratio 1 : 2 : 5. The biggest share is £32 more than the smallest share. How much was the whole prize?",
+    "a": "£64",
+    "work": [
+     "The biggest share is 5 parts and the smallest is 1 part, so the difference is 5 − 1 = 4 parts.",
+     "4 parts = £32, so 1 part = £8.",
+     "There are 1 + 2 + 5 = 8 parts in total.",
+     "The whole prize is 8 × £8 = £64."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "A bag holds 4 red, 3 blue and 5 yellow sweets. You take sweets out without looking. What is the smallest number you must take to be sure you have 3 sweets of the same colour?",
+    "a": "7",
+    "work": [
+     "Think of the worst luck. You could take 2 red, 2 blue and 2 yellow and still not have 3 of any colour. That is 6 sweets.",
+     "The very next sweet must make 3 of one colour.",
+     "6 + 1 = 7."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "A cyclist leaves at 10:00 and rides at 15 km/h. At 11:00 a second cyclist sets off from the same place, on the same road, at 20 km/h. At what time does the second cyclist catch up? Write the time like 14:20.",
+    "a": "14:00",
+    "work": [
+     "By 11:00 the first cyclist has gone 15 km.",
+     "Every hour the second cyclist gains 20 − 15 = 5 km.",
+     "To close a gap of 15 km takes 15 ÷ 5 = 3 hours.",
+     "11:00 + 3 hours = 14:00."
+    ]
+   },
+   {
+    "d": 3,
+    "q": "What is the biggest 3-digit number that is in the 7 times table and has digits that add up to 10?",
+    "a": "910",
+    "work": [
+     "Start from 3-digit numbers with a digit sum of 10 and check the biggest ones.",
+     "991 has digit sum 19, so look at those starting with 9: the other two digits must add up to 1, giving 910 and 901.",
+     "910 ÷ 7 = 130, so 910 is in the 7 times table.",
+     "As 910 is the biggest candidate, it is the answer."
     ]
    }
   ]
