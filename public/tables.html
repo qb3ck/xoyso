@@ -278,7 +278,8 @@ function submit(timeout){const r=RUN,q=r.q;if(r.locked)return;r.locked=true;clea
   r.i++;
   const fb=$('#fb');$('#q').innerHTML=full;
   if(ok){fb.className='fb good';fb.innerHTML=`<span class="v">${['Yes!','Great!','Correct!','Nice one!','Spot on!'][Math.floor(Math.random()*5)]}</span>${ms<=3000?' ⚡ fast':''}`;setTimeout(()=>RUN===r&&afterQ(),o.speed?250:o.race?350:ms<=4000?650:900)}
-  else{fb.className='fb bad';fb.innerHTML=`<span class="v">${timeout?'Time’s up. ':''}${fact}</span><br><small>${TRICK[Math.max(q.a,q.b)>9&&Math.min(q.a,q.b)>1?Math.min(q.a,q.b):(q.a>1?q.a:q.b)]||''}</small>`;
+  else{fb.className='fb bad';try{store.set('tables.dbg',{q:q.txt.replace(/<[^>]*>/g,''),ans:q.ans,typed:r.typed,t:Date.now()})}catch(e){}
+    fb.innerHTML=`<span class="v">${timeout?'Time’s up. ':''}${fact}</span>${!timeout&&r.typed?` <small>(you answered ${r.typed})</small>`:''}<br><small>${TRICK[Math.max(q.a,q.b)>9&&Math.min(q.a,q.b)>1?Math.min(q.a,q.b):(q.a>1?q.a:q.b)]||''}</small>`;
     if(o.speed||o.race||o.check)setTimeout(()=>RUN===r&&afterQ(),o.speed?700:o.race?1600:1400);else{const b=document.createElement('button');b.className='btn primary';b.textContent='Next';b.onclick=afterQ;fb.append(' ',b);b.focus()}}}
 function afterQ(){const r=RUN;if(!r||!r.locked)return;if(r.o.race&&r.hare>=15)return endRun('win');next()}
 function endRun(res){const r=RUN;if(!r)return;const PN=planNext();clearInterval(r.tortTimer);clearInterval(window._tm);clearTimeout(r.ct);RUN=null;const o=r.o,done=r.i;let title,extra='';
