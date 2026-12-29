@@ -156,7 +156,7 @@ function mkQ(S,mulOnly){const [t,k]=pick(S),b=box(t,k),p=t*k;let a1=t,b1=k;if(Ma
   if(kind==='div')return{a:t,b:k,txt:`${p} ÷ ${a1} = `,ans:b1,kind};
   return{a:t,b:k,txt:Math.random()<.5?`${a1} × <span class="ans">?</span> = ${p}`:`<span class="ans">?</span> × ${b1} = ${p}`,miss:1,ans:(null),kind,a1,b1,p}}
 // fix missing: answer is the other factor
-function fixQ(q){if(q.kind==='miss'){q.ans=q.txt.startsWith(q.a1+' ×')?q.b1:q.a1;q.txtR=q.txt.replace('?',q.ans)}return q}
+function fixQ(q){if(q.kind==='miss'){q.ans=+(q.txt.startsWith(q.a1+' ×')?q.b1:q.a1);q.txtR=q.txt.replace('?',q.ans)}return q}
 const mk=(S,m)=>fixQ(mkQ(S,m));
 const hint=q=>TRICK[q.a>=q.b&&q.a!==1?q.a:q.b]||'';
 function mkOpts(q,n){const A=q.ans,c=new Set();
@@ -269,7 +269,7 @@ function draw(){const r=RUN,q=r.q,o=r.o;
 function key(k){const r=RUN;if(!r||r.locked)return;if(k==='b')r.typed=r.typed.slice(0,-1);else if(k==='go'){if(r.typed)return submit()}else if(r.typed.length<3)r.typed+=k;
   const q=r.q;if(k!=='go'&&k!=='b'&&r.typed.length===String(q.ans).length){upd();return submit()}upd()}
 function upd(){const r=RUN,q=r.q,e=$('#q');if(!e)return;e.innerHTML=q.miss?q.txt.replace('?',r.typed||'?'):`${q.txt}<span class="ans">${r.typed||'?'}</span>`}
-function submit(timeout){const r=RUN,q=r.q;if(r.locked)return;r.locked=true;clearTimeout(r.ct);const ms=Date.now()-r.t0,ok=!timeout&&+r.typed===q.ans;
+function submit(timeout){const r=RUN,q=r.q;if(r.locked)return;r.locked=true;clearTimeout(r.ct);const ms=Date.now()-r.t0,ok=!timeout&&+r.typed===+q.ans;
   const o=r.o;grade(q.a,q.b,ok,ms,!!o.choices);
   if(o.choices)document.querySelectorAll('.choices .opt').forEach(b=>{b.disabled=true;if(+b.dataset.v===q.ans)b.classList.add('ok');else if(b.dataset.v===r.typed)b.classList.add('no')});
   const full=q.miss?q.txt.replace('<span class="ans">?</span>',`<span class="ans ${ok?'ok':'no'}">${q.ans}</span>`):`${q.txt}<span class="ans ${ok?'ok':'no'}">${q.ans}</span>`;
@@ -280,7 +280,7 @@ function submit(timeout){const r=RUN,q=r.q;if(r.locked)return;r.locked=true;clea
   if(ok){fb.className='fb good';fb.innerHTML=`<span class="v">${['Yes!','Great!','Correct!','Nice one!','Spot on!'][Math.floor(Math.random()*5)]}</span>${ms<=3000?' ⚡ fast':''}`;setTimeout(()=>RUN===r&&afterQ(),o.speed?250:o.race?350:ms<=4000?650:900)}
   else{fb.className='fb bad';fb.innerHTML=`<span class="v">${timeout?'Time’s up. ':''}${fact}</span><br><small>${TRICK[Math.max(q.a,q.b)>9&&Math.min(q.a,q.b)>1?Math.min(q.a,q.b):(q.a>1?q.a:q.b)]||''}</small>`;
     if(o.speed||o.race||o.check)setTimeout(()=>RUN===r&&afterQ(),o.speed?700:o.race?1600:1400);else{const b=document.createElement('button');b.className='btn primary';b.textContent='Next';b.onclick=afterQ;fb.append(' ',b);b.focus()}}}
-function afterQ(){const r=RUN;if(!r)return;if(r.o.race&&r.hare>=15)return endRun('win');next()}
+function afterQ(){const r=RUN;if(!r||!r.locked)return;if(r.o.race&&r.hare>=15)return endRun('win');next()}
 function endRun(res){const r=RUN;if(!r)return;const PN=planNext();clearInterval(r.tortTimer);clearInterval(window._tm);clearTimeout(r.ct);RUN=null;const o=r.o,done=r.i;let title,extra='';
   if(o.speed){title=`${r.ok} correct in 60 seconds`;if(!o.choices&&(!BEST.speed||r.ok>BEST.speed)){if(BEST.speed)extra='🎉 New best!';BEST.speed=r.ok}}
   else if(o.race){const win=res==='win';title=win?'You beat the tortoise! 🐇🏁':'The tortoise won this time 🐢';if(win&&!o.choices)BEST.race=(BEST.race||0)+1}
